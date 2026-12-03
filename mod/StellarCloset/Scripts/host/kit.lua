@@ -2,10 +2,10 @@
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
--- The parts of SBO's UI kit the closet calls (M.kit): paused, language, pointer and sound, and the theme the
+-- The parts of SBO's UI kit the closet calls (M.kit): paused, language, pointer and sound. Also the theme the
 -- Equipment page's controller takes. Stellar Closet has no kit root of its own, so: pointer() reads the mouse with
 -- the player controller (SBO's kit needs its root up), sound() plays with the player controller as world context
--- (SBO's uses its root), and ready, off, holding, refocus and screen answer fixed values (no root, never up: closet
+-- (SBO's uses its root). ready, off, holding, refocus and screen answer fixed values (no root, never up: closet
 -- probe then answers that the UI is not up).
 local U=require('core.unreal')
 local Kit={}

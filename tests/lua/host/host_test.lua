@@ -3,11 +3,11 @@
 -- SBO License 1.0 or later, in LICENSE; NOTICE adds a permission.
 -- The Lua host (host/host.lua) over fake UE4SS globals and no DLL: every field of M the closet code reads is set
 -- (a grep of closet/**, so a field SBO's closet starts to read fails here); the stubs answer as stated; the frame
--- loop runs restore, then the native tick, then tick, and goes on past a raising call; the closet console command
+-- loop runs restore, then the native tick, then tick; it goes on past a raising call; the closet console command
 -- hands up to six words to the closet and refuses a seventh. main.lua stands down while SBO is installed and enabled.
 local run=dofile('tests/lua/closet/run.lua')
 
--- No folder of the test is made: the closet's thumbs make theirs with os.execute('mkdir'), and its stores write
+-- No folder of the test is made: the closet's thumbs make theirs with os.execute('mkdir'). Its stores write
 -- beside the mod; both fail or do nothing under a folder that does not exist.
 os.execute=function() return true end
 local real_print=print

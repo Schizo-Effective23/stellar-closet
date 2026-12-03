@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE; NOTICE adds a permission.
 -- The native part's wrappers (host/native.lua) over a fake package.loadlib: each export's answer (how many of its
--- arguments come back) mapped to the wrapper's value, and each wrapper's answer when its export is missing.
+-- arguments come back) mapped to the wrapper's value; each wrapper's answer when its export is missing.
 local run=dofile('tests/lua/closet/run.lua')
 
 local FOLDER='C:\\G\\Mods\\StellarCloset'

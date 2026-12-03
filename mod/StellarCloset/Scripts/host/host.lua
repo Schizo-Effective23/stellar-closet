@@ -4,7 +4,7 @@
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
 -- Stellar Closet's Lua host: the table M the closet's wiring (closet/wiring.lua) reads and writes, the closet console
 -- command, the keys and the frame loop. SBO's runtime gives the closet the same M; the parts the closet does not need
--- (the Steam link, the menus, SBO's other modules) are left out, and the fields of those parts the closet still reads
+-- (the Steam link, the menus, SBO's other modules) are left out. The fields of those parts the closet still reads
 -- are stubs: menu and settings nil, riding, doro.active, gun.out, emote.active and wear.worn functions answering nil.
 local Host={}
 local NOOP=function() end
@@ -18,7 +18,7 @@ local print=print
 local function log(message) print('[StellarCloset] '..tostring(message)..'\n') end
 local M={print=print,log=log,folder=folder}
 -- Each call in the frame loop runs guarded: an error that escapes it is logged once a Lua load for that function,
--- with its traceback, and the calls after it still run. A guarded call gives back its first two results, or nothing
+-- with its traceback. The calls after it still run. A guarded call gives back its first two results, or nothing
 -- after an error.
 local escaped={}
 local running

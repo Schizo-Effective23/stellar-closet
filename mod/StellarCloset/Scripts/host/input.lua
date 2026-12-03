@@ -71,7 +71,7 @@ bind('RIGHT_MOUSE_BUTTON',nil,function()
 end)
 -- The native part's pad events by number (StellarCloset.dll's coop_pad, as SBO's). pause_tab (SBO's Online tab) has
 -- nothing here; every other word goes to the page's pad, as in SBO. What the page does not take goes nowhere else:
--- SBO's D-pad Left tap (closet) opens nothing here, and SB's own input still gets every press.
+-- SBO's D-pad Left tap (closet) opens nothing here. SB's own input still gets every press.
 M.PAD={'up','down','left','right','select','back','menu','tab_left','tab_right','bike','refresh','pause_tab','wheel',
     'closet'}
 function M.pad_event(what)

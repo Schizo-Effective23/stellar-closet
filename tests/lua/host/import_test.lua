@@ -64,7 +64,7 @@ run('import',{
         d.full=false
         same(I.run(OURS,SBO,d),{'coop-closet.txt'})
     end,
-    -- Every coop-closet*.txt that closet/** names is in the list, and nothing else.
+    -- Every coop-closet*.txt that closet/** names is in the list. Nothing else is.
     names_match_the_closet_code=function()
         local found={}
         local list=io.popen('git ls-files mod/StellarCloset/Scripts/closet')

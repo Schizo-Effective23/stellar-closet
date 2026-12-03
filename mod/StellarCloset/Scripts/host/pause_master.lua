@@ -4,8 +4,8 @@
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
 -- The live pause menu (WB_GameMenu_Master) for the closet's pages (M.pause_tab.master): kept from the hook on its
 -- Construct. Changed from SBO's pause_tab.lua: no Online tab and no keeper object. The hook goes on once the menu's
--- class is in memory (loaded once when it is not), and on again when the class in memory is another object (the old
--- one was freed with its hook).
+-- class is in memory (loaded once when it is not). It goes on again when the class in memory is another object (the
+-- old one was freed with its hook).
 local U=require('core.unreal')
 local P={}
 P.MASTER='/Game/Art/UI/Widget/GameMenu/WB_GameMenu_Master.WB_GameMenu_Master'
