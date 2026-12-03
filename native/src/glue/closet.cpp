@@ -45,9 +45,7 @@ namespace {
     reinterpret_cast<const void *>(&pause_tab_input), reinterpret_cast<const void *>(&pause_tab_close),
     reinterpret_cast<const void *>(&pause_tab_enter), reinterpret_cast<const void *>(&pad_hook_undo),
     reinterpret_cast<const void *>(&pause_tab_tab),   reinterpret_cast<const void *>(&pause_open_equip),
-    reinterpret_cast<const void *>(&equip_hold_tick), reinterpret_cast<const void *>(&sb_equip_next),
-    reinterpret_cast<const void *>(&poll_pad),        reinterpret_cast<const void *>(&uidev_tick),
-    reinterpret_cast<const void *>(&pad_hook_pass)};
+    reinterpret_cast<const void *>(&equip_hold_tick), reinterpret_cast<const void *>(&sb_equip_next)};
 
 void pin_inner(std::string &reason) { reason = check_build(base); }
 // __try may not hold objects with destructors itself, so the string lives in pin_inner.
@@ -75,6 +73,10 @@ extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
   const std::wstring dll(path, n && n < MAX_PATH ? n : 0);
   if (const size_t slash = dll.find_last_of(L"\\/"); slash != std::wstring::npos)
     dir = dll.substr(0, slash + 1);
+  // Pinned: the hooks and the window subclass point into this DLL, and Lua frees what it loaded when its state closes.
+  HMODULE self = nullptr;
+  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
+                     reinterpret_cast<LPCWSTR>(&closet_start), &self);
   QueryPerformanceFrequency(&frequency);
   base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
   std::string reason;
@@ -83,23 +85,130 @@ extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
   pinned = reason.empty();
   game_pinned = pinned;
   say(std::string("start: ") + (pinned ? "pinned build 26123051" : "off: " + reason));
+  // XInput for coop_pad, from System32 only: the game's folder can hold another tool's xinput1_3.dll proxy.
+  HMODULE xinput = LoadLibraryExW(L"xinput1_4.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+  if (!xinput)
+    xinput = LoadLibraryExW(L"xinput9_1_0.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+  if (const FARPROC get = xinput ? GetProcAddress(xinput, "XInputGetState") : nullptr)
+    xinput_get = reinterpret_cast<XInputGetStateFn>(reinterpret_cast<void *>(get));
+  else {
+    pad_seen = kPadMissing;
+    say("pad: no XInput in System32: the controller works only through Slate's handler");
+  }
   answer = pinned ? 1 : 2;
   return answer;
 }
 
+// Called by Lua once per frame on the game thread (host/native.lua's native_tick), in lua_CFunction's shape, the Lua
+// state ignored: SB's input device read (its own latch, each 250 ms) and the pad hook's install (once a run). Answers 1.
+// Never throws, never waits.
+extern "C" __declspec(dllexport) int closet_tick(void *) noexcept {
+  using namespace coop::pose;
+  if (game_pinned && !uidev_faulted)
+    uidev_tick();
+  pad_hook_pass(); // SBO runs it on its worker; here on the game thread, once pinned.
+  return 1;
+}
+// SB's input device as closet_tick last read it (host/native.lua's uidev, Lua passes 16): 1 + the device byte (1 or 2
+// a keyboard, 3 to 6 a pad type), 0 before the first read and after its fault. Never throws, never waits.
+extern "C" __declspec(dllexport) int closet_uidev(void *) noexcept {
+  const int value = coop::pose::uidev_value;
+  return value < 0 ? 0 : 1 + value;
+}
+
+// Called by Lua for each pad event it takes, in lua_CFunction's shape, the Lua state ignored. The event is the result
+// count: Lua passes 14 arguments and gets that many of them back, 0 for none or ui/pad.h's event 1 to 14. Polls the
+// pads at most once per 8 ms, so Lua can take several events in one frame. Event 12 (SBO's pause menu tabs) and event
+// 14 (the D-pad Left tap, ask_pad_closet) are never made here: Stellar Closet has neither. Never throws, never waits.
+extern "C" __declspec(dllexport) int coop_pad(void *) noexcept {
+  using namespace coop::pose;
+  const uint64_t now = GetTickCount64();
+  if (now >= pad_next_poll) {
+    pad_next_poll = now + kPadPollMs;
+    poll_pad(now);
+  }
+  const int event = pad.next();
+  return event >= 0 && event <= 14 ? event : 0;
+}
+// coop_held (Lua passes 4): ui/pad.h's dpad_held, 1 while D-pad Left is held alone, 3 while D-pad Right is, 4 while
+// both are, 0 when neither; 2 when no window of SB's is in front and the pad source is XInput, and after each change of
+// focus until the next fresh D-pad press.
+extern "C" __declspec(dllexport) int coop_held(void *) noexcept {
+  using namespace coop::pose;
+  if (pad_focus.cancels(0) || !coop::pad_reads_live(pad_slate, game_in_front()))
+    return 2;
+  return coop::dpad_held(pad.held());
+}
+
+// The closet's reads (closet/), in the same shape: the pads' last poll (coop_pad's), the keyboard and the mouse, never
+// the game's memory. Never throw, never wait.
+// coop_padbits (Lua passes 16): 1 + closet/keys.h's pad_bits of the buttons held (1 X, 2 L3, 4 R3, 8 Back); 1 when no
+// window of SB's is in front.
+extern "C" __declspec(dllexport) int coop_padbits(void *) noexcept {
+  using namespace coop::pose;
+  return 1 + (game_in_front() ? coop::closet::pad_bits(pad.held()) : 0);
+}
+// coop_levels (Lua passes 390): one of six levels a call, in turn: closet/keys.h's pad_level, 1 + 65 * which + the
+// level (which 0 the right stick's x, 1 its y, 2 the left trigger, 3 the right one, 4 the left stick's x, 5 its y). A
+// stick axis's level is 0 to 64 (32 at rest), a trigger's 0 to 64 (0 at rest); at rest when no window of SB's is in
+// front. Called by Lua on the game thread only.
+extern "C" __declspec(dllexport) int coop_levels(void *) noexcept {
+  using namespace coop::pose;
+  static int which = 0;
+  const int answer = coop::closet::pad_level(game_in_front() ? pad.read() : coop::PadState{}, which);
+  which = (which + 1) % 6;
+  return answer;
+}
+// coop_keys (Lua passes 1024): 1 + closet/keys.h's held_keys bits of the keys held now (GetAsyncKeyState): 1 right
+// mouse, 2 middle mouse, 4 Shift, 8 I, 16 J, 32 K, 64 L, 128 U, 256 O, 512 left mouse; 1 when no window of SB's is in
+// front.
+static_assert(coop::closet::kHeldKeys[0] == VK_RBUTTON && coop::closet::kHeldKeys[1] == VK_MBUTTON &&
+              coop::closet::kHeldKeys[2] == VK_SHIFT && coop::closet::kHeldKeys[9] == VK_LBUTTON);
+extern "C" __declspec(dllexport) int coop_keys(void *) noexcept {
+  using namespace coop::pose;
+  // GetAsyncKeyState reads the physical buttons: with the buttons swapped, the right (logical) one is VK_LBUTTON and
+  // the left one VK_RBUTTON.
+  const bool swapped = GetSystemMetrics(SM_SWAPBUTTON) != 0;
+  return coop::closet::held_keys(game_in_front(), [swapped](int vk) {
+    if (swapped && (vk == VK_RBUTTON || vk == VK_LBUTTON))
+      vk = vk == VK_RBUTTON ? VK_LBUTTON : VK_RBUTTON;
+    return (GetAsyncKeyState(vk) & 0x8000) != 0;
+  });
+}
+// coop_nav (Lua passes 16): closet/keys.h's nav_keys of the keys held now: 1 + 1 up, + 2 down, + 4 left, + 8 right; 1
+// when no window of SB's is in front.
+static_assert(coop::closet::kNavUp[0] == VK_UP && coop::closet::kNavDown[0] == VK_DOWN &&
+              coop::closet::kNavLeft[0] == VK_LEFT && coop::closet::kNavRight[0] == VK_RIGHT);
+extern "C" __declspec(dllexport) int coop_nav(void *) noexcept {
+  using namespace coop::pose;
+  return coop::closet::nav_keys(game_in_front(), [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; });
+}
+// coop_navpress (Lua passes 290): closet/wheel_game.inc's nav_press_read, 2 + the Up arrow presses + 17 * the Down
+// arrow presses since the last call (each 0 to 16, the rest kept); 1 when no window of SB's is in front or while its
+// game window could not be subclassed.
+extern "C" __declspec(dllexport) int coop_navpress(void *) noexcept {
+  using namespace coop::pose;
+  return nav_press_read(game_in_front());
+}
+// coop_clicks (Lua passes 18): closet/wheel_game.inc's click_read, 2 + the left mouse button's presses since the last
+// call (0 to 16, the rest kept); 1 when no window of SB's is in front or while its game window could not be subclassed.
+extern "C" __declspec(dllexport) int coop_clicks(void *) noexcept {
+  using namespace coop::pose;
+  return click_read(game_in_front());
+}
+// coop_navdrop (Lua passes 1): every Up and Down arrow press and left click counted so far forgotten; answers 1.
+extern "C" __declspec(dllexport) int coop_navdrop(void *) noexcept {
+  coop::pose::nav_press_drop();
+  return 1;
+}
+// coop_wheel (Lua passes 130): closet/wheel_game.inc's wheel_read, 65 + the wheel's whole notches since the last call
+// (up positive, -64 to 64); 65 when no window of SB's is in front or while its game window could not be subclassed.
+extern "C" __declspec(dllexport) int coop_wheel(void *) noexcept {
+  using namespace coop::pose;
+  return wheel_read(game_in_front());
+}
+
 // The exports below answer "off" until their parts are wired: Lua then treats each part as off.
-extern "C" __declspec(dllexport) int closet_tick(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int closet_uidev(void *) noexcept { return 0; }
-extern "C" __declspec(dllexport) int coop_pad(void *) noexcept { return 0; }
-extern "C" __declspec(dllexport) int coop_held(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_padbits(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_levels(void *) noexcept { return 0; }
-extern "C" __declspec(dllexport) int coop_keys(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_nav(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_navpress(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_clicks(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_navdrop(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_wheel(void *) noexcept { return 65; }
 extern "C" __declspec(dllexport) int coop_equip_hold_off(void *) noexcept { return 2; }
 extern "C" __declspec(dllexport) int coop_equip_hold_all(void *) noexcept { return 2; }
 extern "C" __declspec(dllexport) int coop_equip_hold_camera(void *) noexcept { return 2; }
