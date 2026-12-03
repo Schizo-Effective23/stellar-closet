@@ -2,7 +2,8 @@
 
 Stellar Closet is an outfit manager for Stellar Blade on PC (Steam, game build 26123051). It is the equipment closet
 of [Stellar Blade Online](https://www.stellarbladeonline.com) (SBO), released as a mod of its own. It runs in UE4SS
-from `Mods/StellarCloset/` with its own Lua host and its own `StellarCloset.dll`. SBO is not needed.
+from `Mods/StellarCloset/` with its own Lua host and its own `StellarCloset.dll`. SBO is not needed. On Nexus Mods
+it is listed as "Stellar Closet - Outfit Manager".
 
 ## What it does
 

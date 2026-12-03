@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0 (2026-12-03)
 
 The first release of Stellar Closet as a mod of its own. Its closet is Stellar Blade Online's, synced from SBO commit
 141c4d85 (branch `equipment-closet`).
