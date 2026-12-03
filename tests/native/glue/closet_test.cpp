@@ -109,6 +109,75 @@ void pause_and_sb() {
   assert(text == "none"); // No world: no EVE actor.
   game_pinned = false;
 }
+// A folder tree for the pack walk: each folder of path made, then the file with text.
+void put(const std::wstring &path, const std::string &text) {
+  for (size_t at = path.find(L'\\', 3); at != std::wstring::npos; at = path.find(L'\\', at + 1))
+    CreateDirectoryW(path.substr(0, at).c_str(), nullptr);
+  assert(write_text(path, text));
+}
+void remove_tree(const std::wstring &dir) {
+  WIN32_FIND_DATAW f;
+  HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &f);
+  if (h != INVALID_HANDLE_VALUE) {
+    do {
+      const std::wstring name = f.cFileName;
+      if (name == L"." || name == L"..")
+        continue;
+      if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+        remove_tree(dir + L"\\" + name);
+      else
+        DeleteFileW((dir + L"\\" + name).c_str());
+    } while (FindNextFileW(h, &f));
+    FindClose(h);
+  }
+  RemoveDirectoryW(dir.c_str());
+}
+
+// The pack walk on a fake Content\Paks: packs under ~mods only, 8 folders deep at most, a pack with a non-ASCII path
+// copied as coop-cns-pack-1.json, the copies a previous start left past it deleted, the list written; the file cap.
+void pack_walks() {
+  static_assert(kWalkDepth == 8 && kWalkMost == 4096);
+  wchar_t tmp[MAX_PATH];
+  GetTempPathW(MAX_PATH, tmp);
+  const std::wstring root = std::wstring(tmp) + L"closet_pack_test", paks = root + L"\\paks", mod = root + L"\\mod\\";
+  remove_tree(root);
+  put(paks + L"\\base.pak", "pak");
+  put(paks + L"\\one.dekcns.json", "{0}"); // Not under ~mods.
+  put(paks + L"\\~mods\\One.DekCNS.json", "{1}");
+  put(paks + L"\\~mods\\x\\é.dekcns.json", "{2}");
+  put(paks + L"\\~mods\\d2\\d3\\d4\\d5\\d6\\d7\\d8\\deep8.dekcns.json", "{8}");
+  put(paks + L"\\~mods\\d2\\d3\\d4\\d5\\d6\\d7\\d8\\d9\\deep9.dekcns.json", "{9}");
+  put(mod + L"coop-cns-pack-1.json", "old");
+  put(mod + L"coop-cns-pack-2.json", "old");
+  put(mod + L"coop-cns-pack-3.json", "old");
+  assert(pack_walk(paks, mod) == 3);
+  bool exists = false;
+  const std::string list = read_file(mod + L"coop-cns-packs.txt", exists, 1 << 16);
+  assert(exists);
+  assert(list.find(" ~mods\\One.DekCNS.json\n") != std::string::npos);
+  assert(list.find(" ~mods\\x\\\xc3\xa9.dekcns.json\tcoop-cns-pack-1.json\n") != std::string::npos);
+  assert(list.find("deep8.dekcns.json\n") != std::string::npos);
+  assert(list.find("deep9") == std::string::npos && list.find("one.dekcns") == std::string::npos);
+  assert(read_file(mod + L"coop-cns-pack-1.json", exists, 64) == "{2}" && exists);
+  read_file(mod + L"coop-cns-pack-2.json", exists, 64);
+  assert(!exists);
+  read_file(mod + L"coop-cns-pack-3.json", exists, 64);
+  assert(!exists);
+  std::vector<coop::closet::PackFile> files;
+  list_files(paks, "", files, 0, kWalkDepth, 2);
+  assert(files.size() == 2);
+  remove_tree(root);
+}
+
+// closet_start (on this test's exe: not the pinned build) starts the pack thread; closet_tick answers 2 once it is done.
+void start_and_tick() {
+  assert(closet_start(nullptr) == 2);
+  assert(closet_start(nullptr) == 2); // Once: the same answer, no second thread.
+  int tick = 1;
+  for (int i = 0; i < 500 && (tick = closet_tick(nullptr)) == 1; ++i)
+    Sleep(10);
+  assert(tick == 2);
+}
 } // namespace
 
 int main() {
@@ -120,6 +189,8 @@ int main() {
   reads_out_of_front();
   equip_holds();
   pause_and_sb();
+  pack_walks();
+  start_and_tick(); // Last: closet_start sets base to this exe.
   std::puts("glue_closet_test ok");
   return 0;
 }

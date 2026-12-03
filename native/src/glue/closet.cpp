@@ -1,4 +1,4 @@
-// Stellar Closet's adapted copy of Stellar Blade Online's native/src/glue/tick.cpp:310-327, 503-745, 823-824 and glue/tick/worker.inc:312-320, 583, 611-616 (MotherSphere, SBO License 1.0 or later).
+// Stellar Closet's adapted copy of Stellar Blade Online's native/src/glue/tick.cpp:310-327, 503-745, 823-824, glue/tick/worker.inc:312-320, 583, 611-616 and glue/steam.cpp:269-290, 311-372 (MotherSphere, SBO License 1.0 or later).
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "game/memory.h"
 #include "ui/pad.h"
@@ -26,6 +27,7 @@
 #include "closet/equip_hold.h"
 #include "closet/pause_open.h"
 #include "closet/sb_equip.h"
+#include "closet/packs.h"
 
 #include "glue/shared.inc"
 #include "ui/pause_tab_game.inc"
@@ -45,6 +47,69 @@ namespace {
     reinterpret_cast<const void *>(&pause_tab_input), reinterpret_cast<const void *>(&pause_tab_close),
     reinterpret_cast<const void *>(&pause_tab_enter), reinterpret_cast<const void *>(&pad_hook_undo)};
 
+// The CNS pack list for closet/packs.lua, as SBO's log_paks (glue/steam.cpp:311-372) writes it, cut to the closet's
+// part: the walk, coop-cns-packs.txt, the copies of the packs Lua cannot open by path, the stale copies deleted.
+constexpr int kWalkDepth = 8;       // Folders below Content\Paks: the engine mounts paks at any depth.
+constexpr size_t kWalkMost = 4096;  // Files listed at most.
+std::atomic<bool> packs_done{false}; // Set by the pack thread at its end.
+// The files under dir, in folders down to deepest levels below it, most of them at most (SBO's list_saves).
+void list_files(const std::wstring &dir, const std::string &prefix, std::vector<coop::closet::PackFile> &out,
+                int depth, int deepest, size_t most) {
+  WIN32_FIND_DATAW f;
+  HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &f);
+  if (h == INVALID_HANDLE_VALUE)
+    return;
+  do {
+    std::wstring name = f.cFileName;
+    if (name == L"." || name == L"..")
+      continue;
+    if (out.size() >= most)
+      break;
+    std::string rel = prefix + utf8(name);
+    if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+      if (depth < deepest)
+        list_files(dir + L"\\" + name, rel + "\\", out, depth + 1, deepest, most);
+    } else {
+      out.push_back({rel, (uint64_t(f.nFileSizeHigh) << 32) | f.nFileSizeLow,
+                     (uint64_t(f.ftLastWriteTime.dwHighDateTime) << 32) | f.ftLastWriteTime.dwLowDateTime});
+    }
+  } while (FindNextFileW(h, &f));
+  FindClose(h);
+}
+// paks' CNS packs into folder (with its last backslash): the copies first, as the list names them, then
+// coop-cns-packs.txt. A copy reads one byte past kMaxCnsBytes, so Lua still finds a longer pack too long. Copies a
+// previous start left past these go: they are numbered from 1, so the first one missing ends them. The packs listed.
+size_t pack_walk(const std::wstring &paks, const std::wstring &folder) {
+  std::vector<coop::closet::PackFile> files;
+  list_files(paks, "", files, 0, kWalkDepth, kWalkMost);
+  const coop::closet::PackList listed = coop::closet::pack_list(std::move(files));
+  for (const auto &[path, copy] : listed.copies) {
+    bool exists = false;
+    const std::string json = read_file(paks + L"\\" + wide(path), exists, coop::kMaxCnsBytes + 1);
+    if (!exists || !write_text(folder + wide(copy), json))
+      DeleteFileW((folder + wide(copy)).c_str());
+  }
+  for (size_t stale = listed.copies.size() + 1;
+       DeleteFileW((folder + wide(coop::closet::copy_name(stale))).c_str()) && stale < coop::kMaxCnsPacks; ++stale)
+    continue;
+  write_text(folder + L"coop-cns-packs.txt", listed.text);
+  return size_t(std::count(listed.text.begin(), listed.text.end(), '\n'));
+}
+// The pack thread closet_start starts: SB\Content\Paks beside the exe's SB\Binaries\Win64, into the mod folder.
+DWORD WINAPI pack_thread(void *) {
+  const uint64_t start = clock_us();
+  wchar_t exe[MAX_PATH];
+  const DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+  std::wstring sb(exe, n && n < MAX_PATH ? n : 0);
+  for (int up = 0; up < 3; ++up) // The exe's name, Win64, Binaries.
+    sb.resize(sb.find_last_of(L"\\/") == std::wstring::npos ? 0 : sb.find_last_of(L"\\/"));
+  const size_t packs = sb.empty() ? 0 : pack_walk(sb + L"\\Content\\Paks", dir);
+  say("packs: " + std::to_string(packs) + " CNS packs listed in " + std::to_string((clock_us() - start) / 1000) +
+      " ms");
+  packs_done = true;
+  return 0;
+}
+
 void pin_inner(std::string &reason) { reason = check_build(base); }
 // __try may not hold objects with destructors itself, so the string lives in pin_inner.
 bool pin(std::string &reason) {
@@ -59,7 +124,7 @@ bool pin(std::string &reason) {
 } // namespace coop::pose
 
 // Called by Lua once at its start, on the game thread (host/native.lua's native_start): the mod folder for
-// closet-native.log, the clock and the pin check of the game's build. 1 when the game is the pinned build 26123051,
+// closet-native.log, the clock, the pin check of the game's build, the pack thread and XInput. 1 when the game is the pinned build 26123051,
 // 2 when it is not (every part then stays off). Never throws, never waits.
 extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
   using namespace coop::pose;
@@ -83,6 +148,14 @@ extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
   pinned = reason.empty();
   game_pinned = pinned;
   say(std::string("start: ") + (pinned ? "pinned build 26123051" : "off: " + reason));
+  // The pack list off the game thread. A list left from a previous run is stale until the thread writes it again.
+  DeleteFileW((dir + L"coop-cns-packs.txt").c_str());
+  if (HANDLE thread = CreateThread(nullptr, 0, pack_thread, nullptr, 0, nullptr))
+    CloseHandle(thread);
+  else {
+    say("packs: no thread (error " + std::to_string(GetLastError()) + "): no pack list this run");
+    packs_done = true;
+  }
   // XInput for coop_pad, from System32 only: the game's folder can hold another tool's xinput1_3.dll proxy.
   HMODULE xinput = LoadLibraryExW(L"xinput1_4.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
   if (!xinput)
@@ -99,14 +172,14 @@ extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
 
 // Called by Lua once per frame on the game thread (host/native.lua's native_tick), in lua_CFunction's shape, the Lua
 // state ignored: the equip hold's tick (its slots back after its fault), SB's input device read (its own latch, each
-// 250 ms) and the pad hook's install (once a run). Answers 1. Never throws, never waits.
+// 250 ms) and the pad hook's install (once a run). Answers 1 + the pack thread's done flag. Never throws, never waits.
 extern "C" __declspec(dllexport) int closet_tick(void *) noexcept {
   using namespace coop::pose;
   equip_hold_tick();
   if (game_pinned && !uidev_faulted)
     uidev_tick();
   pad_hook_pass(); // SBO runs it on its worker; here on the game thread, once pinned.
-  return 1;
+  return 1 + packs_done;
 }
 // SB's input device as closet_tick last read it (host/native.lua's uidev, Lua passes 16): 1 + the device byte (1 or 2
 // a keyboard, 3 to 6 a pad type), 0 before the first read and after its fault. Never throws, never waits.

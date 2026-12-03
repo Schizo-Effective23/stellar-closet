@@ -209,6 +209,55 @@ std::string world_hex(uint64_t value) {
   return text;
 }
 
+// ---- Copy of SBO's native/src/glue/tick/worker.inc:9-25 ----
+// At most about max bytes of the file (read on in 4 KB steps while under it).
+std::string read_file(const std::wstring &path, bool &exists, size_t max) {
+  // Shared for delete too: Lua removes and renames files while another thread may be reading them.
+  HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  exists = f != INVALID_HANDLE_VALUE;
+  if (!exists)
+    return {};
+  std::string text;
+  char buffer[4096];
+  DWORD n = 0;
+  while (text.size() < max && ReadFile(f, buffer, sizeof buffer, &n, nullptr) && n)
+    text.append(buffer, n);
+  CloseHandle(f);
+  return text;
+}
+
+// ---- Copy of SBO's native/src/glue/steam.cpp:51-61 ----
+// Binary-safe: a temporary file, then moved over the old one.
+bool write_text(const std::wstring &path, const std::string &bytes) {
+  auto temp = path + L".tmp";
+  HANDLE f = CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE)
+    return false;
+  DWORD n = 0;
+  bool ok = WriteFile(f, bytes.data(), static_cast<DWORD>(bytes.size()), &n, nullptr) && n == bytes.size();
+  CloseHandle(f);
+  return ok && MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
+}
+
+// ---- Copy of SBO's native/src/glue/steam.cpp:128-143 ----
+std::string utf8(const std::wstring &text) {
+  if (text.empty())
+    return {};
+  int n = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
+  std::string out(static_cast<size_t>(n > 0 ? n : 0), '\0');
+  if (n > 0)
+    WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), n, nullptr, nullptr);
+  return out;
+}
+std::wstring wide(const std::string &text) {
+  int n = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+  std::wstring out(static_cast<size_t>(n > 0 ? n : 0), L'\0');
+  if (n > 0)
+    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), n);
+  return out;
+}
+
 // ---- Stellar Closet's own: say, a line appended to closet-native.log in the mod folder ----
 std::wstring dir; // The mod folder with its last backslash, set by closet_start before any say.
 void say(const std::string &line) {
