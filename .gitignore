@@ -1,0 +1,6 @@
+build/
+dist/
+__pycache__/
+# Made on the player's PC from creators' packs, never committed.
+mod/StellarCloset/closet-thumbs/
+mod/StellarCloset/closet-index.txt

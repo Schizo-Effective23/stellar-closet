@@ -1,0 +1,3 @@
+# LF line ends in every checkout, Windows included: LICENSE and the synced copies must stay byte-equal to SBO's.
+* text=auto eol=lf
+*.png binary

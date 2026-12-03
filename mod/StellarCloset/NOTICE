@@ -1,0 +1,233 @@
+NOTICE
+
+Stellar Blade Online (SBO), formerly StellarCoop
+Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
+
+Each contributor keeps the copyright in their contributions. Contributions
+are licensed under the SBO License, as CONTRIBUTING.md states.
+
+LICENSE
+
+Stellar Blade Online is licensed under the SBO License, version 1.0 or, at
+your option, any later version that the Licensor publishes
+(LicenseRef-SBO-1.0-or-later). The License is in the file LICENSE. The
+parties it excludes are defined in its section 0 and listed in its Appendix
+A; EXCLUDED-PARTIES.md repeats the list.
+
+The License is published at
+https://github.com/MotherSphere/stellar-blade-coop. To contact the Licensor,
+for example to ask for the written permission that section 21 of the License
+requires to run a server, open an issue there.
+
+Versions up to and including 0.9.0, every commit pushed to the public
+repository before the commit that moved it to the SBO License (the last one
+on the dev branch is commit 051ab509), and every test build whose LICENSE
+file is GPL-3.0 were released under GPL-3.0-or-later and stay available
+under that license. Every release after 0.9.0 is licensed under the SBO
+License, apart from the parts that this file lists under other terms.
+
+ADDITIONAL PERMISSION UNDER SECTION 7 OF THE SBO LICENSE
+
+If you modify Stellar Blade Online, or any covered work, by linking or
+combining it with Stellar Blade (the game program and the libraries it
+ships, such as steam_api64.dll) or with UE4SS, or with a modified version of
+either, the copyright holders of Stellar Blade Online give you permission to
+convey the resulting work. Its Corresponding Source need not include the
+source code of those programs. This permission gives nothing to an Excluded
+Party.
+
+SURVIVAL PROTOCOL
+
+Night Operation's run (coop nightop), the challenges (coop challenge,
+which run on the same code) and the friend's revive adapt code from Survival
+Protocol by SchizoEffective (Nexus Mods, Stellar Blade mod 4009,
+https://www.nexusmods.com/stellarblade/mods/4009). The challenge list
+follows Survival Protocol's graded stages: five difficulty stages picked
+from a list before a fight.
+
+SchizoEffective gave permission to use this code in Stellar Blade Online on
+2026-10-20, and agreed on Discord on 2026-11-14 to the project's move from
+GPL-3.0 to a license that bans AyakaMods. The adapted code is licensed here
+under the SBO License, version 1.0 or any later version that the Licensor
+publishes, with the additional permission above. The adapted functions are
+marked in mod/StellarCoop/Scripts/online/modes/nightop/run.lua,
+online/modes/nightop/waves.lua and core/unreal.lua. Stellar Blade Online
+contains no file from Survival Protocol.
+
+EVE ON WHEELS
+
+The bike's riding model and its lean adapt code from Eve On Wheels 1.2.1 by
+dCharisma1 (Nexus Mods, Stellar Blade mod 4165,
+https://www.nexusmods.com/stellarblade/mods/4165), who is credited as the
+author of that code.
+
+dCharisma1 gave his written consent on 2026-11-16 to the use of his Eve On
+Wheels code in Stellar Blade Online under the SBO License, version 1.0 or
+any later version that the Licensor publishes. The adapted code is licensed
+here under those terms. The adapted functions are marked in
+mod/StellarCoop/Scripts/vehicles/bike/model.lua and vehicles/bike/ride.lua.
+Stellar Blade Online contains no file from Eve On Wheels: none of its
+assets, sounds or animations.
+
+EVE HOVERBIKE
+
+The bike's riding rig (bike_pose=rig) adapts the puppet ride of Eve
+Hoverbike by kwisatz (GitHub sarojratul): a hidden copy that plays the
+riding pose while EVE's body and outfit parts copy its bones.
+
+kwisatz gave his written permission on 2026-11-20 to adapt that code into
+Stellar Blade Online under the SBO License, version 1.0 or any later
+version that the Licensor publishes, in his comment on pull request 11:
+https://github.com/MotherSphere/stellar-blade-coop/pull/11#issuecomment-7047471384
+The adapted code is licensed here under those terms. It is
+mod/StellarCoop/Scripts/vehicles/bike/rig.lua (its header says so) and the
+rig way in vehicles/bike/ride.lua. Stellar Blade Online contains no file
+from Eve Hoverbike.
+
+GUN MODE
+
+Gun mode's rifle stance and laser sight
+(mod/StellarCoop/Scripts/fight/gunmode/stance.lua and
+fight/gunmode/laser.lua) are luke77's RifleStance, which Lucas (luke77)
+contributed to this project in the commit "feat: add standing rifle stance
+and aiming laser". Gun mode around them is by SchizoEffective.
+
+Stellar Blade Online ships no animation file. Gun mode's rifle layer
+needs an optional pak, zNGMSpike_P, which holds the layer (ABP_NGM_Spike)
+and the rifle clips it plays. The pak is not part of Stellar Blade
+Online. tools/gunmode/rebuild/ngm_spike_build_a4.py makes it on the
+player's own PC from an Unreal project that is not in this repository.
+This repository does not record where those rifle clips come from. The
+scripts in tools/gunmode/blender/ made an earlier standing rifle set from
+Mixamo's "Rifle 8-Way Locomotion Pack" (Adobe, under Mixamo's terms) and
+from Stellar Blade's own animations, both read on the player's own PC.
+Neither is in this repository.
+
+THIRD-PARTY COMPONENTS
+
+A third-party component keeps its own license, and the SBO License grants
+nothing in it. The repository holds no third-party library source. These
+parts come close:
+
+- The DLL is built with clang-cl against the Microsoft C and C++ runtime,
+  linked statically. That runtime is Microsoft's and comes under the terms
+  of the build tools that provided it.
+- The native part calls the Steamworks API in the game's own
+  steam_api64.dll. Stellar Blade Online ships no Steamworks file. Steamworks
+  is Valve's.
+- UE4SS, which loads the mod, is installed by the player. The release zip
+  does not contain it. tools/ue4ss.py builds SBO's UE4SS package apart
+  from the mod. Its dwmapi.dll and the ue4ss/ files that come from the
+  UE4SS v4.0.0 release keep the release's MIT license (ue4ss/LICENSE in
+  the package). SBO-NOTICE and SBO-LICENSE in that package are this file
+  and the SBO License.
+
+UE4SS FILES FOR STELLAR BLADE
+
+ue4ss/builds/ holds the files that UE4SS v4.0.0 needs to run on a given
+Stellar Blade build, one folder per build. The release zip does not contain
+them.
+
+ue4ss/UE4SS-settings.ini is the settings file of the UE4SS v4.0.0 release
+(https://github.com/UE4SS-RE/RE-UE4SS, tag v4.0.0). Its header says what
+was changed here. The lines that start with "; SBO:" are Stellar Blade
+Online's. The [EngineVersionOverride] setting MajorVersion = 4 and
+MinorVersion = 26 comes from Rev-OG-UwU's SB-UE4SS (below). With both
+numbers set, UE4SS skips its engine version scan. Stellar Blade Online
+checked the version in the game's executable.
+
+GNatives.lua, GUObjectArray.lua and VTableLayout.ini in
+ue4ss/builds/6ad8eff1-15fa3000/ come from Rev-OG-UwU's SB-UE4SS
+(https://github.com/Rev-OG-UwU/SB-UE4SS, commit
+a63c3f8ecfc51c679082c30805d8af5c3514ba9a). They first appear in Chrisr0's
+RE-UE4SS (https://github.com/Chrisr0/RE-UE4SS, commit
+e6e59de93656ed3caf242233a0b6f63e073ba3df, June 2025), the repository that
+Rev-OG-UwU's fork names as its base. The header of each file says what was
+changed here. MemberVariableLayout.ini in the same folder is Stellar Blade
+Online's own work under the SBO License: its values were read in the game's
+executable. It copies nothing from the MemberVariableLayout.ini of the
+"Stellar Blade UE4SS" 1.3 package on Nexus Mods.
+
+Two parts of that fork are left out. Its backup_saves() copies the player's
+save at every start. Stellar Blade Online never touches the player's own
+saves. FText_Constructor.lua is not shipped: it is a known cause of
+games that do not start. UE4SS v4.0.0 does not read it.
+
+Both repositories, like UE4SS itself, are under this license:
+
+MIT License
+
+Copyright (c) 2022 Narknon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+tools/port/ue4ss.json and the signature scripts that tools/port/find.py
+prints for a later Stellar Blade build are Stellar Blade Online's own work
+under the SBO License. They copy no code from these repositories.
+
+ARTWORK
+
+The Mother Sphere illustration (mod/StellarCoop/Assets/MotherSphere.png,
+shown in the guide the mod opens at its first run) is by timediffer24
+(https://x.com/timediffer24) and was given to this project. It is not
+licensed under the SBO License, and the release zip does not contain it.
+The guide shows without it.
+
+GAME MATERIAL
+
+Stellar Blade and its assets belong to SHIFT UP. Names, values and table
+rows taken from the game (for example the rows in data/ that copy the
+game's own rows) are not licensed under the SBO License, to the extent they
+are protected at all.
+
+NAMES
+
+The SBO License grants no right to use the names "Stellar Blade Online",
+"SBO" and "StellarCoop", or the project's logo, as the name or logo of a
+modified version that you release (section 18 of the License). It grants no
+right in the domain stellarbladeonline.com either. You may say that your
+work is based on Stellar Blade Online, is a fork of it or works with it,
+and name its authors; section 18 lists what else you may do.
+
+Logo: the Stellar Blade Online emblem, a solid rhombus with four small
+squares cut out of its middle, drawn for stellarbladeonline.com, is a logo
+of Stellar Blade Online, and so is any logo that MotherSphere makes from it.
+The Mother Sphere illustration is not a logo of the project.
+
+"Stellar Blade" belongs to SHIFT UP. The License grants no right in it and
+the project claims none. Stellar Blade Online is an unofficial fan mod. It
+is not affiliated with or endorsed by SHIFT UP or Sony Interactive
+Entertainment.
+
+STELLAR CLOSET
+
+Stellar Closet is the equipment closet of Stellar Blade Online, released as
+a mod of its own. It is based on Stellar Blade Online and is licensed under
+the SBO License, version 1.0 or any later version that the Licensor
+publishes (LicenseRef-SBO-1.0-or-later), with the additional permission
+above. The text above this section is Stellar Blade Online's NOTICE, kept
+whole. It names parts of Stellar Blade Online that Stellar Closet does not
+contain.
+
+Each file copied from Stellar Blade Online says so in its first line. The
+copyright holder of Stellar Blade Online gave written permission for this
+release on Nexus Mods with donation points on.
+
+Stellar Closet is an unofficial fan mod. It is not affiliated with or
+endorsed by SHIFT UP or Sony Interactive Entertainment.
