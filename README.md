@@ -7,14 +7,17 @@ it is listed as "Stellar Closet - Outfit Manager".
 
 ## What it does
 
-- Adds its rows to the game's own Equipment page in the pause menu. EVE wears pieces of several outfits at once (top,
-  pants, shoes, gloves, jewellery and more), from the game's suits and from installed CNS-format packs.
+- Adds its rows to the game's own Equipment page in the pause menu: outfits from installed CNS-format packs beside
+  the game's suits.
 - Hair Salon: pack hairs as tiles beside the game's.
-- Colour & options: a colour palette, an outfit's variants and piece toggles, body shape values.
+- Colour & options: a colour palette, an outfit's variants and piece toggles.
 - Presets and favourites, a studio camera with preview lights, and preview pictures of each piece.
 - Outfits and colours for Lily, Adam and the Drone.
 - Everything works with a gamepad and with keyboard and mouse. The hints show PlayStation glyphs on every pad and the
   game's key icons on the keyboard.
+
+Not fully implemented yet: mix and match (pieces of several outfits at once, the Head, Torso, Arms, Hips, Legs
+and Body pages and the body shape sliders). Treat those pages as a preview.
 
 The closet is display only. It never writes the game's equipment, inventory or save. There is no opening key: open
 the pause menu and pick Equipment.

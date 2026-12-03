@@ -31,8 +31,9 @@ Use `StellarCloset-<version>-vortex.zip`. Add it to Vortex, then install, enable
 ## Install by hand
 
 1. Close the game.
-2. Unzip `StellarCloset-<version>.zip` into an empty folder outside the game folder.
-3. Optional: check the files (see "Check the files" below).
+2. Unzip the Nexus file `StellarCloset-<version>-vortex.zip`, or the full `StellarCloset-<version>.zip`, into an empty
+   folder outside the game folder.
+3. Optional, full zip only: check the files (see "Check the files" below).
 4. Copy `SB/Binaries/Win64/ue4ss/Mods/StellarCloset/` from there into your Mods folder. In a setup with no `ue4ss`
    folder, copy it into `SB/Binaries/Win64/Mods/`.
 5. Check the result: `<Mods folder>/StellarCloset/Scripts/main.lua` exists, with `StellarCloset.dll` and
@@ -40,7 +41,7 @@ Use `StellarCloset-<version>-vortex.zip`. Add it to Vortex, then install, enable
 
 UE4SS starts every mod folder that contains an `enabled.txt` file, so you do not need to edit `mods.txt`.
 
-The other files of the zip stay out of the game: `README.txt`, this `INSTALL.md`, `LICENSE`, `NOTICE`,
+The other files of the full zip stay out of the game: `README.txt`, this `INSTALL.md`, `LICENSE`, `NOTICE`,
 `EXCLUDED-PARTIES.md`, `CHANGELOG.md`, `SHA256SUMS.txt` and `source/`, the source code of `StellarCloset.dll`.
 
 ### Check the files

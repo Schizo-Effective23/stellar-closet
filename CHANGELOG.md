@@ -5,8 +5,9 @@
 The first release of Stellar Closet as a mod of its own. Its closet is Stellar Blade Online's, synced from SBO commit
 141c4d85 (branch `equipment-closet`).
 
-- The equipment closet of Stellar Blade Online on the game's Equipment page: mixed outfits, the Hair Salon, Colour &
+- The equipment closet of Stellar Blade Online on the game's Equipment page: pack outfits, the Hair Salon, Colour &
   options, presets and favourites, the studio camera and lights, preview pictures, Lily, Adam and the Drone.
+- Mix and match (pieces of several outfits, the region pages, body shape) is not fully implemented yet.
 - Its own Lua host and its own `StellarCloset.dll` in `Mods/StellarCloset/`. SBO is not needed.
 - Stands down while Stellar Blade Online is installed and enabled.
 - Copies SBO's `coop-closet*.txt` files once at the first start.
