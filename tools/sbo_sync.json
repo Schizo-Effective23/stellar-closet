@@ -1,29 +1,49 @@
 {
  "adapted": {
-  "mod/StellarCoop/Scripts/main.lua": "7f17d179305d85908feeeaeb48ad0a66ce2119f3be07ed393590ee6e518bd8b4",
-  "mod/StellarCoop/Scripts/main/base.lua": "fb9bf62aec932792684c372184b1a2de9b2ad6aecda82fe2b51263b0ff2f4fcb",
-  "mod/StellarCoop/Scripts/main/boot.lua": "2f4b18bb3834668538961c7bc7900aa7c81be24fff9d5dede6814b1f109eacc6",
-  "mod/StellarCoop/Scripts/main/commands.lua": "431d9a2d95cac73721a3627f8d41094f37cc4c776fa7282b01c89730ade3a743",
-  "mod/StellarCoop/Scripts/main/frame.lua": "6e61566dbffbab88161788f3208773786bbcf50c0841410ba561b1341e38d80d",
-  "mod/StellarCoop/Scripts/main/input.lua": "67ef7e0d24d51a1a1d83ad848d36d8fb7a676da0ff836c76dcd6f4c2f155819b",
-  "mod/StellarCoop/Scripts/main/keys.lua": "ed42b8a430e83352a5250d74e7630f9ea6ea94ebda227da6d58d472c3137f7f0",
-  "mod/StellarCoop/Scripts/main/pass.lua": "98b54ef87a8b9e8cdb582773058a62e0990131966006903d7aaf50b975f01cb5",
-  "mod/StellarCoop/Scripts/ui/kit/kit.lua": "560f35b4dda9b10f91a9f15f7159a1c4de13d0010e7708b061f057d40ed9e706",
-  "mod/StellarCoop/Scripts/ui/kit/pause_tab.lua": "824b639af08b1a54cd9d0c0de8a03a4f5088582a3d4f61b42d06ef9c93fe128b",
-  "native/src/game/dev_panels.h": "c5875ed06adeb106c5b51c7159c35d36d8b675c9b2f2cea718b8e7ed128f5e8d",
-  "native/src/game/partner/engine.h": "db33785fbd0ba3516ddafa449c672f335aaa04986eab456f68b79fa21ede9432",
-  "native/src/game/pilot.h": "4b352a5cc72012ec26530ab9bea8df86cb8d6c59e2b25788ec50d2e72575dca0",
-  "native/src/glue/steam.cpp": "03ebb49c1ed34affc79237e8d3302f957bfa90c245246fb7293237d06e5c0f4d",
-  "native/src/glue/tick.cpp": "e940e31afd8d2e82ece9b15a9f023b32d1dc9b42bba0923b090fb25ff2210e34",
-  "native/src/glue/tick/debug_game_shared.inc": "e04d883daccebcaa198e98d8603246b321ed0b6259bf2d10908a8ae10516fafa",
-  "native/src/glue/tick/fight_game_shared.inc": "05fa41ab8c1c4abee4a9a77a1ec2952a8780144a2d8b97c8e6e2c26beb09961c",
-  "native/src/glue/tick/fight_worker_shared.inc": "24f65f1662d926dd0bb2b9df26b594348bdd75942aa9421e687f48cc7f63ee05",
-  "native/src/glue/tick/freeze_game_shared.inc": "5d1f933c8a46a27028c4018cb0c1d7698b1f17ac0e4683eb855fd1817dae7506",
-  "native/src/glue/tick/pose_game_shared.inc": "4cdbf8a25f9784b7a723ab33279d27566d8650712391a2539650767a020aab42",
-  "native/src/glue/tick/worker.inc": "8a07697a9e32a75195f60dd2b68b0b033a066277678bef4921e546f6e90d9c7e",
-  "native/src/glue/tick/world_worker_shared.inc": "dadce531eeb81068c15130242b897e6230de26dfb26b6c987269a8c425fcce5e",
-  "native/src/online/saves/watch.h": "f3821e5b1e95d6833a3b8031568c9042d8a278b386515c868ffb251e40cba652",
-  "native/src/ui/pad_game.inc": "6188eaa6332b78e42aeaab98b1c3ace9b289c26309cd5fed1e0da1c509fd0fd6"
+  "mod/StellarCloset/Scripts/host/host.lua": {
+   "mod/StellarCoop/Scripts/main/base.lua": "fb9bf62aec932792684c372184b1a2de9b2ad6aecda82fe2b51263b0ff2f4fcb",
+   "mod/StellarCoop/Scripts/main/commands.lua": "431d9a2d95cac73721a3627f8d41094f37cc4c776fa7282b01c89730ade3a743",
+   "mod/StellarCoop/Scripts/main/frame.lua": "6e61566dbffbab88161788f3208773786bbcf50c0841410ba561b1341e38d80d",
+   "mod/StellarCoop/Scripts/main/pass.lua": "98b54ef87a8b9e8cdb582773058a62e0990131966006903d7aaf50b975f01cb5"
+  },
+  "mod/StellarCloset/Scripts/host/input.lua": {
+   "mod/StellarCoop/Scripts/main/input.lua": "67ef7e0d24d51a1a1d83ad848d36d8fb7a676da0ff836c76dcd6f4c2f155819b",
+   "mod/StellarCoop/Scripts/main/keys.lua": "ed42b8a430e83352a5250d74e7630f9ea6ea94ebda227da6d58d472c3137f7f0"
+  },
+  "mod/StellarCloset/Scripts/host/kit.lua": {
+   "mod/StellarCoop/Scripts/ui/kit/kit.lua": "560f35b4dda9b10f91a9f15f7159a1c4de13d0010e7708b061f057d40ed9e706"
+  },
+  "mod/StellarCloset/Scripts/host/native.lua": {
+   "mod/StellarCoop/Scripts/main/boot.lua": "2f4b18bb3834668538961c7bc7900aa7c81be24fff9d5dede6814b1f109eacc6"
+  },
+  "mod/StellarCloset/Scripts/host/pause_master.lua": {
+   "mod/StellarCoop/Scripts/ui/kit/pause_tab.lua": "824b639af08b1a54cd9d0c0de8a03a4f5088582a3d4f61b42d06ef9c93fe128b"
+  },
+  "mod/StellarCloset/Scripts/main.lua": {
+   "mod/StellarCoop/Scripts/main.lua": "7f17d179305d85908feeeaeb48ad0a66ce2119f3be07ed393590ee6e518bd8b4"
+  },
+  "native/src/game/pilot.h": {
+   "native/src/game/pilot.h": "4b352a5cc72012ec26530ab9bea8df86cb8d6c59e2b25788ec50d2e72575dca0"
+  },
+  "native/src/glue/closet.cpp": {
+   "native/src/game/partner/engine.h": "db33785fbd0ba3516ddafa449c672f335aaa04986eab456f68b79fa21ede9432",
+   "native/src/glue/steam.cpp": "03ebb49c1ed34affc79237e8d3302f957bfa90c245246fb7293237d06e5c0f4d",
+   "native/src/glue/tick.cpp": "e940e31afd8d2e82ece9b15a9f023b32d1dc9b42bba0923b090fb25ff2210e34",
+   "native/src/glue/tick/worker.inc": "8a07697a9e32a75195f60dd2b68b0b033a066277678bef4921e546f6e90d9c7e"
+  },
+  "native/src/glue/shared.inc": {
+   "native/src/game/dev_panels.h": "c5875ed06adeb106c5b51c7159c35d36d8b675c9b2f2cea718b8e7ed128f5e8d",
+   "native/src/glue/steam.cpp": "03ebb49c1ed34affc79237e8d3302f957bfa90c245246fb7293237d06e5c0f4d",
+   "native/src/glue/tick/debug_game_shared.inc": "e04d883daccebcaa198e98d8603246b321ed0b6259bf2d10908a8ae10516fafa",
+   "native/src/glue/tick/fight_game_shared.inc": "05fa41ab8c1c4abee4a9a77a1ec2952a8780144a2d8b97c8e6e2c26beb09961c",
+   "native/src/glue/tick/fight_worker_shared.inc": "24f65f1662d926dd0bb2b9df26b594348bdd75942aa9421e687f48cc7f63ee05",
+   "native/src/glue/tick/freeze_game_shared.inc": "5d1f933c8a46a27028c4018cb0c1d7698b1f17ac0e4683eb855fd1817dae7506",
+   "native/src/glue/tick/pose_game_shared.inc": "4cdbf8a25f9784b7a723ab33279d27566d8650712391a2539650767a020aab42",
+   "native/src/glue/tick/worker.inc": "8a07697a9e32a75195f60dd2b68b0b033a066277678bef4921e546f6e90d9c7e",
+   "native/src/glue/tick/world_worker_shared.inc": "dadce531eeb81068c15130242b897e6230de26dfb26b6c987269a8c425fcce5e",
+   "native/src/online/saves/watch.h": "f3821e5b1e95d6833a3b8031568c9042d8a278b386515c868ffb251e40cba652",
+   "native/src/ui/pad_game.inc": "6188eaa6332b78e42aeaab98b1c3ace9b289c26309cd5fed1e0da1c509fd0fd6"
+  }
  },
  "files": {
   "EXCLUDED-PARTIES.md": {

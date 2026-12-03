@@ -3,6 +3,9 @@
 One way, SBO to here:
     python tools/sync_from_sbo.py --sbo <SBO checkout>           writes the copies and tools/sbo_sync.json
     python tools/sync_from_sbo.py --sbo <SBO checkout> --check   changes nothing, exits 1 on any drift
+    python tools/sync_from_sbo.py --sbo <SBO checkout> --reviewed <own file>   after you brought that own file in
+        step with its changed SBO sources: records their new SHA-256. Without it the sync keeps the old one,
+        so --check goes on naming the own file.
 
 Every synced text file gets a first line saying whose copy it is, then the four rewrites (REWRITES). LICENSE and
 EXCLUDED-PARTIES.md are copied byte for byte. PNGs are copied as they are. Own files are never written.
@@ -206,12 +209,32 @@ def drift(sbo, repo, files, record):
         for src in srcs:
             if not os.path.isfile(os.path.join(sbo, src)):
                 out.append(f'gone from SBO: {src}: review {own}')
-            elif sha(read(sbo, src)) != record['adapted'].get(src):
+            elif sha(read(sbo, src)) != record['adapted'].get(own, {}).get(src):
                 out.append(f'SBO changed {src}: review {own}')
     return out
 
 
-def sync(sbo, repo):
+def adapted_shas(sbo, old, reviewed):
+    """({own: {src: sha}}, review lines). A changed source keeps its old SHA until its own file is in reviewed."""
+    out, pending = {}, []
+    for own, srcs in sorted(ADAPTED.items()):
+        mine = {}
+        for src in srcs:
+            now = sha(read(sbo, src)) if os.path.isfile(os.path.join(sbo, src)) else None
+            was = old.get(own, {}).get(src)
+            if was is not None and now != was and own not in reviewed:
+                mine[src] = was
+                pending.append(f'SBO changed {src}: review {own}, then run the sync with --reviewed {own}')
+            elif now is not None:
+                mine[src] = now
+        out[own] = mine
+    return out, pending
+
+
+def sync(sbo, repo, reviewed=()):
+    unknown = sorted(set(reviewed) - set(ADAPTED))
+    if unknown:
+        raise SyncError(f'--reviewed {unknown[0]} is not an adapted own file')
     files = plan(sbo)
     commit = sbo_commit(sbo)
     record = load_record(repo)
@@ -234,16 +257,15 @@ def sync(sbo, repo):
         with open(local, 'wb') as f:
             f.write(data)
         new[dest] = {'src': src, 'sbo': sha(read(sbo, src)), 'copy': sha(data)}
-    adapted = {src: sha(read(sbo, src)) for srcs in ADAPTED.values() for src in srcs
-               if os.path.isfile(os.path.join(sbo, src))}
-    out = {'sbo_commit': commit, 'files': new, 'adapted': dict(sorted(adapted.items())),
+    adapted, pending = adapted_shas(sbo, record['adapted'], reviewed)
+    out = {'sbo_commit': commit, 'files': new, 'adapted': adapted,
            'png': sorted(d for d in new if d.endswith('.png'))}
     path = os.path.join(repo, RECORD)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(out, f, indent=1, sort_keys=True)
         f.write('\n')
-    return len(new), commit
+    return len(new), commit, pending
 
 
 def main(argv=None):
@@ -252,15 +274,21 @@ def main(argv=None):
     ap.add_argument('--repo', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     help='Stellar Closet checkout (default: this one)')
     ap.add_argument('--check', action='store_true', help='change nothing, exit 1 on any drift')
+    ap.add_argument('--reviewed', action='append', default=[], metavar='OWN_FILE',
+                    help='record the current SBO sources of this adapted own file (repeatable)')
     a = ap.parse_args(argv)
     try:
+        if a.check and a.reviewed:
+            raise SyncError('--reviewed records a review: run it without --check')
         if a.check:
             lines = drift(a.sbo, a.repo, plan(a.sbo), load_record(a.repo))
             for line in lines:
                 print(line)
             print(f'{len(lines)} drift' if lines else 'in step with SBO')
             return 1 if lines else 0
-        n, commit = sync(a.sbo, a.repo)
+        n, commit, pending = sync(a.sbo, a.repo, a.reviewed)
+        for line in pending:
+            print(line)
         print(f'synced {n} files from SBO {commit}')
         return 0
     except SyncError as e:

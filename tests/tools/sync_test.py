@@ -201,6 +201,42 @@ class SyncTest(unittest.TestCase):
         self.assertIn('SBO changed mod/StellarCoop/Scripts/main/boot.lua: review '
                       'mod/StellarCloset/Scripts/host/native.lua', out)
 
+    def test_sync_keeps_adapted_warning_until_reviewed(self):
+        self.synced()
+        self.put(self.sbo, 'mod/StellarCoop/Scripts/main/boot.lua', b'-- boot 2\n')
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertIn('SBO changed mod/StellarCoop/Scripts/main/boot.lua: review '
+                      'mod/StellarCloset/Scripts/host/native.lua', out)
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('SBO changed mod/StellarCoop/Scripts/main/boot.lua: review '
+                      'mod/StellarCloset/Scripts/host/native.lua', out)
+        code, out = self.run_tool('--reviewed', 'mod/StellarCloset/Scripts/host/native.lua')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('review', out)
+        self.assertEqual(self.check()[0], 0)
+
+    def test_reviewing_one_own_file_leaves_the_other(self):
+        self.synced()
+        self.put(self.sbo, 'native/src/glue/steam.cpp', b'// steam 2\n')
+        code, out = self.run_tool('--reviewed', 'native/src/glue/closet.cpp')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('review native/src/glue/closet.cpp', out)
+        self.assertIn('SBO changed native/src/glue/steam.cpp: review native/src/glue/shared.inc', out)
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertNotIn('review native/src/glue/closet.cpp', out)
+        self.assertIn('SBO changed native/src/glue/steam.cpp: review native/src/glue/shared.inc', out)
+
+    def test_reviewed_must_name_an_adapted_own_file(self):
+        self.synced()
+        code, out = self.run_tool('--reviewed', 'native/src/closet/keys.h')
+        self.assertEqual(code, 2)
+        self.assertIn('--reviewed native/src/closet/keys.h is not an adapted own file', out)
+        code, out = self.run_tool('--check', '--reviewed', 'native/src/glue/closet.cpp')
+        self.assertEqual(code, 2)
+
     def test_own_file_never_written(self):
         self.put(self.repo, 'native/src/closet/keys.h', b'// own\n')
         code, out = self.run_tool()
