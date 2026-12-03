@@ -136,7 +136,7 @@ extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
   const std::wstring dll(path, n && n < MAX_PATH ? n : 0);
   if (const size_t slash = dll.find_last_of(L"\\/"); slash != std::wstring::npos)
     dir = dll.substr(0, slash + 1);
-  // Pinned: the hooks and the window subclass point into this DLL, and Lua frees what it loaded when its state closes.
+  // Pinned: the hooks and the window subclass point into this DLL. Lua frees what it loaded when its state closes.
   HMODULE self = nullptr;
   GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                      reinterpret_cast<LPCWSTR>(&closet_start), &self);

@@ -64,7 +64,7 @@ void reads_out_of_front() {
 }
 
 // The equip hold's exports: off before the pin; on the pinned build, the first call swaps both slot 14s (and slot 9 for
-// the stick hold and the list close) from SB's functions to the hooks, and each answers set.
+// the stick hold and the list close) from SB's functions to the hooks. Each answers set.
 void equip_holds() {
   using coop::equip_hold::kEquipTick;
   using coop::equip_hold::kSlots;
