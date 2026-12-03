@@ -22,6 +22,9 @@
   "mod/StellarCloset/Scripts/main.lua": {
    "mod/StellarCoop/Scripts/main.lua": "7f17d179305d85908feeeaeb48ad0a66ce2119f3be07ed393590ee6e518bd8b4"
   },
+  "native/CMakeLists.txt": {
+   "native/CMakeLists.txt": "e04ae039127e6f2aaa14f9b95d730d968e3887bcc6635472256ea2487e2e98ee"
+  },
   "native/src/game/pilot.h": {
    "native/src/game/pilot.h": "4b352a5cc72012ec26530ab9bea8df86cb8d6c59e2b25788ec50d2e72575dca0"
   },
@@ -43,6 +46,9 @@
    "native/src/glue/tick/world_worker_shared.inc": "dadce531eeb81068c15130242b897e6230de26dfb26b6c987269a8c425fcce5e",
    "native/src/online/saves/watch.h": "f3821e5b1e95d6833a3b8031568c9042d8a278b386515c868ffb251e40cba652",
    "native/src/ui/pad_game.inc": "6188eaa6332b78e42aeaab98b1c3ace9b289c26309cd5fed1e0da1c509fd0fd6"
+  },
+  "native/src/glue/version.rc": {
+   "native/src/glue/version.rc": "0dd09c9e8aab59117da87e51dc904f2e326c0c4f9653c23dac8df12a44865f11"
   }
  },
  "files": {
