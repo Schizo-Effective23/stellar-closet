@@ -225,9 +225,36 @@ above. The text above this section is Stellar Blade Online's NOTICE, kept
 whole. It names parts of Stellar Blade Online that Stellar Closet does not
 contain.
 
-Each file copied from Stellar Blade Online says so in its first line. The
-copyright holder of Stellar Blade Online gave written permission for this
-release on Nexus Mods with donation points on.
+Stellar Closet's own files: Copyright (C) 2026 the Stellar Closet
+contributors.
+
+Modified version. SchizoEffective modified Stellar Blade Online on
+2026-12-03 to make Stellar Closet. Stellar Closet copies Stellar Blade
+Online's closet, the shared pieces it needs and the closet's native parts
+from Stellar Blade Online commit 141c4d85 (branch equipment-closet). It
+adds its own Lua host, its own DLL (StellarCloset.dll) and a stand-down
+while Stellar Blade Online is installed and enabled. It renames the DLL,
+the log prefix and the console command (closet in place of coop closet).
+Each file copied or adapted from Stellar Blade Online says so in its first
+line.
+
+The copyright holder of Stellar Blade Online gave written permission for
+this release on Nexus Mods with donation points on, on 2026-12-03.
+
+Source code. The source code of StellarCloset.dll is in the source/ folder
+of the manual release zip (StellarCloset-<version>.zip), on the same Nexus
+Mods page as the Vortex zip, and at
+https://github.com/Schizo-Effective23/stellar-closet.
+
+CNS-format packs. Stellar Closet reads outfit packs in the CNS JSON format
+(*.dekcns.json) as data only. It contains no code from DekCNS or from any
+other mod. No DekCNS code was opened, copied, called or hooked to write it.
+Stellar Closet is not affiliated with DekCNS or its author.
+
+Game material. Stellar Closet ships no file of the game. The game's
+outfits, hairs and key icons that it shows are read from the game on the
+player's PC. Pack outfits come from the packs the player installed.
+Stellar Blade and its assets belong to SHIFT UP.
 
 Stellar Closet is an unofficial fan mod. It is not affiliated with or
 endorsed by SHIFT UP or Sony Interactive Entertainment.

@@ -1,6 +1,7 @@
-"""tools/package.py on a clone of this repository's last commit, with a fake DLL and the player's files committed by
-mistake. Run: python -I tests/tools/package_test.py"""
+"""tools/package.py on a clone of this repository with the working tree's files, a fake DLL and the player's files
+committed by mistake. Run: python -I tests/tools/package_test.py"""
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -16,8 +17,6 @@ DLL = b'MZ fake StellarCloset.dll'
 USER = ['coop-closet.txt', 'coop-closet-lily-colour.txt', 'closet-index.txt', 'closet-import.txt', 'stamp.txt',
         'closet-native.log', 'coop-cns-packs.txt', 'coop-cns-pack-0.json', 'closet-thumbs/fit/a.png',
         'Scripts/closet-thumbs/fit/b.png']
-# Task 11 runs before task 12 writes these: stand-ins in the clone only while the repository lacks them.
-DOCS = ['docs/INSTALL.md', 'CHANGELOG.md']
 
 
 def git(cwd, *args):
@@ -31,12 +30,14 @@ class PackageTest(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp()
         cls.repo = os.path.join(cls.tmp, 'repo')
         git(ROOT, 'clone', '-q', ROOT, cls.repo)
-        shutil.copy(os.path.join(ROOT, 'tools', 'package.py'), os.path.join(cls.repo, 'tools'))  # The one under test.
-        for rel in DOCS:
-            path = os.path.join(cls.repo, rel)
-            if not os.path.exists(path):
-                with open(path, 'w') as f:
-                    f.write('stand-in\n')
+        # The working tree as it is, so the files under test need no commit first.
+        for rel in git(ROOT, 'ls-files', '--cached', '--others', '--exclude-standard').splitlines():
+            src, dst = os.path.join(ROOT, rel), os.path.join(cls.repo, rel)
+            if os.path.exists(src):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+            elif os.path.exists(dst):
+                os.remove(dst)
         for rel in USER:
             path = os.path.join(cls.repo, 'mod', 'StellarCloset', rel)
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -128,6 +129,19 @@ class PackageTest(unittest.TestCase):
             os.remove(stray)
         self.assertEqual(run.returncode, 1)
         self.assertIn('untracked', run.stderr)
+
+    def test_licence_files_in_both_zips(self):
+        with open(os.path.join(ROOT, 'tools', 'sbo_sync.json'), encoding='utf-8') as f:
+            sbo = json.load(f)['files']
+        vortex, manual = self.entries(self.vortex), self.entries(self.manual)
+        for name in ('LICENSE', 'NOTICE', 'EXCLUDED-PARTIES.md'):
+            self.assertEqual(vortex[ZIP_DIR + name], manual[name], name)
+            self.assertEqual(manual[ZIP_DIR + name], manual[name], name)
+        for name in ('LICENSE', 'EXCLUDED-PARTIES.md'):  # Byte for byte SBO's (LICENSE sec. 18, Appendix A).
+            self.assertEqual(hashlib.sha256(manual[name]).hexdigest(), sbo[name]['sbo'], name)
+        self.assertIn(b'\nSTELLAR CLOSET\n', manual['NOTICE'])
+        self.assertIn(b'source/', manual['NOTICE'])
+        self.assertTrue(any(n.startswith('source/native/src/') for n in manual))
 
 
 if __name__ == '__main__':
