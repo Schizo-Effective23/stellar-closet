@@ -62,6 +62,37 @@ void reads_out_of_front() {
   assert(coop_held(nullptr) == 0);
   pad_slate = false;
 }
+
+// The equip hold's exports: off before the pin; on the pinned build, the first call swaps both slot 14s (and slot 9 for
+// the stick hold and the list close) from SB's functions to the hooks, and each answers set.
+void equip_holds() {
+  using coop::equip_hold::kEquipTick;
+  using coop::equip_hold::kSlots;
+  assert(coop_equip_hold_all(nullptr) == 2);
+  assert(coop_equip_top_on(nullptr) == 2);
+  assert(coop_equip_top_read(nullptr) == 1);
+  assert(coop_equip_sticks_on(nullptr) == 2);
+  assert(coop_equip_list_close(nullptr) == 2);
+  const auto slot = [](uint64_t at) { return *reinterpret_cast<uint64_t *>(fake + (at - coop::game::kImageBase)); };
+  for (const auto &s : kSlots)
+    poke<uint64_t>(s.slot, fake + (s.input - coop::game::kImageBase));
+  poke<uint64_t>(kEquipTick.slot, fake + (kEquipTick.input - coop::game::kImageBase));
+  game_pinned = true;
+  assert(coop_equip_hold_all(nullptr) == 1);
+  assert(slot(kSlots[0].slot) == equip_hold_hook(0) && slot(kSlots[1].slot) == equip_hold_hook(1));
+  assert(coop_equip_hold_camera(nullptr) == 1 && coop_equip_hold_pick(nullptr) == 1);
+  assert(coop_equip_hold_off(nullptr) == 1);
+  assert(coop_equip_top_on(nullptr) == 1);
+  assert(coop_equip_top_read(nullptr) == 2);
+  assert(coop_equip_top_off(nullptr) == 1);
+  assert(coop_equip_sticks_on(nullptr) == 1);
+  assert(slot(kEquipTick.slot) == reinterpret_cast<uintptr_t>(&equip_sticks_tick));
+  assert(coop_equip_sticks_off(nullptr) == 1);
+  assert(coop_equip_list_close(nullptr) == 1);
+  closet_tick(nullptr); // No fault: the hooks stay.
+  assert(slot(kSlots[0].slot) == equip_hold_hook(0));
+  game_pinned = false;
+}
 } // namespace
 
 int main() {
@@ -71,6 +102,7 @@ int main() {
   uidev_answers();
   pad_events();
   reads_out_of_front();
+  equip_holds();
   std::puts("glue_closet_test ok");
   return 0;
 }

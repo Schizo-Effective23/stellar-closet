@@ -45,7 +45,7 @@ namespace {
     reinterpret_cast<const void *>(&pause_tab_input), reinterpret_cast<const void *>(&pause_tab_close),
     reinterpret_cast<const void *>(&pause_tab_enter), reinterpret_cast<const void *>(&pad_hook_undo),
     reinterpret_cast<const void *>(&pause_tab_tab),   reinterpret_cast<const void *>(&pause_open_equip),
-    reinterpret_cast<const void *>(&equip_hold_tick), reinterpret_cast<const void *>(&sb_equip_next)};
+    reinterpret_cast<const void *>(&sb_equip_next)};
 
 void pin_inner(std::string &reason) { reason = check_build(base); }
 // __try may not hold objects with destructors itself, so the string lives in pin_inner.
@@ -100,10 +100,11 @@ extern "C" __declspec(dllexport) int closet_start(void *) noexcept {
 }
 
 // Called by Lua once per frame on the game thread (host/native.lua's native_tick), in lua_CFunction's shape, the Lua
-// state ignored: SB's input device read (its own latch, each 250 ms) and the pad hook's install (once a run). Answers 1.
-// Never throws, never waits.
+// state ignored: the equip hold's tick (its slots back after its fault), SB's input device read (its own latch, each
+// 250 ms) and the pad hook's install (once a run). Answers 1. Never throws, never waits.
 extern "C" __declspec(dllexport) int closet_tick(void *) noexcept {
   using namespace coop::pose;
+  equip_hold_tick();
   if (game_pinned && !uidev_faulted)
     uidev_tick();
   pad_hook_pass(); // SBO runs it on its worker; here on the game thread, once pinned.
@@ -209,16 +210,37 @@ extern "C" __declspec(dllexport) int coop_wheel(void *) noexcept {
 }
 
 // The exports below answer "off" until their parts are wired: Lua then treats each part as off.
-extern "C" __declspec(dllexport) int coop_equip_hold_off(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_hold_all(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_hold_camera(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_hold_pick(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_top_on(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_top_off(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_top_read(void *) noexcept { return 1; }
-extern "C" __declspec(dllexport) int coop_equip_sticks_on(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_sticks_off(void *) noexcept { return 2; }
-extern "C" __declspec(dllexport) int coop_equip_list_close(void *) noexcept { return 2; }
+// Called by Lua on the game thread while its closet page shows in SB's Equipment page or Hair Salon, in
+// lua_CFunction's shape, the Lua state ignored. One export a level: each sets closet/equip_hold.h's Hold. Lua passes 2
+// arguments and gets back 1 when the level is set, 2 when the hold is off (not the pinned build, a slot that held
+// another value, or after the hook's fault). Never throws, never waits.
+extern "C" __declspec(dllexport) int coop_equip_hold_off(void *) noexcept {
+  return coop::pose::equip_hold_set(coop::equip_hold::Hold::off);
+}
+extern "C" __declspec(dllexport) int coop_equip_hold_all(void *) noexcept {
+  return coop::pose::equip_hold_set(coop::equip_hold::Hold::all);
+}
+extern "C" __declspec(dllexport) int coop_equip_hold_camera(void *) noexcept {
+  return coop::pose::equip_hold_set(coop::equip_hold::Hold::camera);
+}
+extern "C" __declspec(dllexport) int coop_equip_hold_pick(void *) noexcept {
+  return coop::pose::equip_hold_set(coop::equip_hold::Hold::pick);
+}
+// The top hold (closet/equip_hold.h's keeps_top: SB's UI_FaceButton_Top kept and counted while the closet's own sort is
+// on): coop_equip_top_on and _off (Lua passes 2: 1 set, 2 off) and coop_equip_top_read (Lua passes 18: 2 + the kept
+// presses since the last read, 0 to 16, the rest kept; 1 off). Never throw, never wait.
+extern "C" __declspec(dllexport) int coop_equip_top_on(void *) noexcept { return coop::pose::equip_top_set(true); }
+extern "C" __declspec(dllexport) int coop_equip_top_off(void *) noexcept { return coop::pose::equip_top_set(false); }
+extern "C" __declspec(dllexport) int coop_equip_top_read(void *) noexcept { return coop::pose::equip_top_read(); }
+// The stick hold (closet/equip_hold.h's pauses_sticks: SB's right stick rotate and zoom paused in the closet camera
+// mode): coop_equip_sticks_on and _off (Lua passes 2: 1 set, 2 off). Never throw, never wait.
+extern "C" __declspec(dllexport) int coop_equip_sticks_on(void *) noexcept { return coop::pose::equip_sticks_set(true); }
+extern "C" __declspec(dllexport) int coop_equip_sticks_off(void *) noexcept {
+  return coop::pose::equip_sticks_set(false);
+}
+// SB's list close for Back on the closet's Custom list (closet/equip_hold.h's close_verdict): coop_equip_list_close
+// (Lua passes 2: 1 asked, SB's next Equipment tick closes its list in state 2; 2 off). Never throws, never waits.
+extern "C" __declspec(dllexport) int coop_equip_list_close(void *) noexcept { return coop::pose::equip_close_ask(); }
 extern "C" __declspec(dllexport) int coop_pause_page(void *) noexcept {
   return static_cast<int>(coop::pause_tab::Tab::off);
 }
