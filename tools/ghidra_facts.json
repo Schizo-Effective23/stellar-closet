@@ -355,7 +355,7 @@
   "hex": "550049005f0052006900670068007400530068006f0075006c006400650072000000"
  },
  {
-  "name": "pad.h kSlots/kOriginals: Slate handler vtable 0x145fe5430 +0x88/+0x90/+0x98 hold 0x142cdef50, 0x142cdf0a0, 0x142cdf1c0",
+  "name": "pad.h kSlots/kOriginals: Slate handler vtable 0x145fe5430 +0x88/+0x90/+0x98 (0x145fe54b8, 0x145fe54c0, 0x145fe54c8) hold 0x142cdef50, 0x142cdf0a0, 0x142cdf1c0",
   "address": "0x145fe54b8",
   "hex": "50efcd4201000000a0f0cd4201000000c0f1cd4201000000"
  },
@@ -763,5 +763,95 @@
   "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_RightTriggerAxis",
   "address": "0x145fbfd40",
   "hex": "47616d657061645f5269676874547269676765724178697300"
+ },
+ {
+  "name": "pause_open.h kEquipment = 1: ESBUIGameMenuType's enumerator array 0x145f2c4a0, entry 1 {0x145f26238 ESBUIGameMenuType_Equip, 1}; FUN_141d926d0 takes tabs 1 to 8",
+  "address": "0x145f2c4b0",
+  "hex": "3862f245010000000100000000000000"
+ },
+ {
+  "name": "pause_open.h kEquipment: the name at 0x145f26238, ESBUIGameMenuType_Equip",
+  "address": "0x145f26238",
+  "hex": "455342554947616d654d656e75547970655f457175697000"
+ },
+ {
+  "name": "pause_open.h: FUN_141fca5c0 CALL 0x141fcaa50 (manager, &request, 0, 0, 0) at 0x141fca8d7",
+  "address": "0x141fca8d7",
+  "hex": "e874010000"
+ },
+ {
+  "name": "pad_game.inc: FUN_1424f97d0 CALL 0x14250ee40, the pad type function, for a pad (CMP DIL,2 before it)",
+  "address": "0x1424f9868",
+  "hex": "e8d3550100"
+ },
+ {
+  "name": "pad_game.inc: FUN_1424f97d0 MOVZX ECX,[0x147037890], the layout flag: 1 there gives device 2 (AZERTY), else 1",
+  "address": "0x1424f9871",
+  "hex": "0fb60d18e0b304"
+ },
+ {
+  "name": "pad_game.inc: FUN_1424f9ad0 CALL 0x14294e6f0, the keyboard layout check (ToUnicode of scan code 0x10 is A or a)",
+  "address": "0x1424f9c61",
+  "hex": "e88a4a4500"
+ },
+ {
+  "name": "pad_game.inc: FUN_1424f9ad0 MOV [0x147037890],AL, the layout check's result",
+  "address": "0x1424f9c6e",
+  "hex": "88051cdcb304"
+ },
+ {
+  "name": "sb_equip.h kTypes: ESBEquipType's enumerator array 0x145e2cf70, entries 0 to 11 {name, value}",
+  "address": "0x145e2cf70",
+  "hex": "6062e445010000000000000000000000e862e4450100000001000000000000000863e445010000000200000000000000a862e445010000000300000000000000c862e4450100000004000000000000005863e4450100000005000000000000007063e4450100000006000000000000002863e4450100000007000000000000004063e445010000000800000000000000b863e445010000000900000000000000d063e445010000000a000000000000008863e445010000000b00000000000000"
+ },
+ {
+  "name": "sb_equip.h kTypes: entry 5's name, ESBEquipType_NanoSuit",
+  "address": "0x145e46358",
+  "hex": "4553424571756970547970655f4e616e6f5375697400"
+ },
+ {
+  "name": "sb_equip.h kTypes: entry 8's name, ESBEquipType_Hair1",
+  "address": "0x145e46340",
+  "hex": "4553424571756970547970655f486169723100"
+ },
+ {
+  "name": "sb_equip.h kTypes: entry 10's name, ESBEquipType_Accessory1",
+  "address": "0x145e463d0",
+  "hex": "4553424571756970547970655f4163636573736f72793100"
+ },
+ {
+  "name": "sb_equip.h kTypes: entry 11's name, ESBEquipType_Accessory2",
+  "address": "0x145e46388",
+  "hex": "4553424571756970547970655f4163636573736f72793200"
+ },
+ {
+  "name": "pad.h: the float 1/255 at 0x14674f2d8 the XInput and PlayStation pad polls scale a trigger byte with",
+  "address": "0x14674f2d8",
+  "hex": "8180803b"
+ },
+ {
+  "name": "keys.h: FUN_142be9d20 MOV [RBP-0x20],RAX, the class name L\"UnrealWindow\" (0x145fcb070) into the WNDCLASSW at 0x142bea0c5",
+  "address": "0x142bea0c5",
+  "hex": "488945e0"
+ },
+ {
+  "name": "keys.h: FUN_142be9d20 CALL [0x1455b43a8], RegisterClassW, at 0x142bea0de",
+  "address": "0x142bea0de",
+  "hex": "ff15c4a29c02"
+ },
+ {
+  "name": "wheel_game.inc: FUN_142bfb0c0 CALL [0x1455b4518], CreateWindowExW, at 0x142bfb34b",
+  "address": "0x142bfb34b",
+  "hex": "ff15c7919b02"
+ },
+ {
+  "name": "wheel_game.inc: FUN_142bfb0c0 LEA RDX,[0x145fca960], its failure path's text",
+  "address": "0x142bfb37a",
+  "hex": "488d15dff53c03"
+ },
+ {
+  "name": "wheel_game.inc: L\"Window Creation Failed!\" at 0x145fca960",
+  "address": "0x145fca960",
+  "hex": "570069006e0064006f00770020004300720065006100740069006f006e0020004600610069006c006500640021000000"
  }
 ]
