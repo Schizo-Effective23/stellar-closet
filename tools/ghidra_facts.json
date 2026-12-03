@@ -1,0 +1,767 @@
+[
+ {
+  "name": "equip_hold.h kEquipTick: the Equipment logic's vtable 0x145c28570 slot 9 (+0x48) holds FUN_141db2960, its tick",
+  "address": "0x145c285b8",
+  "hex": "6029db4101000000"
+ },
+ {
+  "name": "equip_hold.h kSlots[0]: the Equipment logic's vtable 0x145c28570 slot 14 (+0x70) holds FUN_141db2c60, its input",
+  "address": "0x145c285e0",
+  "hex": "602cdb4101000000"
+ },
+ {
+  "name": "equip_hold.h kSlots[1]: the Hair Salon logic's vtable 0x145c31e78 slot 14 (+0x70) holds FUN_141e25f10, its input",
+  "address": "0x145c31ee8",
+  "hex": "105fe24101000000"
+ },
+ {
+  "name": "equip_hold.h kInputOff: FUN_141db2c60 CMP byte [RCX+0x340],0, no handler while set",
+  "address": "0x141db2c66",
+  "hex": "80b94003000000"
+ },
+ {
+  "name": "equip_hold.h kEventPhase: FUN_141db2c60 CMP [RBX+0x30],EAX(0), acts on a press only",
+  "address": "0x141db2d0e",
+  "hex": "394330"
+ },
+ {
+  "name": "equip_hold.h kEventName: FUN_141db2c60 MOV RBX,[RBX+0x28], the event's action FName",
+  "address": "0x141db2d17",
+  "hex": "488b5b28"
+ },
+ {
+  "name": "equip_hold.h kConfirmName: FUN_141db2c60 CALL 0x1424fafc0 (FName *out)",
+  "address": "0x141db2d25",
+  "hex": "e896827400"
+ },
+ {
+  "name": "equip_hold.h kCancelName: FUN_141db2c60 CALL 0x1424fb070 (FName *out)",
+  "address": "0x141db2d4e",
+  "hex": "e81d837400"
+ },
+ {
+  "name": "equip_hold.h kFaceTop: FUN_141db2c60 CMP RBX,[0x146f52eb8]",
+  "address": "0x141db2d6a",
+  "hex": "483b1d47011a05"
+ },
+ {
+  "name": "equip_hold.h salon: FUN_141e25f10 CALL 0x1424fafc0 (Confirm)",
+  "address": "0x141e25f49",
+  "hex": "e872506d00"
+ },
+ {
+  "name": "equip_hold.h salon: FUN_141e25f10 CMP [RDI+0x28],RAX, the event's FName",
+  "address": "0x141e25f52",
+  "hex": "48394728"
+ },
+ {
+  "name": "equip_hold.h kInputSingletonSize: FUN_1421343b0 MOV EDX,0x588 (alloc)",
+  "address": "0x1421343de",
+  "hex": "ba88050000"
+ },
+ {
+  "name": "equip_hold.h kInputSingleton: FUN_1421343b0 MOV [0x1470375a8],RAX",
+  "address": "0x1421343f3",
+  "hex": "488905ae31f004"
+ },
+ {
+  "name": "equip_hold.h kRightStickX: FUN_142500bc0 MOVSS [RAX+0x410],XMM6",
+  "address": "0x142500be8",
+  "hex": "f30f11b010040000"
+ },
+ {
+  "name": "equip_hold.h kRightStickY: FUN_142500c00 MOVSS [RAX+0x414],XMM6",
+  "address": "0x142500c28",
+  "hex": "f30f11b014040000"
+ },
+ {
+  "name": "equip_hold.h kStateDelay: LAB_141db7280 COMISS XMM0,[RCX+0x240]",
+  "address": "0x141db7283",
+  "hex": "0f2f8140020000"
+ },
+ {
+  "name": "equip_hold.h kSetState/kGridState: LAB_141db7280 MOV EDX,1; JMP 0x141db5360",
+  "address": "0x141db728c",
+  "hex": "ba01000000e9cae0ffff"
+ },
+ {
+  "name": "equip_hold.h: FUN_141db0f80 LEA RAX,[0x141db7280], state 2's Cancel handler",
+  "address": "0x141db1281",
+  "hex": "488d05f85f0000"
+ },
+ {
+  "name": "equip_hold.h kState: FUN_141db5360 MOV [RBX+0x1e8],ESI (logic, int state)",
+  "address": "0x141db5425",
+  "hex": "89b3e8010000"
+ },
+ {
+  "name": "equip_hold.h: FUN_141db2960 counts the delay +0x240 down",
+  "address": "0x141db2a87",
+  "hex": "f30f108740020000"
+ },
+ {
+  "name": "equip_hold_game.inc LogicTick: FUN_141db2960 MOVAPS XMM7,XMM1, dt in xmm1",
+  "address": "0x141db297d",
+  "hex": "0f28f9"
+ },
+ {
+  "name": "equip_hold.h/pause_tab.h kGameMenu: FUN_14076f4d0 MOV [0x146f52f38],R9",
+  "address": "0x14076f539",
+  "hex": "4c890df8397e06"
+ },
+ {
+  "name": "UI_GameMenu (FUN_14076f4d0's name)",
+  "address": "0x145c4ebc0",
+  "hex": "550049005f00470061006d0065004d0065006e0075000000"
+ },
+ {
+  "name": "equip_hold.h kLeftTrigger: FUN_14076edf0 MOV [0x146f52ee8],R9",
+  "address": "0x14076ee59",
+  "hex": "4c890d88407e06"
+ },
+ {
+  "name": "UI_LeftTrigger (FUN_14076edf0's name)",
+  "address": "0x145c4e8d8",
+  "hex": "550049005f004c0065006600740054007200690067006700650072000000"
+ },
+ {
+  "name": "equip_hold.h kRightTrigger: FUN_14076eea0 MOV [0x146f52ef0],R9",
+  "address": "0x14076ef09",
+  "hex": "4c890de03f7e06"
+ },
+ {
+  "name": "UI_RightTrigger (FUN_14076eea0's name)",
+  "address": "0x145c4e8b8",
+  "hex": "550049005f005200690067006800740054007200690067006700650072000000"
+ },
+ {
+  "name": "equip_hold.h kFaceTop: FUN_14076e9d0 MOV [0x146f52eb8],R9",
+  "address": "0x14076ea39",
+  "hex": "4c890d78447e06"
+ },
+ {
+  "name": "UI_FaceButton_Top (FUN_14076e9d0's name)",
+  "address": "0x145c4e728",
+  "hex": "550049005f00460061006300650042007500740074006f006e005f0054006f0070000000"
+ },
+ {
+  "name": "equip_hold.h kConfirmName: FUN_1424fafc0 LEA RCX,[0x145c4e750] (UI_FaceButton_Bottom)",
+  "address": "0x1424fafdb",
+  "hex": "488d0d6e377503"
+ },
+ {
+  "name": "equip_hold.h kCancelName: FUN_1424fb070 LEA RCX,[0x145c4e700] (UI_FaceButton_Right)",
+  "address": "0x1424fb08b",
+  "hex": "488d0d6e367503"
+ },
+ {
+  "name": "UI_FaceButton_Bottom",
+  "address": "0x145c4e750",
+  "hex": "550049005f00460061006300650042007500740074006f006e005f0042006f00740074006f006d00"
+ },
+ {
+  "name": "UI_FaceButton_Right",
+  "address": "0x145c4e700",
+  "hex": "550049005f00460061006300650042007500740074006f006e005f00520069006700680074000000"
+ },
+ {
+  "name": "pause_open.h kAskVtable: FUN_141fca5c0 LEA RAX,[0x145c0f6a0] at 0x141fca86a",
+  "address": "0x141fca86a",
+  "hex": "488d052f4ec403"
+ },
+ {
+  "name": "pause_open.h kAskTab: FUN_141fca5c0 MOV [RBP-0x31],ESI, request (RBP-0x49) +0x18",
+  "address": "0x141fca88f",
+  "hex": "8975cf"
+ },
+ {
+  "name": "pause_open.h kAskSize: FUN_141fca5c0 MOV word [RBP+0x33],0, the request's last field +0x7c",
+  "address": "0x141fca8cc",
+  "hex": "66c745330000"
+ },
+ {
+  "name": "pause_open.h kAsk: FUN_141fca5c0 5th arg 0, CALL 0x141fcaa50",
+  "address": "0x141fca8d2",
+  "hex": "c644242000e874010000"
+ },
+ {
+  "name": "pause_open.h kPending: FUN_141fcaa50 CMP [RCX+0xc0],0",
+  "address": "0x141fcaa5f",
+  "hex": "83b9c000000000"
+ },
+ {
+  "name": "pause_open.h kPending: FUN_141fcaa50 MOV [RBX+0xc0],R15D(1)",
+  "address": "0x141fcab1a",
+  "hex": "4489bbc0000000"
+ },
+ {
+  "name": "devinfo kManager: FUN_141fcaa50 MOV RCX,[client+0x48]",
+  "address": "0x141fcaa90",
+  "hex": "488b4848"
+ },
+ {
+  "name": "devinfo kFindUi/kMenuType: FUN_141fcaa50 MOV EDX,0x51; CALL 0x141fc93f0",
+  "address": "0x141fcaa99",
+  "hex": "ba51000000e84de9ffff"
+ },
+ {
+  "name": "pause_tab.h kEntryLogic: FUN_141fcaa50 MOV RCX,[RAX+0x60]",
+  "address": "0x141fcaaa8",
+  "hex": "488b4860"
+ },
+ {
+  "name": "pause_open.h kAskTab: FUN_141d926d0 MOV EBX,[RDX+0x18]",
+  "address": "0x141d926fa",
+  "hex": "8b5a18"
+ },
+ {
+  "name": "pause_open.h kTabChange: FUN_141b893a0 CALL 0x141d91780 (logic, tab)",
+  "address": "0x141b895f7",
+  "hex": "e884812000"
+ },
+ {
+  "name": "pause_tab.h kSlot/kInput: GameMenu vtable 0x145c266f8 slot 14 holds FUN_141d91500",
+  "address": "0x145c26768",
+  "hex": "0015d94101000000"
+ },
+ {
+  "name": "pause_tab.h kLogic/kMenuType: GameMenu vtable 0x145c266f8 slot 2 holds FUN_141d8fbb0",
+  "address": "0x145c26708",
+  "hex": "b0fbd84101000000"
+ },
+ {
+  "name": "pause_tab.h kMenuType: FUN_141d8fbb0 MOV EAX,0x51",
+  "address": "0x141d8fbb0",
+  "hex": "b851000000"
+ },
+ {
+  "name": "pause_tab.h kEventName: FUN_141d91500 MOV RBX,[RDX+0x28]",
+  "address": "0x141d9150f",
+  "hex": "488b5a28"
+ },
+ {
+  "name": "pause_tab.h kLeftShoulder: FUN_141d91500 CMP RBX,[0x146f52ed8]",
+  "address": "0x141d91516",
+  "hex": "483b1dbb191c05"
+ },
+ {
+  "name": "pause_tab.h kRightShoulder: FUN_141d91500 CMP RBX,[0x146f52ee0]",
+  "address": "0x141d91536",
+  "hex": "483b1da3191c05"
+ },
+ {
+  "name": "pause_tab.h kGameMenu: FUN_141d91500 CMP RBX,[0x146f52f38]",
+  "address": "0x141d91569",
+  "hex": "483b1dc8191c05"
+ },
+ {
+  "name": "pause_tab.h kClose: FUN_141d91500 XOR EDX,EDX; MOV RCX,RDI; CALL 0x141d90b80",
+  "address": "0x141d915a6",
+  "hex": "33d2488bcfe8d0f5ffff"
+ },
+ {
+  "name": "pause_tab.h: FUN_141d90b80 CMP byte [RCX+0x18a],1",
+  "address": "0x141d90bba",
+  "hex": "80b98a01000001"
+ },
+ {
+  "name": "pause_tab.h kLock: FUN_141d926d0 CMP byte [RCX+0x188],1",
+  "address": "0x141d926db",
+  "hex": "80b98801000001"
+ },
+ {
+  "name": "pause_tab.h kEnabled: FUN_141d926d0 LEA R8,[RCX+0xb8]",
+  "address": "0x141d926f3",
+  "hex": "4c8d81b8000000"
+ },
+ {
+  "name": "pause_tab.h kEnabledCount: FUN_141d926d0 MOVSXD RAX,[R8+8] (+0xc0)",
+  "address": "0x141d92706",
+  "hex": "49634008"
+ },
+ {
+  "name": "pause_tab.h kCurrent: FUN_141d926d0 MOVSXD R9,[RBP+0xb0]",
+  "address": "0x141d927b6",
+  "hex": "4c638db0000000"
+ },
+ {
+  "name": "pause_tab.h kPagesNum/kPagesFree: FUN_141d926d0 +0xd0 vs +0xfc",
+  "address": "0x141d927c6",
+  "hex": "8b85d00000003b85fc000000"
+ },
+ {
+  "name": "pause_tab.h kHashSize: FUN_141d926d0 MOVSXD RDX,[RBP+0x110]",
+  "address": "0x141d927d4",
+  "hex": "48639510010000"
+ },
+ {
+  "name": "pause_tab.h kHashInline: FUN_141d926d0 LEA R8,[RBP+0x100]",
+  "address": "0x141d927db",
+  "hex": "4c8d8500010000"
+ },
+ {
+  "name": "pause_tab.h kHash: FUN_141d926d0 MOV RCX,[R8+8] (+0x108)",
+  "address": "0x141d927e2",
+  "hex": "498b4808"
+ },
+ {
+  "name": "pause_tab.h kPages: FUN_141d926d0 MOV RDX,[RBP+0xc8]",
+  "address": "0x141d927fc",
+  "hex": "488b95c8000000"
+ },
+ {
+  "name": "pause_tab.h kEntrySize: FUN_141d926d0 RCX*3, [RDX+RAX*8] (0x18, tab +0)",
+  "address": "0x141d92813",
+  "hex": "488d044944390cc2"
+ },
+ {
+  "name": "pause_tab.h kEntryNext: FUN_141d926d0 MOV EAX,[RCX+0x10]",
+  "address": "0x141d92821",
+  "hex": "8b4110"
+ },
+ {
+  "name": "pause_tab.h kEntryPage: FUN_141d926d0 LEA RAX,[RCX+8]",
+  "address": "0x141d9282e",
+  "hex": "488d4108"
+ },
+ {
+  "name": "pause_tab.h kPageCalls: FUN_141d926d0 ADD RCX,0xb0",
+  "address": "0x141d92843",
+  "hex": "4881c1b0000000"
+ },
+ {
+  "name": "pause_tab.h kDeactivate: FUN_141d926d0 CALL [RAX+0x20]",
+  "address": "0x141d9284d",
+  "hex": "ff5020"
+ },
+ {
+  "name": "pause_tab.h kLeftShoulder: FUN_14076ec90 MOV [0x146f52ed8],R9",
+  "address": "0x14076ecf9",
+  "hex": "4c890dd8417e06"
+ },
+ {
+  "name": "UI_LeftShoulder (FUN_14076ec90's name)",
+  "address": "0x145c4e920",
+  "hex": "550049005f004c00650066007400530068006f0075006c006400650072000000"
+ },
+ {
+  "name": "pause_tab.h kRightShoulder: FUN_14076ed40 MOV [0x146f52ee0],R9",
+  "address": "0x14076eda9",
+  "hex": "4c890d30417e06"
+ },
+ {
+  "name": "UI_RightShoulder (FUN_14076ed40's name)",
+  "address": "0x145c4e8f8",
+  "hex": "550049005f0052006900670068007400530068006f0075006c006400650072000000"
+ },
+ {
+  "name": "pad.h kSlots/kOriginals: Slate handler vtable 0x145fe5430 +0x88/+0x90/+0x98 hold 0x142cdef50, 0x142cdf0a0, 0x142cdf1c0",
+  "address": "0x145fe54b8",
+  "hex": "50efcd4201000000a0f0cd4201000000c0f1cd4201000000"
+ },
+ {
+  "name": "pad.h kHandlerAt/kHandlerVtable: FUN_142cc87e0 LEA 0x145fe5430; MOV [RDI+0x118],RAX",
+  "address": "0x142cc8832",
+  "hex": "488d05f7cb310348898718010000"
+ },
+ {
+  "name": "pad.h kApp: FUN_142cc7c50 MOV [0x146faa4d0],RBX, the new application",
+  "address": "0x142cc7da3",
+  "hex": "48891d26272e04"
+ },
+ {
+  "name": "pad_game.inc SlateAnalog: 0x142cdef50 MOV [R11-0x48],RDX (key by value)",
+  "address": "0x142cdef76",
+  "hex": "498953b8"
+ },
+ {
+  "name": "pad_game.inc SlateAnalog: 0x142cdef50 MOVAPS XMM6,XMM3 (value)",
+  "address": "0x142cdef98",
+  "hex": "0f28f3"
+ },
+ {
+  "name": "pad_game.inc SlateButton: 0x142cdf0a0 MOVZX ESI,R9B (repeat)",
+  "address": "0x142cdf0dc",
+  "hex": "410fb6f1"
+ },
+ {
+  "name": "pad_game.inc SlateButton: 0x142cdf1c0 MOVZX ESI,R9B (repeat)",
+  "address": "0x142cdf1fc",
+  "hex": "410fb6f1"
+ },
+ {
+  "name": "pad_game.inc kUiDeviceAt: FUN_1424f97d0 MOV byte [0x14707b56a],SIL",
+  "address": "0x1424f996a",
+  "hex": "408835f91bb804"
+ },
+ {
+  "name": "pad_game.inc kUiDeviceAt: FUN_142ce33c0 MOV byte [0x14707b56a],5",
+  "address": "0x142ce348c",
+  "hex": "c605d780390405"
+ },
+ {
+  "name": "shared.inc kMakeName NameView: FUN_14293dde0 MOV ESI,[RDX+8] (len)",
+  "address": "0x14293de07",
+  "hex": "8b7208"
+ },
+ {
+  "name": "shared.inc kMakeName NameView: FUN_14293dde0 CMP byte [RDX+0xc],0 (wide)",
+  "address": "0x14293de26",
+  "hex": "807a0c00"
+ },
+ {
+  "name": "shared.inc kMakeName: FUN_14076f4d0 MOV R8D,1; LEA RCX,[0x146f52f38]; CALL 0x14293dde0 (out, view, find type, number)",
+  "address": "0x14076f565",
+  "hex": "41b801000000488d0dc6397e06e869e81c02"
+ },
+ {
+  "name": "devinfo kClientAt: FUN_141a987d0 MOV RAX,[0x1470373f8]",
+  "address": "0x141a987d4",
+  "hex": "488b051dec5905"
+ },
+ {
+  "name": "devinfo kFlow/kInGame: FUN_141cd5270 CMP [RDI+0xa00],2",
+  "address": "0x141cd550e",
+  "hex": "83bf000a000002"
+ },
+ {
+  "name": "devinfo kPhase: FUN_141cd5270 LEA RBX,[RDI+0xb9c]",
+  "address": "0x141cd54f7",
+  "hex": "488d9f9c0b0000"
+ },
+ {
+  "name": "devinfo kPlaying: FUN_141cd5270 CMP [RBX],0xe",
+  "address": "0x141cd551b",
+  "hex": "833b0e"
+ },
+ {
+  "name": "memory.h kImageBase: 'MZ' at 0x140000000",
+  "address": "0x140000000",
+  "hex": "4d5a"
+ },
+ {
+  "name": "memory.h kGlobalsBlock: FUN_141a98bc0 MOV RAX,[0x1470373c8]",
+  "address": "0x141a98bc4",
+  "hex": "488b05fde75905"
+ },
+ {
+  "name": "memory.h/pilot.h kWorldAt: FUN_141a98b50 MOV RAX,[0x1470373d0]",
+  "address": "0x141a98b54",
+  "hex": "488b0575e85905"
+ },
+ {
+  "name": "memory.h: FUN_141a98a30 MOV RAX,[0x1470373e0] (logic)",
+  "address": "0x141a98a34",
+  "hex": "488b05a5e95905"
+ },
+ {
+  "name": "memory.h kGlobals: FUN_141a989b0 MOV RAX,[0x1470373e8]",
+  "address": "0x141a989b4",
+  "hex": "488b052dea5905"
+ },
+ {
+  "name": "memory.h: FUN_141a986c0 MOV RAX,[0x147037400] (kGlobals+0x18)",
+  "address": "0x141a986c4",
+  "hex": "488b0535ed5905"
+ },
+ {
+  "name": "memory.h: FUN_141a98530 MOV RAX,[0x147037410] (kGlobals+0x28)",
+  "address": "0x141a98534",
+  "hex": "488b05d5ee5905"
+ },
+ {
+  "name": "pilot.h kWorldAt: FUN_141cab890 CALL 0x141a98b50",
+  "address": "0x141cab8d2",
+  "hex": "e879d2deff"
+ },
+ {
+  "name": "pilot.h kActorManager: FUN_141cab890 MOV RAX,[RAX+0xc8]",
+  "address": "0x141cab8d9",
+  "hex": "488b80c8000000"
+ },
+ {
+  "name": "pilot.h kLocalIndex: FUN_141cab890 MOVSXD RCX,[RAX+0x3c]",
+  "address": "0x141cab8e9",
+  "hex": "4863483c"
+ },
+ {
+  "name": "pilot.h kActorCount: FUN_141cab890 CMP ECX,[RAX+0x30]",
+  "address": "0x141cab8f1",
+  "hex": "3b4830"
+ },
+ {
+  "name": "pilot.h kActorArray: FUN_141cab890 MOV RAX,[RAX+0x28]; MOV R14,[RAX+RCX*8]",
+  "address": "0x141cab8f6",
+  "hex": "488b40284c8b34c8"
+ },
+ {
+  "name": "sb_equip.h kCount: FUN_141a87e50 MOV EAX,[RCX+0x3f0]",
+  "address": "0x141a87e5f",
+  "hex": "8b81f0030000"
+ },
+ {
+  "name": "sb_equip.h kFree: FUN_141a87e50 CMP EAX,[RCX+0x41c]",
+  "address": "0x141a87e6e",
+  "hex": "3b811c040000"
+ },
+ {
+  "name": "sb_equip.h kHashSize: FUN_141a87e50 MOVSXD RAX,[RCX+0x430]",
+  "address": "0x141a87e76",
+  "hex": "48638130040000"
+ },
+ {
+  "name": "sb_equip.h kHashInline: FUN_141a87e50 LEA R10,[RCX+0x420]",
+  "address": "0x141a87e7d",
+  "hex": "4c8d9120040000"
+ },
+ {
+  "name": "sb_equip.h kHashPtr: FUN_141a87e50 MOV R9,[R10+8] (+0x428)",
+  "address": "0x141a87e84",
+  "hex": "4d8b4a08"
+ },
+ {
+  "name": "sb_equip.h kData: FUN_141a87e50 MOV R8,[RCX+0x3e8]",
+  "address": "0x141a87e9e",
+  "hex": "4c8b81e8030000"
+ },
+ {
+  "name": "sb_equip.h kStride: FUN_141a87e50 IMUL RDX,RCX,0x160",
+  "address": "0x141a87eb3",
+  "hex": "4869d160010000"
+ },
+ {
+  "name": "sb_equip.h kNext: FUN_141a87e50 MOV EAX,[RDX+R8+0x158]",
+  "address": "0x141a87ec0",
+  "hex": "428b840258010000"
+ },
+ {
+  "name": "sb_equip.h: FUN_141a87e50 ADD RDX,8, the item at element +8",
+  "address": "0x141a87f2f",
+  "hex": "4883c208"
+ },
+ {
+  "name": "sb_equip.h kTypes 5: FUN_141cab890 MOV EDX,5",
+  "address": "0x141cab9d3",
+  "hex": "ba05000000"
+ },
+ {
+  "name": "sb_equip.h kTypes 8: FUN_141cab890 MOV EDX,8",
+  "address": "0x141cabaf2",
+  "hex": "ba08000000"
+ },
+ {
+  "name": "sb_equip.h kTypes 10: FUN_141cab890 MOV EDX,0xa",
+  "address": "0x141cabc43",
+  "hex": "ba0a000000"
+ },
+ {
+  "name": "sb_equip.h kTypes 11: FUN_141cab890 MOV EDX,0xb",
+  "address": "0x141cabdc4",
+  "hex": "ba0b000000"
+ },
+ {
+  "name": "sb_equip.h: FUN_141cab890 LEA R8,[RBP-0x70], the item copy",
+  "address": "0x141cab9d8",
+  "hex": "4c8d4590"
+ },
+ {
+  "name": "sb_equip.h kAlias: FUN_141cab890 MOV R8,[RBP-0x50] (item +0x20, element +0x28)",
+  "address": "0x141cab9ed",
+  "hex": "4c8b45b0"
+ },
+ {
+  "name": "sb_equip.h kNoneName: FUN_141cab890 CMP R8D,[0x147017b00]",
+  "address": "0x141cab9f1",
+  "hex": "443b0508c13605"
+ },
+ {
+  "name": "sb_equip.h kAlias+4: FUN_141cab890 CMP [RBP-0x4c],EDI (number)",
+  "address": "0x141cab9fb",
+  "hex": "397db4"
+ },
+ {
+  "name": "sb_equip.h kVariation: FUN_141cab890 MOV R9D,[RBP-0x30] (item +0x40, element +0x48)",
+  "address": "0x141caba31",
+  "hex": "448b4dd0"
+ },
+ {
+  "name": "pilot.h kNamePool: FUN_14097f8b0 LEA RAX,[0x147003ac0]",
+  "address": "0x14097f946",
+  "hex": "488d0573416806"
+ },
+ {
+  "name": "pilot.h kPoolCurrentBlock: FUN_14297e600 MOV ECX,[0x147003ac8] (pool +8)",
+  "address": "0x14297e68f",
+  "hex": "8b0d33546804"
+ },
+ {
+  "name": "pilot.h fname block: FUN_14297e600 SHR EDX,0x10",
+  "address": "0x14297e697",
+  "hex": "c1ea10"
+ },
+ {
+  "name": "pilot.h fname: FUN_14297e600 LEA EDI,[RAX+RAX] (offset * 2)",
+  "address": "0x14297e86f",
+  "hex": "8d3c00"
+ },
+ {
+  "name": "pilot.h kPoolBlocks: FUN_14297e600 ADD RDI,[R8+RCX*8+0x10]",
+  "address": "0x14297e872",
+  "hex": "49037cc810"
+ },
+ {
+  "name": "pilot.h fname length: FUN_14297e600 MOVZX EDX,word [RDI]; SHR EDX,6",
+  "address": "0x14297e877",
+  "hex": "0fb717c1ea06"
+ },
+ {
+  "name": "pilot.h fname wide: FUN_14293d5d0 TEST AL,1",
+  "address": "0x14293d5fc",
+  "hex": "a801"
+ },
+ {
+  "name": "pilot.h kPoolBlockCount: FUN_14293a940 MOV R8D,0x10000 (8192 block pointers at +0x10)",
+  "address": "0x14293a96c",
+  "hex": "41b800000100"
+ },
+ {
+  "name": "pilot.h kBlockBytes: FUN_14293a940 MOV ECX,0x20000",
+  "address": "0x14293a97c",
+  "hex": "b900000200"
+ },
+ {
+  "name": "shared.inc check_build: e_lfanew 0x80",
+  "address": "0x14000003c",
+  "hex": "80000000"
+ },
+ {
+  "name": "shared.inc check_build: 'PE' at 0x140000080",
+  "address": "0x140000080",
+  "hex": "50450000"
+ },
+ {
+  "name": "shared.inc kTimeDateStamp 0x6ad8eff1",
+  "address": "0x140000088",
+  "hex": "f1efd86a"
+ },
+ {
+  "name": "shared.inc kSizeOfImage 0x15fa3000",
+  "address": "0x1400000d0",
+  "hex": "0030fa15"
+ },
+ {
+  "name": "shared.inc kPinRva 0x2bfd488 and kPinBytes",
+  "address": "0x142bfd488",
+  "hex": "0f57c0488d559033c90f114590ff15dd749b02"
+ },
+ {
+  "name": "wheel_game.inc: L\"UnrealWindow\"",
+  "address": "0x145fcb070",
+  "hex": "55006e007200650061006c00570069006e0064006f0077000000"
+ },
+ {
+  "name": "wheel_game.inc: FUN_142bfb0c0 LEA RDX,[0x145fcb070]",
+  "address": "0x142bfb32a",
+  "hex": "488d153ffd3c03"
+ },
+ {
+  "name": "keys.h: FUN_142be9d20 style 8 (CS_DBLCLKS)",
+  "address": "0x142bea0c9",
+  "hex": "48c745a008000000"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_DPad_Up",
+  "address": "0x145fbfc30",
+  "hex": "47616d657061645f445061645f557000"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_DPad_Down",
+  "address": "0x145fbfea8",
+  "hex": "47616d657061645f445061645f446f776e00"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_DPad_Left",
+  "address": "0x145fbfed8",
+  "hex": "47616d657061645f445061645f4c65667400"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_DPad_Right",
+  "address": "0x145fbfe90",
+  "hex": "47616d657061645f445061645f526967687400"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_FaceButton_Bottom",
+  "address": "0x145fbfcf0",
+  "hex": "47616d657061645f46616365427574746f6e5f426f74746f6d00"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_FaceButton_Right",
+  "address": "0x145fbfc70",
+  "hex": "47616d657061645f46616365427574746f6e5f526967687400"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_FaceButton_Top",
+  "address": "0x145fbfca8",
+  "hex": "47616d657061645f46616365427574746f6e5f546f7000"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_Special_Left",
+  "address": "0x145fbfd60",
+  "hex": "47616d657061645f5370656369616c5f4c65667400"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_LeftShoulder",
+  "address": "0x145fbfc90",
+  "hex": "47616d657061645f4c65667453686f756c64657200"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_RightShoulder",
+  "address": "0x145fbfc18",
+  "hex": "47616d657061645f526967687453686f756c64657200"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_FaceButton_Left",
+  "address": "0x145fbfc58",
+  "hex": "47616d657061645f46616365427574746f6e5f4c65667400"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_LeftThumbstick",
+  "address": "0x145fbfd28",
+  "hex": "47616d657061645f4c6566745468756d62737469636b00"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_RightThumbstick",
+  "address": "0x145fbfd78",
+  "hex": "47616d657061645f52696768745468756d62737469636b00"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_LeftX",
+  "address": "0x145fbf018",
+  "hex": "47616d657061645f4c6566745800"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_LeftY",
+  "address": "0x145fbf008",
+  "hex": "47616d657061645f4c6566745900"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_RightX",
+  "address": "0x145fbefa8",
+  "hex": "47616d657061645f52696768745800"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_RightY",
+  "address": "0x145fbefe0",
+  "hex": "47616d657061645f52696768745900"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_LeftTriggerAxis",
+  "address": "0x145fbefc8",
+  "hex": "47616d657061645f4c656674547269676765724178697300"
+ },
+ {
+  "name": "pad.h PadKeys::kNames: the engine's key name Gamepad_RightTriggerAxis",
+  "address": "0x145fbfd40",
+  "hex": "47616d657061645f5269676874547269676765724178697300"
+ }
+]

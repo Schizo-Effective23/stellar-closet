@@ -9,10 +9,12 @@
 
 // ---- Copy of SBO's native/src/game/dev_panels.h:34-37, 44-65 (the client, its UI manager and the guard) ----
 namespace coop::devinfo {
-constexpr uint64_t kClientAt = 0x1470373f8;
+constexpr uint64_t kClientAt = 0x1470373f8; // The client global, read by its getter FUN_141a987d0.
+// The client's UI manager (FUN_141fcaa50 reads it at +0x48), its flow and phase (the client tick FUN_141cd5270
+// compares +0xa00 with 2 and +0xb9c with 0xe before it opens a UI).
 constexpr uint64_t kManager = 0x48, kFlow = 0xa00, kPhase = 0xb9c;
 constexpr int32_t kInGame = 2, kPlaying = 0xe;
-constexpr uint64_t kFindUi = 0x141fc93f0;
+constexpr uint64_t kFindUi = 0x141fc93f0; // (manager, type): the open UI entry of that type, or null.
 // Why an ask did nothing: no client, no UI manager, the client not in game or not playing (an open only), or the
 // game's open returned null.
 enum class Why : uint8_t { none, client, manager, flow, phase, game };
@@ -178,7 +180,7 @@ bool swap_slot(uint64_t at, uint64_t from, uint64_t to, uint64_t &held) {
 }
 
 // ---- Copy of SBO's native/src/glue/tick/freeze_game_shared.inc:13, 17-24 (FName's MakeWithNumber) ----
-constexpr uint64_t kMakeName = 0x14293dde0;
+constexpr uint64_t kMakeName = 0x14293dde0; // FName's MakeWithNumber: (out, view, find type, number).
 struct NameView { // FUN_14293dde0's name: its characters, their count, and whether any needs more than 7 bits.
   const wchar_t *text;
   uint32_t len;
