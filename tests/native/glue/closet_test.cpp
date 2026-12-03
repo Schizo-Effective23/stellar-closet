@@ -93,6 +93,22 @@ void equip_holds() {
   assert(slot(kSlots[0].slot) == equip_hold_hook(0));
   game_pinned = false;
 }
+
+// The pause menu and SB equip exports: off before the pin; on the pinned build with no client (zeroed image), no pause
+// menu open, nothing changed, and the text "none" (no EVE).
+void pause_and_sb() {
+  assert(coop_pause_page(nullptr) == 13);
+  assert(coop_pause_open_equip(nullptr) == 4);
+  assert(coop_closet_sb(nullptr) == 0);
+  game_pinned = true;
+  assert(coop_pause_page(nullptr) == 12);
+  assert(coop_pause_open_equip(nullptr) == 3);
+  std::string text;
+  for (int c; (c = coop_closet_sb(nullptr)) > 1 && text.size() < 200;)
+    text += char(c - 1);
+  assert(text == "none"); // No world: no EVE actor.
+  game_pinned = false;
+}
 } // namespace
 
 int main() {
@@ -103,6 +119,7 @@ int main() {
   pad_events();
   reads_out_of_front();
   equip_holds();
+  pause_and_sb();
   std::puts("glue_closet_test ok");
   return 0;
 }

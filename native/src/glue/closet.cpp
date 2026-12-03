@@ -38,14 +38,12 @@
 
 namespace coop::pose {
 namespace {
-// Parts of the synced files that Stellar Closet does not call. SBO's Online tab (pause_tab_input, pause_tab_close,
-// pause_tab_enter) and its coop off (pad_hook_undo) are not here. The others wait for the exports that call them.
-// Taking their addresses keeps -Wunused-function on for everything else.
+// Parts of the synced files that Stellar Closet does not call: SBO's Online tab (pause_tab_input, pause_tab_close,
+// pause_tab_enter) and its coop off (pad_hook_undo). Taking their addresses keeps -Wunused-function on for everything
+// else.
 [[maybe_unused]] const void *const kNotCalled[] = {
     reinterpret_cast<const void *>(&pause_tab_input), reinterpret_cast<const void *>(&pause_tab_close),
-    reinterpret_cast<const void *>(&pause_tab_enter), reinterpret_cast<const void *>(&pad_hook_undo),
-    reinterpret_cast<const void *>(&pause_tab_tab),   reinterpret_cast<const void *>(&pause_open_equip),
-    reinterpret_cast<const void *>(&sb_equip_next)};
+    reinterpret_cast<const void *>(&pause_tab_enter), reinterpret_cast<const void *>(&pad_hook_undo)};
 
 void pin_inner(std::string &reason) { reason = check_build(base); }
 // __try may not hold objects with destructors itself, so the string lives in pin_inner.
@@ -209,7 +207,6 @@ extern "C" __declspec(dllexport) int coop_wheel(void *) noexcept {
   return wheel_read(game_in_front());
 }
 
-// The exports below answer "off" until their parts are wired: Lua then treats each part as off.
 // Called by Lua on the game thread while its closet page shows in SB's Equipment page or Hair Salon, in
 // lua_CFunction's shape, the Lua state ignored. One export a level: each sets closet/equip_hold.h's Hold. Lua passes 2
 // arguments and gets back 1 when the level is set, 2 when the hold is off (not the pinned build, a slot that held
@@ -241,10 +238,27 @@ extern "C" __declspec(dllexport) int coop_equip_sticks_off(void *) noexcept {
 // SB's list close for Back on the closet's Custom list (closet/equip_hold.h's close_verdict): coop_equip_list_close
 // (Lua passes 2: 1 asked, SB's next Equipment tick closes its list in state 2; 2 off). Never throws, never waits.
 extern "C" __declspec(dllexport) int coop_equip_list_close(void *) noexcept { return coop::pose::equip_close_ask(); }
+// Called by Lua on the game thread while the closet shows (host/native.lua's pause_page), in lua_CFunction's shape, the
+// Lua state ignored. Lua passes 13 arguments and gets back the open pause menu's tab, 1 to 10, or ui/pause_tab.h's
+// Tab: 11 for another number, 12 when SB has no pause menu open, 13 when the part is off (not the pinned build, or after
+// its fault). Never throws, never waits.
 extern "C" __declspec(dllexport) int coop_pause_page(void *) noexcept {
-  return static_cast<int>(coop::pause_tab::Tab::off);
+  using namespace coop::pose;
+  return game_pinned && !blocked ? pause_tab_tab() : static_cast<int>(coop::pause_tab::Tab::off);
 }
+// Called by Lua on the game thread for `closet menu` (host/native.lua's pause_open_equip): closet/pause_open.h's Open.
+// Lua passes 4 arguments and gets back 1 when SB took the request to open the menu on Equipment (it opens at the UI
+// manager's next tick), 2 when the menu was already open (now on Equipment), 3 when nothing changed (SB's tab lock, not
+// playing, a request waiting, or SB's refusal in a cutscene or photo mode), 4 when the part is off (not the pinned
+// build, or after its fault). Never throws, never waits.
 extern "C" __declspec(dllexport) int coop_pause_open_equip(void *) noexcept {
-  return static_cast<int>(coop::pause_open::Open::off);
+  using namespace coop::pose;
+  return static_cast<int>(game_pinned && !blocked ? pause_open_equip() : coop::pause_open::Open::off);
 }
-extern "C" __declspec(dllexport) int coop_closet_sb(void *) noexcept { return 0; }
+// Called by Lua on the game thread when the closet takes a preset (host/native.lua's closet_sb). Lua passes 129
+// arguments and gets back 1 + the next character of closet/sb_equip.h's text (2 to 128), 1 at its end (the next call
+// reads a new text), 0 when the part is off (not the pinned build, or after its fault). Never throws, never waits.
+extern "C" __declspec(dllexport) int coop_closet_sb(void *) noexcept {
+  using namespace coop::pose;
+  return game_pinned && !blocked ? sb_equip_next() : 0;
+}
