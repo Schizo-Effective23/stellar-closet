@@ -8,7 +8,8 @@ One way, SBO to here:
         so --check goes on naming the own file.
 
 Every synced text file gets a first line saying whose copy it is, then the four rewrites (REWRITES). LICENSE and
-EXCLUDED-PARTIES.md are copied byte for byte. PNGs are copied as they are. Own files are never written.
+EXCLUDED-PARTIES.md are copied byte for byte. PNGs and the compat .closet.json sidecars are copied as they are.
+Own files are never written.
 """
 import argparse
 import hashlib
@@ -127,7 +128,7 @@ def closure(sbo, start_files, start_names, known):
 
 def plan(sbo):
     """{here path: SBO path} of every synced file."""
-    closet = [p for p in walk(sbo, SCRIPTS_SBO + 'closet/') if p.endswith(('.lua', '.png'))]
+    closet = [p for p in walk(sbo, SCRIPTS_SBO + 'closet/') if p.endswith(('.lua', '.png', '.closet.json'))]
     shipped = closure(sbo, [p for p in closet if p.endswith('.lua')], HOST_ROOTS, set(closet))
     tests = [p for p in walk(sbo, 'tests/lua/closet/') if p not in SKIP_TESTS]
     extras = closure(sbo, [p for p in tests if p.endswith('.lua')], [], set(closet) | shipped)
@@ -167,7 +168,7 @@ def header(src, commit):
 
 
 def copy_of(src, data, commit):
-    if src in VERBATIM or src.endswith('.png'):
+    if src in VERBATIM or src.endswith(('.png', '.json')):  # JSON has no comment form for the header.
         return data
     text = data.decode('utf-8')
     for old, new in REWRITES:

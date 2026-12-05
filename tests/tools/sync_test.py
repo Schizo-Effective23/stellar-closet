@@ -23,6 +23,7 @@ FAKE = {
         b"print('[StellarCoop][CL] '..m) package.loadlib(f..'\\\\StellarCoop.dll','x') -- coop closet menu\n",
     'mod/StellarCoop/Scripts/closet/thumbs.lua': b'return {}\n',
     'mod/StellarCoop/Scripts/closet/ui/icons/a.png': PNG,
+    'mod/StellarCoop/Scripts/closet/compat/Pack.closet.json': b'{"Fits": []}\n',
     'mod/StellarCoop/Scripts/closet/notes.txt': b'not synced\n',
     'mod/StellarCoop/Scripts/core/actors.lua': b"return require('core.keep')\n",
     'mod/StellarCoop/Scripts/core/keep.lua': b'return {}\n',
@@ -109,6 +110,10 @@ class SyncTest(unittest.TestCase):
         self.synced()
         self.assertEqual(self.get('mod/StellarCloset/Scripts/closet/ui/icons/a.png'), PNG)
         self.assertFalse(self.has('mod/StellarCloset/Scripts/closet/notes.txt'))
+
+    def test_compat_sidecar_byte_equal(self):
+        self.synced()
+        self.assertEqual(self.get('mod/StellarCloset/Scripts/closet/compat/Pack.closet.json'), b'{"Fits": []}\n')
 
     def test_four_rewrites(self):
         self.synced()
