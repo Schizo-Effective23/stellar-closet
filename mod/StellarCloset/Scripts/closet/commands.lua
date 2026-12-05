@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/commands.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/commands.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -140,7 +140,7 @@ function Commands.new(o)
             return true,'closet: diagnostic dumps '..word
         elseif sub=='rescan' then
             if extra then return false,Commands.USE end
-            return true,Packs.line(select(2,o.packs.scan()))
+            return true,Packs.line(select(2,o.packs.scan(true)))
         end
         return false,Commands.USE
     end

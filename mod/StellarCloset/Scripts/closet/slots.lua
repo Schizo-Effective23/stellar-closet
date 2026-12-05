@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/slots.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/slots.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -12,8 +12,8 @@
 --          EVE's own meshes: hair, face, ears, weapon), "skin" (painted on the base body: tattoos, makeup, tan),
 --          "colour" (a colour on what is there: eyes, nails, skin tone) or "body" (the base body or one of its own
 --          details). Only "mesh" costs a ghost part.
---   menu   the region of the closet menu that lists it (Slots.MENUS). The "intimate" menu is adult. No setting shows
---          it: closet/wiring.lua builds the menu without adult.
+--   menu   the region it belongs to (Slots.MENUS, read by tests only). The "intimate" region is adult. No page shows
+--          it: closet/equip/buttons.lua's Buttons.REGIONS leaves it out.
 --   glyph  the picture its menu tiles show: closet/ui/icons/<glyph>.png (tools/closet_icons/ renders it). Slots of
 --          one kind share one (every tattoo slot shows "tattoo").
 -- A left and a right piece have a slot each (EarringL, EarringR). A pair is one item in the L slot that also occupies
@@ -126,9 +126,6 @@ end
 Slots.IS_REGION = {}
 for _, region in ipairs(Slots.REGIONS) do Slots.IS_REGION[region] = true end
 
-Slots.ADULT_MENU = {}
-for _, menu in ipairs(Slots.MENUS) do Slots.ADULT_MENU[menu[1]] = menu[2] end
-
 function Slots.known(id) return Slots.BY_ID[id] ~= nil end
 function Slots.layer(id) return Slots.BY_ID[id] and Slots.BY_ID[id].layer end
 function Slots.group(id) return Slots.BY_ID[id] and Slots.BY_ID[id].group end
@@ -137,10 +134,6 @@ function Slots.kind(id) return Slots.BY_ID[id] and Slots.BY_ID[id].kind end
 function Slots.menu(id) return Slots.BY_ID[id] and Slots.BY_ID[id].menu end
 function Slots.hidden(id) return Slots.BY_ID[id] and Slots.BY_ID[id].hidden end
 function Slots.glyph(id) return Slots.BY_ID[id] and Slots.BY_ID[id].glyph end
--- Whether a piece in this slot is a component of its own, one of the ghost's parts.
-function Slots.costs_part(id) return Slots.kind(id) == 'mesh' end
--- Whether the slot sits in the adult menu.
-function Slots.adult(id) return Slots.ADULT_MENU[Slots.menu(id)] == true end
 
 -- The slot ids of one menu region, in LIST order (its screen order), the hidden slots left out.
 function Slots.in_menu(menu)

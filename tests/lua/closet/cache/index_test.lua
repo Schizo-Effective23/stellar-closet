@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/cache/index_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/cache/index_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -34,7 +34,25 @@ local tests={
         ok(not Index.encode(t),'a cycle is refused')
         ok(not Index.decode('os.exit()'),'no globals: a call is no table')
     end,
-    -- Perf round 19 (run36a: a large pack's index line made in one pass): encode_steps writes to its budget a call and
+    -- An edited or broken closet-index.txt line is data only: a call or a function in it is refused before it runs
+    -- (('x'):rep(2^40) would take the game thread's memory, a loop would hang the title screen).
+    a_line_with_code_is_refused_unrun=function()
+        local v,why=Index.decode("{items={},why=('x'):rep(2^40)}")
+        eq(v,nil,'refused') ok(tostring(why):find('not a literal',1,true),tostring(why))
+        ok(not Index.decode('{f=function() while true do end end}'),'a function refused')
+        ok(not Index.decode('{s="a(b"}..("x"):rep(9)'),'a call after a string refused')
+        v,why=Index.decode([[{a='"',b=("x"):rep(3),c='"'}]])
+        eq(v,nil,'a call between single-quoted strings refused')
+        ok(tostring(why):find('not a literal',1,true),tostring(why))
+        ok(not Index.decode('{a=[["]],b=("x"):rep(3),c=[["]]}'),'a call between long strings refused')
+        ok(not Index.decode('{a=[=["]=],b=("x"):rep(3),c=[=["]=]}'),'a call between level long strings refused')
+        ok(not Index.decode('{a=1 --"\n,b=("x"):rep(3) --"\n}'),'a call between comments refused')
+        same(Index.decode('{ ["k"] = {1, -2, 1e+20, false}, [2] = "x" }'),{k={1,-2,1e+20,false},[2]='x'},
+            'spaces, keys and numbers pass')
+        same(Index.decode('{s="a(b\\"(",k={1,-2.5e+3,true,N}}'),{s='a(b"(',k={1,-2.5e+3,true,Json.null}},
+            'brackets inside strings are text')
+    end,
+    -- Measured in game (a large pack's index line made in one pass): encode_steps writes to its budget a call and
     -- gives encode's literal; put_steps keeps the rec as put does once its literal is made.
     a_literal_is_made_in_steps=function()
         local items={}
@@ -100,7 +118,7 @@ local tests={
         env.disk.I='garbage'
         eq(env.index('v1').open(),0,'no header: empty')
     end,
-    -- Perf round 18 (run35d 16:28:36: 'restore 40.0' on the title, the 1.3 MB file read and scanned in one pass):
+    -- Measured in game ('restore 40.0' on the title, the 1.3 MB file read and scanned in one pass):
     -- open_step reads CHUNK bytes a call (read's limit and offset); a line over two chunks reads whole. has answers
     -- with no decode.
     open_in_steps_reads_chunks=function()

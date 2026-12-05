@@ -1,5 +1,5 @@
-"""Every export the Lua side loads from StellarCloset.dll (host/native.lua's names and each package.loadlib of the DLL
-in the closet's Lua) is in the built DLL, read with llvm-readobj --coff-exports. Skipped when no DLL is built (build
+"""Every export the Lua side loads from StellarCloset.dll (host/native.lua's and closet/native.lua's names and each
+package.loadlib of the DLL in the closet's other Lua) is in the built DLL, read with llvm-readobj --coff-exports. Skipped when no DLL is built (build
 it with cmd.exe /c tools\\build.bat). Run: python -I tests/tools/exports_test.py"""
 import os
 import re
@@ -20,8 +20,10 @@ def readobj():
 
 
 def lua_exports():
-    with open(os.path.join(SCRIPTS, 'host', 'native.lua'), encoding='utf-8') as f:
-        names = set(NAME.findall(f.read()))
+    names = set()
+    for whole in (('host', 'native.lua'), ('closet', 'native.lua')):
+        with open(os.path.join(SCRIPTS, *whole), encoding='utf-8') as f:
+            names.update(NAME.findall(f.read()))
     for top, _, files in os.walk(os.path.join(SCRIPTS, 'closet')):
         for name in files:
             if name.endswith('.lua'):

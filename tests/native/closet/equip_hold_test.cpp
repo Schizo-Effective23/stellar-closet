@@ -1,4 +1,4 @@
-// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/equip_hold_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/equip_hold_test.cpp (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -110,8 +110,8 @@ int main() {
   // the_stick_hold_pauses_sbs_right_stick: in the closet camera mode SB's studio rotate and zoom axes are zeroed just
   // before SB's Equipment tick reads them, only while coop is on. The tick is the Equipment logic's vtable slot 9
   // (0x145c285b8, FUN_141db2960, which calls FUN_141dbe790); the axes are the input singleton's floats +0x410
-  // (UI_RightStick_XAxis, FUN_142500bc0) and +0x414 (UI_RightStick_YAxis, FUN_142500c00); the singleton is DAT_1470375a8
-  // (FUN_1421343b0 makes it, 0x588 bytes).
+  // (UI_RightStick_XAxis, FUN_142500bc0) and +0x414 (UI_RightStick_YAxis, FUN_142500c00); the singleton is
+  // DAT_1470375a8 (FUN_1421343b0 makes it, 0x588 bytes).
   assert(pauses_sticks(true, true));
   assert(!pauses_sticks(true, false));
   assert(!pauses_sticks(false, true));

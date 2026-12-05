@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/json.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/json.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -131,7 +131,7 @@ function Parser:key()
     return key
 end
 
--- Perf round 19 (run36a 18:16:04-09: 'packs' passes of 16 to 51 ms, a large pack decoded in one pass; a 929 KB pack
+-- Measured in game ('packs' passes of 16 to 51 ms, a large pack decoded in one pass; a 929 KB pack
 -- decodes in about 156 ms): the decode is a loop over its own stack of open containers (no recursion), so it can stop
 -- between two values and go on at its next call. Its state: depth, ts (the open tables), objs (whether each is an
 -- object), keys (each object's key), state ('value': one to read, 'put': self.v to place, 'next': after a value). run

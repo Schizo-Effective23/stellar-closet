@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/wiring_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/wiring_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -8,8 +8,8 @@
 local run = dofile('tests/lua/closet/run.lua')
 local Loader = require('main.loader')
 
--- UE4SS v4.0.0 refuses each of its functions called on a coroutine thread (run34 12:44:07: print in the coroutine of
--- perf round 14 raised '[process_lua_function] The lua state ... has no instance inside lua_instances unordered map').
+-- UE4SS v4.0.0 refuses each of its functions called on a coroutine thread (print in the coroutine of
+-- Raised '[process_lua_function] The lua state ... has no instance inside lua_instances unordered map').
 local function ue4ss(f)
     return function(...)
         local _, main = coroutine.running()
@@ -205,6 +205,7 @@ local tests = {
         eq(given.presets.options, M.closet_options) eq(given.presets.dress, M.closet)
         ok(given.presets.colour ~= nil and given.presets.shape ~= nil, 'built before the presets')
         eq(given.presets.ponytail(), 'SB.Ponytail_Long', "the head part's ponytail read")
+        eq(type(given.presets.preload), 'function', 'the async route for its meshes')
     end,
     coop_off_stops_every_part = function()
         local M, stopped, logged = wire({})
@@ -262,7 +263,7 @@ local tests = {
         eq(M.closet_menu, nil, 'no closet menu after new')
         ok(not contains(require('closet.wiring').exports, 'closet_menu'), 'not in exports')
     end,
-    -- The pack catalogue is read in steps from the first closet tick (perf round, feature 2). The Equipment page that
+    -- The pack catalogue is read in steps from the first closet tick. The Equipment page that
     -- shows before the read ended reads it at once (our rows list the packs' outfits), once.
     the_equipment_page_reads_the_packs_once = function()
         local M, _, _, given = wire({})
@@ -285,17 +286,17 @@ local tests = {
         eq(given.dress.packs(true), false, 'the packs done, the stock waits for a world')
         M.hud_shown = true
         M.closet.tick()
-        eq(given.dress.packs(true), false, 'the preload in a world, the read at the next pass (perf round 15)')
+        eq(given.dress.packs(true), false, 'the preload in a world, the read at the next pass')
         M.closet.tick()
-        eq(given.dress.packs(true), false, 'the stock read in a world, the merge at the next pass (perf round 14)')
-        -- Perf round 18 (run35d: the merge and the restore's preload ask in one 22 ms pass): the merge in steps
+        eq(given.dress.packs(true), false, 'the stock read in a world, the merge at the next pass')
+        -- Measured in game (the merge and the restore's preload ask in one 22 ms pass): the merge in steps
         -- (Fits.use_steps); the dress's wait in the pass the merge ended gets false, the next call true.
         local in_pass = nil
         given.on_tick = {dress = function() in_pass = given.dress.packs(true) end}
         M.closet.tick()
         given.on_tick = nil
         eq(given.merges, 1, 'merged in steps') eq(in_pass, false, 'no restore in the merge pass')
-        ok(given.printed[#given.printed]:find('closet packs: merged in 1 pass(es) (perf round 18)', 1, true))
+        ok(given.printed[#given.printed]:find('closet packs: merged in 1 pass(es)', 1, true))
         eq(given.dress.packs(true), true, 'merged in a world') eq(given.scans, nil, 'never read at once')
         M.hud_shown = false
         M.closet.tick()
@@ -304,10 +305,10 @@ local tests = {
         eq(given.begun, 2, 'a load: the check begun') eq(given.check, true, 'as the load check')
         eq(given.dress.packs(true), true, 'the catalogue stays while the check goes on')
         ok(given.packs.size, 'the loader can size a pack')
-        -- Perf round 14: the restore's async preload route; with no EVE (no controller here) none, worn at once.
+        -- The restore's async preload route; with no EVE (no controller here) none, worn at once.
         eq(given.dress.preload({'/Game/X.X'}), nil, 'no EVE: no preload')
     end,
-    -- Perf round 15 (run34: perf round 14's coroutine stopped: UE4SS refused print on its thread, each of its calls
+    -- Measured in game ('s coroutine stopped: UE4SS refused print on its thread, each of its calls
     -- there raised, the tables were never read): the stock read runs Stock.steps' units on the game thread, one 5 ms
     -- load a pass at most, the merge in a pass of its own, then the restore gets true. The fake engine and print raise
     -- on a coroutine thread, as UE4SS does.
@@ -358,14 +359,14 @@ local tests = {
             local said, items = 0, nil
             for _, l in ipairs(given.printed or {}) do
                 ok(not l:find('stopped', 1, true), l)
-                local n = l:match('stock: read in %d+ ms: 0 find%(s%) through object_at, 0 by the walk %(review of '
-                    .. '01c37afe%), (%d+) item%(s%), in %d+ pass%(es%) of %d+ unit%(s%), the longest %d+ ms, the '
-                    .. 'slowest unit %d+ ms %(%a+%) %(perf round 15: no coroutine%)')
+                local n = l:match('stock: read in %d+ ms: 0 find%(s%) through object_at, 0 by the walk, '
+                    .. '(%d+) item%(s%), in %d+ pass%(es%) of %d+ unit%(s%), the longest %d+ ms, the '
+                    .. 'slowest unit %d+ ms %(%a+%) %(no coroutine%)')
                 if n then said, items = said + 1, tonumber(n) end
             end
             eq(said, 1, 'one line with the passes and units')
             ok(items and items > 3, 'the stock hair, the stock ponytails, the cut hairs: ' .. tostring(items))
-            -- Perf round 19: the read in steps asks a path gone since its preload async again (no EVE here: none).
+            -- The read in steps asks a path gone since its preload async again (no EVE here: none).
             eq(#routes, 1, 'one env for the read')
             local r = routes[1]
             ok(r and type(r.ask) == 'function' and type(r.loaded) == 'function' and r.wait > 0, 'its async route')
@@ -382,7 +383,7 @@ local tests = {
         Stock.env = env_of
         ok(good, why)
     end,
-    -- Perf round 19 (run36a 18:16:04-09: an install's new mod version made closet-index.txt another version's, 155
+    -- Measured in game (an install's new mod version made closet-index.txt another version's, 155
     -- packs parsed again): the index is keyed by the pack parser's format (closet/packs.lua's Packs.FORMAT), never by
     -- the mod's version.
     the_index_is_keyed_by_the_parser_format = function()
@@ -397,7 +398,7 @@ local tests = {
         package.loaded['closet.cache.index'] = was
         ok(good, why)
     end,
-    -- Perf round 15 (run34: 'stock 90.0, packs 92.0' in the pass of the preload's last poll, the read's first step
+    -- Measured in game ('stock 90.0, packs 92.0' in the pass of the preload's last poll, the read's first step
     -- added to it): the read's first step comes a pass after the preload ended; a load in between asks the preload
     -- again.
     the_stock_read_begins_a_pass_after_the_preload = function()
@@ -425,7 +426,7 @@ local tests = {
             eq(steps, 2, 'then the read')
             local said = 0
             for _, l in ipairs(given.printed or {}) do
-                if l:find('closet stock: the read begins a pass after the preload ended (perf round 15)', 1, true) then
+                if l:find('closet stock: the read begins a pass after the preload ended', 1, true) then
                     said = said + 1
                 end
             end
@@ -463,7 +464,7 @@ local tests = {
             eq(walks, 1, 'object_at cannot tell: the walk')
             local said = 0
             for _, l in ipairs(given.printed or {}) do
-                if l:find('stock: read in %d+ ms: 1 find%(s%) through object_at, 0 by the walk %(review of 01c37afe%)') then
+                if l:find('stock: read in %d+ ms: 1 find%(s%) through object_at, 0 by the walk') then
                     said = said + 1
                 end
             end
@@ -547,7 +548,7 @@ local tests = {
         package.loaded['closet.head.stock'], package.loaded['closet.equip.studio'] = stock, studio
         ok(good, why)
     end,
-    -- Review of round 21 (run37a 19:18:46.92: one key icon the game lacks held its preload 5 s): the look's async
+    -- Review (one key icon the game lacks held its preload 5 s): the look's async
     -- preload (the restore's, the key icons') gives Stock.preload o.late: closet/equip/studio.lua's Studio.late over its
     -- find (object_at, no walk). The poll goes past a path not in after its wait; nothing loads it.
     the_look_preload_goes_past_a_late_path = function()
@@ -585,7 +586,7 @@ local tests = {
             local said = 0
             for _, l in ipairs(given.printed or {}) do
                 if l:find('closet restore: 1 of 2 path(s) in after ', 1, true) and l:find(' ms, 1 not in after their '
-                    .. 'wait: found once in, never loaded on the game thread (round 21)', 1, true) then said = said + 1 end
+                    .. 'wait: found once in, never loaded on the game thread', 1, true) then said = said + 1 end
             end
             eq(said, 1, 'its line')
             same(logged, {}, 'no part raised')
@@ -597,7 +598,7 @@ local tests = {
     -- Review of 083f44eb (tests/lua/main/idle_test.lua: 10 StaticFindObject calls at the title, one a key icon, each
     -- with a LoadAsset on a miss): the hints' key icons load in a world once the catalogue is in, asked async with EVE
     -- as world context, then held one a pass, each found through object_at's soft path (the Image class too). Nothing
-    -- at the title or in a world without EVE. No StaticFindObject, no LoadAsset (review of 57f3c169: about 55 ms in a
+    -- at the title or in a world without EVE. No StaticFindObject, no LoadAsset (about 55 ms in a
     -- world is a frame over 16 ms in play).
     the_key_icons_load_async_in_a_world_and_are_held_through_the_soft_path = function()
         local U, Hints = require('core.unreal'), require('closet.equip.hints')
@@ -668,7 +669,7 @@ local tests = {
             local said = false
             for _, l in ipairs(given.printed or {}) do
                 if l:find(('equip hints: key icons preloaded: %d of %d in %%d+ ms, one a frame, found by their soft path '
-                    .. 'after an async load in a world %%(review of 083f44eb%%)'):format(#Hints.KEYS, #Hints.KEYS)) then
+                    .. 'after an async load in a world'):format(#Hints.KEYS, #Hints.KEYS)) then
                     said = true
                 end
             end
@@ -715,7 +716,7 @@ local tests = {
         eq(good, false) eq(why, 'closet thumbs: not while the game is paused or shows a screen')
         package.loaded['closet.thumbs'], package.loaded.UEHelpers = nil, helpers
     end,
-    -- Perf round 19 (run36a 18:16:04.53: 'world tint 7.0' on the title, the title's EVE read and painted): the world
+    -- Measured in game ('world tint 7.0' on the title, the title's EVE read and painted): the world
     -- tint ticks in a world only; its wait is said once.
     the_world_tint_waits_for_a_world = function()
         local M, _, _, given = wire({})
@@ -724,7 +725,7 @@ local tests = {
         ok(not contains(given.ticked, 'world tint'), 'not at the title')
         local said = 0
         for _, l in ipairs(given.printed or {}) do
-            if l:find('closet world tint: waits for a world (perf round 19)', 1, true) then said = said + 1 end
+            if l:find('closet world tint: waits for a world', 1, true) then said = said + 1 end
         end
         eq(said, 1, 'said once')
         M.hud_shown = true
@@ -739,22 +740,22 @@ local tests = {
         eq(given.world_tint.dress, M.closet) eq(given.world_tint.colour, M.closet_colour)
         given.dress.unpaint()
         eq(given.unpainted, 1, "the dress's unpaint is the world tint's")
-        -- Each world comrade (closet/comrade_world.lua, B18): its choice is the studio's, its palette its own, one
+        -- Each world comrade (closet/comrade_world.lua): its choice is the studio's, its palette its own, one
         -- walk a pass shared; SB's costume seen on the studio teaches it, SB's equip seeks it again.
         for _, k in ipairs({'lily', 'adam', 'drone'}) do
             local w = given.worlds[k]
             eq(w.worn(), k .. '.fit', k .. ': the studio choice') eq(w.colour, given.studio.colours[k], k .. ': its palette')
-            eq(w.room(), true, k .. ': the room gate of the closet pass (perf round 19)')
+            eq(w.room(), true, k .. ': the room gate of the closet pass')
             eq(w.characters(), 'one walk a pass', k .. ': the shared walk')
-            eq(w.turn(), 'one comrade a pass', k .. ': perf round 18: the shared turn')
+            eq(w.turn(), 'one comrade a pass', k .. ':: the shared turn')
             M.hud_shown = false
-            eq(w.world(), false, k .. ': perf round 18: no walk outside a world')
+            eq(w.world(), false, k .. ':: no walk outside a world')
             M.hud_shown = true
             eq(w.world(), true, k .. ': a world')
         end
         eq(type(given.world_pass), 'function', 'walked once a closet pass')
         eq(given.turn_pass, given.world_pass, 'one turn a closet pass')
-        eq(given.dress.world, given.worlds.lily.world, "perf round 18: the dress's restore waits for a world too")
+        eq(given.dress.world, given.worlds.lily.world, ": the dress's restore waits for a world too")
         given.studio.sb_mesh('adam', '/Game/A/Adam.Adam') given.studio.sb_mesh('eve', '/Game/E/E.E')
         eq(given.learnt, 'adam=/Game/A/Adam.Adam ', "the studio's costume reaches the world Adam only")
         -- Each comrade (closet/equip/comrades.lua) has a palette of its own on the studio: never EVE's, never another's.
@@ -766,7 +767,7 @@ local tests = {
     end,
     -- The studio part (closet/equip/studio.lua): one, with added parts (the PARTS pick: yes), ticked by the page
     -- after the list and the salon, after the options layer, under the page's guard.
-    -- Perf round 4 (run18: the heap grew about 40 MB in 10 s idle on SB's Exterior grid, about 3.8 KB a closet pass):
+    -- Measured in game (the heap grew about 40 MB in 10 s idle on SB's Exterior grid, about 3.8 KB a closet pass):
     -- idle on the grid, a closet pass (the wiring, its timer and memos, the page over stub parts) allocates next to
     -- nothing.
     an_idle_pass_on_the_grid_allocates_next_to_nothing = function()
@@ -780,7 +781,7 @@ local tests = {
         package.loaded['closet.equip.hints'] = nil
         -- The pause menu as UE4SS gives it (a fake that answers type and IsValid; a plain table made every U.valid
         -- raise, an error string a call).
-        -- Its full name a new string each read, as UE4SS gives it (perf round 5: a long string is not interned).
+        -- Its full name a new string each read, as UE4SS gives it (a long string is not interned).
         local name = 'GameEngine_2147482610:BP_SBGameInstance_C_2147482557.WB_GameMenu_Master_C_2147470000'
         local master = {type = function() return 'UObject' end, IsValid = function() return true end,
             GetFullName = function() return 'WB_GameMenu_Master_C /Engine/Transient.' .. name end,
@@ -796,7 +797,7 @@ local tests = {
         ok(kb < 0.25, ('%.3f KB a pass'):format(kb))
         same(logged, {}, 'nothing raised')
     end,
-    -- Perf round 9 (run23: dress 0.4 KB a pass idle): inside a closet pass the dress, head and thumbs gates and the
+    -- Measured in game (dress 0.4 KB a pass idle): inside a closet pass the dress, head and thumbs gates and the
     -- salon's arm check read kit.paused once; outside a pass each call reads again.
     kit_paused_is_read_once_a_pass = function()
         local M, _, logged, given = wire({})
@@ -827,7 +828,7 @@ local tests = {
         eq(type(given.studio.read_parts), 'function', 'the studio reads hair parts')
         ok(given.studio.options and given.studio.colour and given.studio.shape, 'the three layers given')
         given.ticked = {}
-        M.hud_shown = true -- In a world: the world tint ticks there only (perf round 19).
+        M.hud_shown = true -- In a world: the world tint ticks there only.
         M.pause_page = function() return 1 end
         M.pause_tab, M.kit.paused = {master = function() return {} end}, function() return true end
         M.closet.tick()
@@ -836,7 +837,7 @@ local tests = {
             'thumbs'})
         same(logged, {}, 'nothing raised')
     end,
-    -- Perf round 16 (review of 451064ef and 26889b36: a restore or mix again frame of set 10-11 with options 3-4 and
+    -- (a restore or mix again frame of set 10-11 with options 3-4 and
     -- colour 6): in a frame the dress holds (a stage wore), the options, colour and shape layers wait for the next.
     the_paint_layers_wait_for_the_frame_after_a_held_one = function()
         local M, _, logged, given = wire({})
@@ -846,7 +847,7 @@ local tests = {
         M.closet.tick()
         ok(contains(given.ticked, 'dress'), 'the dress ticks')
         for _, p in ipairs({'options', 'colour', 'shape'}) do ok(not contains(given.ticked, p), p .. ' waits') end
-        -- Perf round 18 (run35: 'options 5.0 ... colour 10.0' in one 17 ms pass after the restore's body): the options
+        -- Measured in game ('options 5.0 ... colour 10.0' in one 17 ms pass after the restore's body): the options
         -- layer at the next frame, the colour and shape layers at the one after.
         given.held, given.ticked = false, {}
         M.closet.tick()
@@ -866,7 +867,7 @@ local tests = {
         eq(type(given.head.frame), 'function', "the head part reads the wiring's frame")
         same(logged, {}, 'nothing raised')
     end,
-    -- Review of round 16: closet/dress.lua's module lines (its resolve's 'is not in this game') go through main.lua's
+    -- Review: closet/dress.lua's module lines (its resolve's 'is not in this game') go through main.lua's
     -- masking print (M.print), never the global print.
     the_dress_module_lines_go_through_the_masking_print = function()
         local _, _, _, given = wire({})
@@ -874,8 +875,8 @@ local tests = {
         eq(given.printed and given.printed[#given.printed], '[StellarCloset] dress: /Game/X.X is not in this game\n')
     end,
     -- P5 Make preview: a made icon (o.made) is read again from its framed file, goes on its salon tile with its
-    -- texture and on SB's list rows in place (B29: a refill moved the selection to SB's first row), with its texture
-    -- for their drawn entries (B39).
+    -- texture and on SB's list rows in place (a refill moved the selection to SB's first row), with its texture
+    -- for their drawn entries.
     a_made_preview_reaches_the_rows = function()
         local Page = require('closet.equip.page')
         local new, opts = Page.new, nil
@@ -888,14 +889,14 @@ local tests = {
         given.list_part.reicon = function(fit, tex) reicons[#reicons + 1] = fit; texs[#texs + 1] = tex end
         package.loaded.UEHelpers = package.loaded.UEHelpers or {GetPlayer = function() return nil end}
         M.folder = 'MOD'
-        eq(opts.made('fit1'), 'tex', "B39: the new picture's texture answered for the region page")
+        eq(opts.made('fit1'), 'tex', ": the new picture's texture answered for the region page")
         local Thumbs = require('closet.thumbs')
         eq(given.dropped, Thumbs.framed_file(M.folder, 'fit1')) eq(given.pathed, given.dropped)
         same(given.reicon, {'fit1', 'path', 'tex'}, 'on its salon tile') same(reicons, {'fit1'}, "on SB's list rows")
-        same(texs, {'tex'}, "B39: SB's list rows' drawn entries take the texture")
-        eq(refreshes, 0, "SB's list not filled again (B29)")
+        same(texs, {'tex'}, ": SB's list rows' drawn entries take the texture")
+        eq(refreshes, 0, "SB's list not filled again")
         eq(type(opts.read_parts), 'function', "the page reads a hair's parts before its options page")
-        -- B18: SB's equip of a comrade's costume seeks that world comrade again, no other.
+        -- SB's equip of a comrade's costume seeks that world comrade again, no other.
         opts.sb_equip('adam') opts.sb_equip('suit')
         eq(given.sought, 'adam ', 'the world Adam sought again')
         same(logged, {}, 'nothing raised')
@@ -921,7 +922,7 @@ local tests = {
         given.waiting = 2
         M.closet.tick()
         eq(given.framed, nil, 'the salon is not up: no frame')
-        eq(given.passes, 1, "B12: each tick ends the icons' frame")
+        eq(given.passes, 1, ": each tick ends the icons' frame")
         given.salon_up = true
         M.closet.tick()
         eq(given.framed, nil, 'the frame the salon opens: no frame')
@@ -936,7 +937,7 @@ local tests = {
         eq(given.framed, 2, 'opened again: that frame frames nothing')
         same(logged, {}, 'nothing raised')
     end,
-    -- Perf round 5 (run19: icons 15-16 ms a frame): a waiting icon is framed only on a pass whose parts before it
+    -- Measured in game (icons 15-16 ms a frame): a waiting icon is framed only on a pass whose parts before it
     -- took under ICON_ROOM (2 ms), never on top of a busy frame.
     icons_wait_for_a_quiet_pass = function()
         local M, _, logged, given = wire({})
@@ -983,7 +984,7 @@ local tests = {
         M.pause_tab = nil
         eq(given.list.master(), nil, 'no pause tab')
     end,
-    -- Perf round, feature 3: no salon walk while SB's pause menu (its master) is drawn: the salon shows in its place.
+    -- No salon walk while SB's pause menu (its master) is drawn: the salon shows in its place.
     no_salon_walk_while_the_pause_menu_shows = function()
         local M, _, _, given = wire({})
         local master = {IsVisible = function() return true end}
@@ -1092,7 +1093,7 @@ local tests = {
     -- the salon's walk at most every 0.5 s and never while SB's list shows.
     the_list_and_salon_tick_at_their_pace = function()
         local M, _, _, given = wire({})
-        M.hud_shown = true -- In a world: the world tint ticks there only (perf round 19).
+        M.hud_shown = true -- In a world: the world tint ticks there only.
         local clock, now = os.clock, 100
         os.clock = function() return now end
         local good, why = pcall(function()
@@ -1200,14 +1201,14 @@ local tests = {
         eq(holds[#holds], 1) eq(p.inven.vis, 2, 'SB list Hidden') eq(p.main.vis, 2) eq(given.page_up, true)
         M.closet.tick()
         eq(p.inven.vis, 2, 'still Hidden') eq(F.count('AddItem'), 3, 'the list keeps its state: no refill')
-        -- The native arrow presses (main/boot.lua's M.nav_presses) walk the page's rows; the open dropped the older
+        -- The native arrow presses (closet/native.lua's M.nav_presses) walk the page's rows; the open dropped the older
         -- ones (M.nav_presses_drop).
         eq(given.drops, 1, 'dropped at the open')
         M.nav_presses = function() return 1, 2 end
         M.closet.tick()
         M.nav_presses = nil
         eq(given.navs, 'up down down ', 'one row a press')
-        -- The native left clicks (main/boot.lua's M.left_clicks) press the row under the mouse, one press a click.
+        -- The native left clicks (closet/native.lua's M.left_clicks) press the row under the mouse, one press a click.
         M.left_clicks = function() return 2 end
         M.closet.tick()
         M.left_clicks = nil
@@ -1219,7 +1220,7 @@ local tests = {
         local inputs = given.page_opts
         eq(type(inputs.guide_words), 'function') eq(type(inputs.ctx), 'function') eq(type(inputs.act), 'function')
     end,
-    -- Perf round: the pause menu, the pause and the language are read once a closet pass, however many parts ask; a
+    -- The pause menu, the pause and the language are read once a closet pass, however many parts ask; a
     -- read outside a pass reads again.
     menu_and_words_read_once_a_pass = function()
         local F = dofile('tests/lua/closet/equip/fakes.lua')
@@ -1236,7 +1237,7 @@ local tests = {
         ok(langs <= 1, 'at most one language read a pass: ' .. langs)
         M.closet.tick()
         eq(pauses, 2, 'a new pass reads the pause again')
-        -- Perf round 5: the menu is kept by its address while the game stays paused (its full name checked again a
+        -- The menu is kept by its address while the game stays paused (its full name checked again a
         -- MASTER_NAMED s later); a pause again reads it again at once.
         eq(masters, 1, 'the kept menu') eq(given.list.master(), p.master)
         local paused = true
@@ -1253,7 +1254,7 @@ local tests = {
         p.master.GetAddress = addr
         same(logged, {}, 'nothing raised')
     end,
-    -- Perf round 10 (run30: f_line 0.6 KB a pass, the language read each pass): inside passes the words are read at
+    -- Measured in game (f_line 0.6 KB a pass, the language read each pass): inside passes the words are read at
     -- most once a second (os.clock), not once a pass.
     words_read_once_a_second_across_passes = function()
         local F = dofile('tests/lua/closet/equip/fakes.lua')

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/pin_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/pin_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -84,7 +84,7 @@ local tests = {
         r.p.fit(r.eve, r.body, r.own)
         same(r.pin.attaches, {}, 'never attached') same(r.pin.transforms, {}, 'never moved')
     end,
-    -- Perf round 8: own as a lookup (the dress's, which can load the mesh) is called only for a body with no socket.
+    -- Own as a lookup (the dress's, which can load the mesh) is called only for a body with no socket.
     own_as_a_lookup_runs_only_with_no_socket = function()
         local r = rig()
         local looks = 0

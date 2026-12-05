@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/fits.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/fits.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -51,7 +51,7 @@ Fits.BY_ID = {
             {Slot = 'Toenails', Name = 'Toenails', Materials = {46}},
             {Slot = 'PubicHair', Name = 'Pubic hair', Materials = {10, 11, 12, 13}, Off = true},
         },
-        -- 1-9: piercings A1-A5, B1, C1, D1, D2 (place not named); 33: a glow; 39, 45: vinyl looks of the leotard and
+        -- 1-9: piercings A1-A5,, C1, D1, D2 (place not named); 33: a glow; 39, 45: vinyl looks of the leotard and
         -- the top (default off).
         Unknown = {1, 2, 3, 4, 5, 6, 7, 8, 9, 33, 39, 45},
     },
@@ -77,7 +77,7 @@ Fits.BY_ID = {
             {Slot = 'Fingernails', Name = 'Nails', Materials = {25}, Off = true},
             {Slot = 'PubicHair', Name = 'Pubic hair', Materials = {38, 39, 40, 41}, Off = true},
         },
-        -- 23, 24: "Brew" P1, P2 (piece not named); 26-32, 36, 37: piercings A1-A5, B1, C1, D2, D1 (place not
+        -- 23, 24: "Brew" P1, P2 (piece not named); 26-32, 36, 37: piercings A1-A5,, C1, D2, D1 (place not
         -- named); 34: the top's vinyl look (default off).
         Unknown = {23, 24, 26, 27, 28, 29, 30, 31, 32, 34, 36, 37},
     },
@@ -234,7 +234,7 @@ function Fits.use(catalogue)
     Fits.PACKS = packs_of(Fits.ITEMS)
 end
 
--- Fits.use in steps (perf round 18, run35d 16:29:37.11: the merge's 'packs 16.0' in a 22 ms pass): each call of the
+-- Fits.use in steps (the merge's 'packs 16.0' in a 22 ms pass): each call of the
 -- answer makes pack fits while under budget s (clock, default os.clock; at least one a call). It answers true once
 -- Fits.ITEMS and Fits.PACKS are the catalogue's, both set at its last call (until then the last catalogue stays).
 function Fits.use_steps(catalogue, clock)
@@ -278,7 +278,7 @@ function Fits.origin(fit_id) return (Fits.get(fit_id) or {}).Origin or 'custom' 
 
 -- Whether a stock ponytail fit takes a stock hair fit's salon colour (the hair's variant and values) instead of its
 -- own: only when the hair has colour controls. Under a cut hair (none) it keeps its own variant, colour and page.
--- One rule for closet/head/wear.lua, closet/options.lua and closet/ui/menu.lua.
+-- One rule for closet/head/wear.lua and closet/options.lua.
 function Fits.follows(hair, pony)
     local colours = hair and type(hair.Controls) == 'table' and hair.Controls.VectorControls
     return type(colours) == 'table' and #colours > 0 and hair.Origin == 'original' and pony ~= nil

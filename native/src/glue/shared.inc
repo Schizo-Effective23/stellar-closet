@@ -7,7 +7,7 @@
 // the DLL's name in fault_where, blocked always false (Stellar Closet has no coop off), safe_read set to rpm at once,
 // and say, which is Stellar Closet's own.
 
-// ---- Copy of SBO's native/src/game/dev_panels.h:34-37, 44-65 (the client, its UI manager and the guard) ----
+// ---- Copy of SBO's native/src/game/dev_panels.h:37-40, 52-55, 70-82 (the client, its UI manager and the guard; Why without the open tests' whys) ----
 namespace coop::devinfo {
 constexpr uint64_t kClientAt = 0x1470373f8; // The client global, read by its getter FUN_141a987d0.
 // The client's UI manager (FUN_141fcaa50 reads it at +0x48), its flow and phase (the client tick FUN_141cd5270
@@ -74,7 +74,7 @@ inline std::string check_build(uintptr_t base) {
 
 namespace {
 
-// ---- Copy of SBO's native/src/glue/tick/pose_game_shared.inc:8-9, 13-27, 95, 103-125 ----
+// ---- Copy of SBO's native/src/glue/tick/pose_game_shared.inc:8-9, 13-27, 96, 104-126 ----
 uintptr_t base = 0;
 // Stellar Closet has no coop off: the synced parts' after-off paths never run.
 constexpr bool blocked = false;
@@ -118,7 +118,7 @@ int fault_filter(EXCEPTION_POINTERS *info, std::atomic<uint64_t> &code, std::ato
   return EXCEPTION_EXECUTE_HANDLER;
 }
 
-// ---- Copy of SBO's native/src/glue/tick/worker.inc:117-119, 131-135 and game/partner/engine.h:77 ----
+// ---- Copy of SBO's native/src/glue/tick/worker.inc:123-125, 137-141 and game/partner/engine.h:77 ----
 // pinned once closet_start's pin check passed; game_pinned the same, for the game thread's parts.
 bool pinned = false;
 std::atomic<bool> game_pinned{false};
@@ -209,7 +209,7 @@ std::string world_hex(uint64_t value) {
   return text;
 }
 
-// ---- Copy of SBO's native/src/glue/tick/worker.inc:9-25 ----
+// ---- Copy of SBO's native/src/glue/tick/worker.inc:15-31 ----
 // At most about max bytes of the file (read on in 4 KB steps while under it).
 std::string read_file(const std::wstring &path, bool &exists, size_t max) {
   // Shared for delete too: Lua removes and renames files while another thread may be reading them.
@@ -227,7 +227,7 @@ std::string read_file(const std::wstring &path, bool &exists, size_t max) {
   return text;
 }
 
-// ---- Copy of SBO's native/src/glue/steam.cpp:51-61 ----
+// ---- Copy of SBO's native/src/glue/steam.cpp:59-69 ----
 // Binary-safe: a temporary file, then moved over the old one.
 bool write_text(const std::wstring &path, const std::string &bytes) {
   auto temp = path + L".tmp";
@@ -240,7 +240,7 @@ bool write_text(const std::wstring &path, const std::string &bytes) {
   return ok && MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
 }
 
-// ---- Copy of SBO's native/src/glue/steam.cpp:128-143 ----
+// ---- Copy of SBO's native/src/glue/steam.cpp:151-166 ----
 std::string utf8(const std::wstring &text) {
   if (text.empty())
     return {};

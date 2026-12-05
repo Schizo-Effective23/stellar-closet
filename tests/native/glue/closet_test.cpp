@@ -39,6 +39,8 @@ void pad_events() {
   pad.post(coop::Pad::kSelect);
   assert(coop_pad(nullptr) == coop::Pad::kSelect);
   assert(coop_pad(nullptr) == 0);
+  pad.post(coop::Pad::kChat); // Event 15, LB + D-pad Left: handed on, the Lua host ignores it.
+  assert(coop_pad(nullptr) == 15);
 }
 
 // The reads out of front (the test's console is not SB's window): at rest, nothing held, no press.
@@ -57,9 +59,9 @@ void reads_out_of_front() {
   assert(coop_clicks(nullptr) == 1);
   assert(coop_navdrop(nullptr) == 1);
   assert(coop_wheel(nullptr) == 65);
-  assert(coop_held(nullptr) == 2); // XInput source out of front.
-  pad_slate = true;                // The game's own events are read out of front too.
-  assert(coop_held(nullptr) == 0);
+  assert(coop_held(nullptr) == 2); // Out of front.
+  pad_slate = true;                // The game's own events too: nothing is read out of front.
+  assert(coop_held(nullptr) == 2);
   pad_slate = false;
 }
 

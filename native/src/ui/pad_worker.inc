@@ -1,4 +1,4 @@
-// Stellar Closet's copy of Stellar Blade Online's native/src/ui/pad_worker.inc (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's native/src/ui/pad_worker.inc (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -127,11 +127,11 @@ void pad_hook_undo(const char *why) {
 }
 } // namespace
 
-// Lua's closet on or off (main/pass.lua: on while the closet module is on): the pad's closet event, a tap of D-pad
-// Left, only while on. A change is logged.
+// Lua's closet on or off (main/pass.lua): the pad's closet event, a tap of D-pad Left, only while on. A change is
+// logged.
 void ask_pad_closet(bool on) {
   if (pad_closet.exchange(on) != on)
-    say(on ? std::string("pad: asked closet on, a tap of D-pad Left opens chat")
+    say(on ? std::string("pad: asked closet on, a tap of D-pad Left is Lua's")
            : std::string("pad: asked closet off, D-pad Left as without the closet"));
 }
 } // namespace coop::pose

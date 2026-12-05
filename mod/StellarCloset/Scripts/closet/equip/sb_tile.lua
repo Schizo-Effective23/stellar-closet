@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/sb_tile.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/sb_tile.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -22,7 +22,7 @@ local EMPTY = {} -- Never written: no choices.
 
 -- SB's tile -> the closet's kind (Rows.SLOTS). closet/equip/buttons.lua's header: HorizontalBox_3 holds LookButton1
 -- and 2, HorizontalBox_4 LookButton3 and 7 (SB's last Exterior row is 'Earring, Hair'); LookButton1's icon is the worn
--- suit's, LookButton3's the earring's [V P3 log tree]. closet/equip/comrades.lua: LookButton4 the Drone, LookButton5
+-- suit's, LookButton3's the earring's. closet/equip/comrades.lua: LookButton4 the Drone, LookButton5
 -- Lily, LookButton6 Adam [V Ghidra 26123051: FUN_141dcffd0's binds]. closet/equip/list.lua's List.BUTTONS: 1 suit,
 -- 2 face, 3 earring, LookButton7 the salon (hair).
 -- LookButton2 = face comes from the row order (Nano Suit, Face Decorations, Earring, Hair) and List.BUTTONS. The game
@@ -54,14 +54,14 @@ local function worn_fit(kind, choices, comrade_worn)
     return nil
 end
 
--- The list row's text: a suit's or comrade's model.rows('full') row of the fit (its outfit), a head piece's
--- model.tiles(slot) entry (its name); a stock fit (display) with words.stock after it, as fit_row.
+-- The list row's text: a suit's or comrade's whole outfit (the Outfit of a fit model.rows('full') lists: Fits.all(),
+-- every stock fit and each pack fit of no slot or FullOutfit), a head piece's model.tiles(slot) entry (its name); a
+-- stock fit (origin original) with words.stock after it, as fit_row.
 local function text_of(kind, fit, model, words)
     if kind == 'suit' or Comrades.is(kind) then
-        for _, row in ipairs(model.rows('full')) do
-            if row.whole == fit then return row.display and words.stock and row.outfit .. ' ' .. words.stock or row.outfit end
-        end
-        return nil
+        local f = Fits.get(fit)
+        if not (f and (Fits.BY_ID[fit] or f.Slot == nil or f.Slot == 'FullOutfit')) then return nil end
+        return Fits.origin(fit) == 'original' and words.stock and f.Outfit .. ' ' .. words.stock or f.Outfit
     end
     for _, slot in ipairs(Rows.SLOTS[kind]) do
         for _, t in ipairs(model.tiles(slot)) do

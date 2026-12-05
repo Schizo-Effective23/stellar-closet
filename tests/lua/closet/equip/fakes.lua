@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/fakes.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/fakes.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -157,7 +157,7 @@ end
 local LIB = F.obj('UserObjectListEntryLibrary', {GetListItemObject = function(_, e) return e.item end})
 -- SB's blank list entry class (closet/equip/list.lua List.EMPTY); F.blank() one such entry.
 F.EMPTY = F.obj('SBListViewEmptyItem')
--- Review of round 13: it has an SB row's name fields, so a check that took a blank for a row fails on the loop it
+-- Review: it has an SB row's name fields, so a check that took a blank for a row fails on the loop it
 -- makes, not on a nil read.
 function F.blank() return F.item({ItemName = '', ItemAlias = 'None', SlotType = 0, DataIndex = 0}, F.EMPTY) end
 local found_paths = {['/Script/UMG.Default__UserObjectListEntryLibrary'] = LIB, ['/Script/SB.SBListViewEmptyItem'] = F.EMPTY}
@@ -190,7 +190,7 @@ function F.page(o)
     p.lv = F.view(o.items or {})
     p.inven = F.widget('WB_Equip_Inven', o.list == false and 1 or 4)
     p.inven.ListView_Inven = p.lv
-    -- WB_Equip_Inven's tree [V P3 log:363, names cut short]: Overlay_1 > the header 'Nano Suit', the sort label
+    -- WB_Equip_Inven's tree (measured in game: names cut short): Overlay_1 > the header 'Nano Suit', the sort label
     -- 'Default' (the fakes' names) and Overlay_2 > ListView_Inven; put in with no call logged.
     p.header, p.label = F.text('Text_ListName', 'Nano Suit'), F.text('Text_SortLabel', 'Default')
     p.overlay, p.list_root = F.panel('Overlay_2'), F.panel('Overlay_1')
@@ -230,7 +230,7 @@ function F.page(o)
     -- SB's icons: LookButton1 the worn suit's, LookButton3 the earring's, on the same icon Image.
     F.button_tree(p.buttons[1], F.obj('Texture2D_Suit'))
     F.button_tree(p.buttons[3], F.obj('Texture2D_Earring'))
-    -- VerticalBox_0's Exterior and Comrades children [V P3 log], added with no call logged.
+    -- VerticalBox_0's Exterior and Comrades children, added with no call logged.
     local function row(name, a, b)
         local hb = F.panel(name)
         for _, x in ipairs({a, b}) do if x then hb.children[#hb.children + 1] = x; x.parent = hb end end
@@ -361,7 +361,7 @@ F.LIST_CLASS = F.class('WB_Equip_InvenList_C', function(w)
     function w.ListView_Inven:HasFocusedDescendants() return false end
 end)
 
--- Perf round 5 (run19: equip/frame 16 KB of garbage a pass while a plain-table fake made none): o seen as UE4SS
+-- Measured in game (equip/frame 16 KB of garbage a pass while a plain-table fake made none): o seen as UE4SS
 -- gives it. Each property read that is an object answers a new proxy (UE4SS pushes a new userdata), each engine method
 -- read a new function, GetFullName a new string longer than 40 bytes (Lua does not intern it). UE4SS's own methods
 -- (type, IsValid, GetAddress, GetFName, GetClass, IsA, GetOuter) are kept functions, as UE4SS's metatable holds them.

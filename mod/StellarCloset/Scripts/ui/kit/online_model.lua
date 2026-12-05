@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/ui/kit/online_model.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/ui/kit/online_model.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -66,7 +66,7 @@ M.CATEGORIES={
         section('interface',opt('status_overlay'),opt('ui_scale'),opt('ui_language'),opt('ui_sounds'),
             opt('pause_tab'),opt('hide_popups')),
         section('names',opt('name_tag')),
-        section('sky',opt('daynight'))),
+        section('sky',opt('daynight'),opt('weather'),opt('daynight_dark'))),
     category('others',BOTH,
         section('look',opt('partner_bar'),opt('partner_arrow'),opt('partner_card'),opt('card_details'),
             opt('cloth'),opt('dyes'),opt('effects'),opt('drone'),opt('faces')),
@@ -78,28 +78,25 @@ M.CATEGORIES={
             opt('photo_pause'))),
     category('saves',BOTH,section('saves',opt('auto_coop_save'))),
     category('help',BOTH,section('help',main('guide'),main('report'),M.VERSION)),
-    -- The modules' Test tools pages, one row each (12 categories: the list's room in SB's rows window).
-    category('tools',BOTH,section('tools',main('pages'))),
 }
+-- The category of the modules' blocks (ui/kit/online_page.lua's Page.with_blocks): SBO's account, the staff tools.
+M.BLOCKS='sbo'
 -- Today's rows the page leaves out, each with why.
 M.LEFT_OUT={
     [main('options')]='The page holds every option: no Options page to open.',
     [main('close')]='Esc and the key hints close the page.',
+    [main('pages')]='Test tools stay in the co-op menu (F5), the menu for admins and debugging.',
 }
 -- The page's categories now: {{id=, sections={{id=, rows={row, ...}}, ...}}, ...}. A section with no row shown and a
--- category with no section left are dropped. ctx: model.lua's (mode, chat, code, stranger, values, members, pages,
--- words), lobby (true in the SBO lobby's world) and version (our version, or nil).
+-- category with no section left are dropped. ctx: model.lua's (mode, chat, code, stranger, values, members), lobby
+-- (true in the SBO lobby's world) and version (our version, or nil).
 function M.new()
     -- model.lua's Options page makes the mute rows, the same table for each at every call. The page asks twice for
     -- Host a session, as for Leave (the user's decision of stage 3). The co-op menu's model hosts at once.
     local self,main_page,options_page={},Model.new(nil,{host=true}),Model.new('options')
     function self.categories(ctx)
-        local state,out,made=M.state(ctx),{},{[M.MUTES]={},[main('pages')]={}}
+        local state,out,made=M.state(ctx),{},{[M.MUTES]={}}
         for _,row in ipairs(options_page.rows(ctx)) do if row.member then table.insert(made[M.MUTES],row) end end
-        -- One row a module page whose title in these words is not nil (an off module's stub has none).
-        for _,row in ipairs(main_page.rows(ctx)) do
-            if row.page and row.page.title(ctx.words) then table.insert(made[main('pages')],row) end
-        end
         for _,cat in ipairs(M.CATEGORIES) do
             if cat.states[state] then
                 local sections={}

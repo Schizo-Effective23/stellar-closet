@@ -1,15 +1,15 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/detail.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/detail.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
 -- Stellar Closet inside SB's Equipment page: our row's or tile's name in SB's detail panel. SB fills the panel from
--- its own data, so on our rows (DataIndex -1) it shows nothing useful [V P4 log DETAIL]. put writes our texts into the
+-- its own data, so on our rows (DataIndex -1) it shows nothing useful. put writes our texts into the
 -- panel's TextBlocks whose text differs from ours and keeps SB's own text of each (the first read). give_back puts SB's text back on each block that still shows
 -- ours (SB may have written its next row's text first: that one is left alone). A freed block is never read (U.valid
 -- then the full name). hide makes SB's other detail lines (its stats, skills, enhance level) Hidden while ours shows;
 -- give_back puts back the visibility of each one still Hidden (SB set its own on its next row: left alone). SB's
 -- detail lines use Collapsed and its visible kinds, so Hidden marks ours. show makes SB's widgets that hold our texts
--- SelfHitTestInvisible while ours shows (B5: SB collapsed its item box under its empty-slot message); give_back puts
+-- SelfHitTestInvisible while ours shows (SB collapsed its item box under its empty-slot message); give_back puts
 -- back the visibility of each one still SelfHitTestInvisible.
 -- Detail.new() -> {put(blocks, texts), hide(widgets) -> n, show(widgets) -> n, ours(w) -> bool, give_back(), forget()}: blocks
 -- {TextBlock|nil, ...}, texts {string|nil, ...} by place, widgets {widget, ...}; n the widgets whose visibility changed.
@@ -69,7 +69,7 @@ function Detail.new()
         end
     end
     function self.give_back()
-        -- Perf round 9: nothing kept, nothing made (three new tables each read off a list were garbage).
+        -- Nothing kept, nothing made (three new tables each read off a list were garbage).
         if next(kept)==nil and next(hidden)==nil and next(shown)==nil then return end
         for _,k in ipairs(kept) do
             pcall(function()

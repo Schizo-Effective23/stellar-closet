@@ -1,4 +1,4 @@
-// Stellar Closet's copy of Stellar Blade Online's tests/native/ui/pause_tab_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's tests/native/ui/pause_tab_test.cpp (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -7,7 +7,7 @@
 // opens 10 and LB on 10 opens 9; a list SB never builds passes on; one open a press and release of the same shoulder;
 // the close is SB's own, its result counts the ones Lua reads. On tabs 9 and 10 SB's Back is held while the shoulders
 // and the pause key reach SB. page_of finds a tab's page in a fake
-// of SB's tab -> page TMap.
+// of SB's tab -> page TMap. The slot's swap chains after SB's input or another mod's hook, never over our own.
 #include "ui/pause_tab.h"
 
 #include <cassert>
@@ -141,6 +141,11 @@ int main() {
   }
   assert(tab_answer(1) == 1 && tab_answer(8) == 8 && tab_answer(9) == 9);
   assert(tab_answer(10) == 10 && tab_answer(11) == 11 && tab_answer(0) == 11 && tab_answer(-1) == 11);
+  // The swap of 0x145c26768 chains after what the slot holds now: SB's input or another mod's hook. A slot that holds
+  // our hook already, or 0, is left as it is.
+  const uint64_t hook = 0x7ff800001000, foreign = 0x7ff900002000;
+  assert(may_swap(kInput, hook) && may_swap(foreign, hook));
+  assert(!may_swap(hook, hook) && !may_swap(0, hook));
   std::puts("pause_tab_test ok");
   return 0;
 }

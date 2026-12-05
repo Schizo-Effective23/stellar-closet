@@ -195,6 +195,16 @@
   "hex": "4489bbc0000000"
  },
  {
+  "name": "pause_open.h kAskTab: FUN_141fcaa50 MOV EAX,[RSI+0x18], the request's tab",
+  "address": "0x141fcab37",
+  "hex": "8b4618"
+ },
+ {
+  "name": "pause_open.h kPendingTab: FUN_141fcaa50 MOV [RBX+0xe0],EAX, the waiting request's tab",
+  "address": "0x141fcab3a",
+  "hex": "8983e0000000"
+ },
+ {
   "name": "devinfo kManager: FUN_141fcaa50 MOV RCX,[client+0x48]",
   "address": "0x141fcaa90",
   "hex": "488b4848"

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/comrades.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/comrades.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -12,7 +12,7 @@
 --     LookButton5 mount 11 SlotType 9 (Lily, list.lua); LookButton6 mount 12 SlotType 10 tag DAT_146f4bd70 = FName
 --     'GameMenuEquipAdam' (written at 0x1407260eb, string 0x145c2c258). The mount numbers follow the enum
 --     ESBUILogicGameMenuEquipMount's names (0x145f21a28..: ... NanoSuit, Acc, EarRing, Drone, Lily, Adam, Hair).
---   Studio components BP_Studio_GameMenu_2.Lily_Mesh_Body [V P3 log:118-119; game log 30 Nov 2026 18:36:12],
+--   Studio components BP_Studio_GameMenu_2.Lily_Mesh_Body,
 --     Adam_Mesh_Body and Drone_Mesh_Body (SBSkeletalMeshComponent) [game log 1 Dec 2026 03:00:14, studio material
 --     dump, mesh None off their lists]. That SB puts Adam's and the Drone's costume on these two is inferred from
 --     Lily's: the studio logs each component's mesh when it changes (closet/equip/studio.lua look dump).

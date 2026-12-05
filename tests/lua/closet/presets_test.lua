@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/presets_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/presets_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -245,6 +245,38 @@ run('presets', {
             ok(r.p.wear(1))
         end)
     end,
+    -- A later change tries the backup again and writes nothing while it still fails: the older file is never
+    -- overwritten without its copy.
+    a_change_after_a_failed_backup_backs_up_first = function()
+        with_suit(function()
+            local r = rig()
+            local old = '1 s 2\t1 name=Old'
+            r.pstore.file = old
+            r.bstore.save = function() return false, 'disk full' end
+            r.p = r.new()
+            local n, why = r.p.save('New')
+            eq(n, nil, 'refused') ok(why and why:find('not written', 1, true), tostring(why))
+            eq(r.pstore.file, old, 'the older file as it was') eq(#r.p.list(), 1, 'the new preset dropped')
+            r.bstore.save = function(l) r.bstore.file = l; return true end
+            ok(r.p.save('New'), 'saved once the backup writes')
+            eq(r.bstore.file, old, 'the older file backed up') ok(r.pstore.file:find('v2', 1, true), 'then v2')
+        end)
+    end,
+    -- A write that fails (a full disk, a lock) is never told as done: each change is refused and undone in memory.
+    a_failed_write_is_refused_and_undone = function()
+        with_suit(function()
+            local r = rig()
+            assert(r.p.save('One')) assert(r.p.save('Two'))
+            local file = r.pstore.file
+            r.pstore.save = function() return false, 'locked' end
+            eq(r.p.save('Three'), nil, 'save refused') eq(#r.p.list(), 2)
+            eq(r.p.overwrite(1), false, 'overwrite refused')
+            eq(r.p.rename(1, 'Renamed'), false, 'rename refused') eq(r.p.list()[1].name, 'One')
+            eq(r.p.delete(1), false, 'delete refused') eq(#r.p.list(), 2)
+            eq(r.p.fav('s'), false, 'favourite refused') eq(r.p.is_fav('s'), false)
+            eq(r.pstore.file, file, 'the file as it was')
+        end)
+    end,
     -- The installed file of the game check (one converted preset of a pack outfit not installed here): listed, on the
     -- Presets page too. A first read refused by a lock (errno 13) leaves the presets unread, logged, tried again at
     -- the next use; nothing is written while unread. This exact line also listed before the retry (b2183eca): the
@@ -322,6 +354,7 @@ run('presets', {
         local function stock(id, slot, variants)
             local it = hair(id, slot)
             it.Origin, it.Variants = 'original', variants
+            it.UserConfigs.MaterialToggles = {{MaterialIndex = 1, DisplayName = 'Part', Value = true}}
             return it
         end
         local function v(extra)
@@ -361,6 +394,18 @@ run('presets', {
             Fits.PACKS['SB.BS_05_E'] = nil
             r.sb = '5=BS_05_E:0'
             eq(r.p.save(), 6) same(r.p.choices(6), {}) ok(has(r.log, "SB's BS_05_E has no stock fit"), 'a suit too')
+            -- Values kept on SB's own items from an earlier closet wear never show in the world: only the hair's part
+            -- toggles do (head/wear.lua's own_parts). The game run of 4 Dec 2026 saved SB's pink hair with teal
+            -- colours its preset then showed.
+            ok(r.options.set('SB.HR_1', 2, 'colour:1', {R = 0.007, G = 0.223, B = 0.223, A = 1}), 'a kept colour')
+            ok(r.options.set('SB.HR_1', 2, 'toggle:1', false), 'a kept toggle')
+            Fits.PACKS['SB.BS_05_E'] = stock('SB.BS_05_E', 'FullOutfit',
+                {v({Row = 'BS_05_E'}), v({Row = 'BS_05_Var2_E'})})
+            r.choices, r.sb = {}, '5=BS_05_Var2_E:0 8=HR_1:3'
+            eq(r.p.save(), 7)
+            ok(r.pstore.file:find('7 o:SB.HR_1 toggle:1=off', 1, true), 'the hair toggle kept: ' .. r.pstore.file)
+            ok(not r.pstore.file:find('7 o:SB.HR_1 colour:1', 1, true), 'no colour SB never showed')
+            ok(not r.pstore.file:find('7 o:SB.BS_05_E toggle:1', 1, true), 'no value on SB\'s suit')
         end)
         Fits.use(nil)
         Fits.CHOSEN = {}
@@ -463,7 +508,7 @@ run('presets', {
             r.shape.set('Breasts', 40) eq(r.p.worn(), nil, 'the shape')
         end)
     end,
-    -- B9 (game check of 30fbada4): Load of the installed converted preset (keep=colour, keep=head, keep=shape) showed
+    -- Game check of 30fbada4: Load of the installed converted preset (keep=colour, keep=head, keep=shape) showed
     -- no worn mark. Its compare held the worn head (the hair, SB's ponytail, SB's empty earring slot) the preset leaves
     -- as it is. A keep=head preset compares the look without the head; its own outfit still counts.
     a_loaded_older_preset_counts_as_worn = function()
@@ -487,7 +532,7 @@ run('presets', {
             eq(r.p.worn(), nil, 'its outfit changed')
         end)
     end,
-    -- B20 (sweep of 519a5db9): Save made Preset 4 from the look; only Preset 1 (keep=head, equal on the body) was
+    -- Sweep of 519a5db9: Save made Preset 4 from the look; only Preset 1 (keep=head, equal on the body) was
     -- marked worn. Every preset that equals the look is marked, the new one too.
     a_saved_preset_is_worn_next_to_an_older_match = function()
         with_suit(function()
@@ -563,6 +608,44 @@ run('presets', {
         Fits.use(nil)
         Fits.CHOSEN = {}
         ok(good, why)
+    end,
+    -- Game check of 4 Dec 2026 05:48 (the Presets page's first open by a click: one 847 ms closet pass, two
+    -- 'Asset loaded' before 'presets page: worn mark on no preset'): list() asked dress.installed of each preset
+    -- fit, a synchronous LoadAsset of each mesh not asked before. list() reads dress.known (no load); warm asks the
+    -- unknown meshes async, then dress.installed of each a pass after they are in.
+    list_never_loads_and_warm_asks_the_meshes_async = function()
+        with_suit(function()
+            Fits.use({s = suit('s'), h = hair('h')})
+            local r = rig()
+            r.choices = {{fit = 's'}, {fit = 'h', slots = {'Hair'}}}
+            eq(r.p.save(), 1)
+            local cache, installs = {}, {}
+            r.dress.known = function(fit) return cache[fit] end
+            r.dress.installed = function(fit)
+                installs[#installs + 1] = fit; cache[fit] = fit ~= 'h'; return cache[fit]
+            end
+            local asked, steps = nil, 0
+            local p = Presets.new({store = r.pstore, options = r.options, dress = r.dress, colour = r.colour,
+                shape = r.shape, log = function(m) r.log[#r.log + 1] = m end,
+                preload = function(paths, what)
+                    asked = {paths = paths, what = what}
+                    return function() steps = steps + 1; return steps >= 2 end
+                end})
+            eq(p.list()[1].gone, false, 'not known yet: not marked') same(installs, {}, 'no installed: no load')
+            eq(p.warm(), true, 'work to do')
+            same(asked.paths, {Fits.get('s').Mesh, Fits.get('h').Mesh}, 'the unknown meshes asked async')
+            eq(asked.what, 'closet presets') same(installs, {}, 'nothing checked before they are in')
+            eq(p.warm(), true, 'the async load still runs') eq(p.warm(), true, 'its last step')
+            same(installs, {}, 'checked a pass after the last step')
+            eq(p.warm(), false, 'checked: done') same(installs, {'s', 'h'}, 'each fit checked once')
+            eq(p.list()[1].gone, true, 'the missing hair marks it') eq(p.warm(), false, 'nothing left to ask')
+            eq(#installs, 2, 'no check again')
+            local q = Presets.new({store = r.pstore, options = r.options, dress = r.dress, colour = r.colour,
+                shape = r.shape, log = function(m) r.log[#r.log + 1] = m end})
+            cache = {}
+            eq(q.warm(), false, 'no async route: nothing asked') eq(#installs, 2, 'and never loaded on the game thread')
+            ok(has(r.log, 'presets: no async load of their meshes'), 'said')
+        end)
     end,
     favourites_toggle_and_stay = function()
         with_suit(function()

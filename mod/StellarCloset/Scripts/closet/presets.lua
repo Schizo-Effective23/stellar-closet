@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/presets.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/presets.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -43,9 +43,11 @@
 -- h:<fit> <key>=<value>') is copied whole to coop-closet-presets-v1.txt (o.backup) first, then converted and written
 -- as v2. A copy that is not written leaves the file as it is (the presets read in memory, logged once).
 -- o: {store=link.store(Presets.FILE), backup=link.store(Presets.BACKUP), options=closet/options.lua's (variant,
---     set_variant, words, take), dress=closet/dress.lua's (choices, installed, wear, off), colour=closet/colour.lua's
---     (words, take), shape=closet/shape.lua's (words, take), sb=fn -> text|nil, why (main/boot.lua's M.closet_sb),
---     ponytail=fn -> fit id|nil, why (closet/head/wear.lua's ponytail), log=}.
+--     set_variant, words, take), dress=closet/dress.lua's (choices, installed, known, wear, off),
+--     colour=closet/colour.lua's (words, take), shape=closet/shape.lua's (words, take), sb=fn -> text|nil, why
+--     (closet/native.lua's M.closet_sb), ponytail=fn -> fit id|nil, why (closet/head/wear.lua's ponytail),
+--     preload=fn(paths, what) -> step|nil (closet/wiring.lua's look_preload: warm's async load), log=}.
+--     dress.known (no load) marks list()'s gone; dress.installed is asked by warm, choices and wear.
 local Fits=require('closet.fits')
 local Slots=require('closet.slots')
 local Dress=require('closet.dress')
@@ -132,7 +134,18 @@ function Presets.new(o)
     -- n -> {name, look=choices, opts={[fit]={variant, words}}, colour={words}, shape={words}, keep={...}}; fit -> true.
     local presets,favs={},{}
     local loaded,said_unread=false,false
+    local v1=nil -- An older file whose backup was not written: each write tries the backup first.
+    -- The file written: true, or false and why (nothing written: the caller puts its change back).
     local function keep()
+        if v1 then
+            local saved,why=false,'no backup store'
+            if o.backup then saved,why=o.backup.save(v1) end
+            if saved~=true then
+                log('presets: '..Presets.BACKUP..' not written ('..tostring(why)..'): '..Presets.FILE..' left as it is')
+                return false,Presets.BACKUP..' not written: '..tostring(why)
+            end
+            v1=nil
+        end
         local out={'v2'}
         for fit in pairs(favs) do out[#out+1]='fav '..Fits.word(fit) end
         for n,p in pairs(presets) do
@@ -149,9 +162,13 @@ function Presets.new(o)
             for what in pairs(p.keep or {}) do out[#out+1]=n..' keep='..what end
         end
         table.sort(out)
-        if #out==1 then return store.clear() end
-        local saved,why=store.save(table.concat(out,'\t'))
-        if saved==false then log('presets: '..Presets.FILE..' not written: '..tostring(why)) end
+        local saved,why
+        if #out==1 then saved,why=store.clear() else saved,why=store.save(table.concat(out,'\t')) end
+        if saved==false then
+            log('presets: '..Presets.FILE..' not written: '..tostring(why))
+            return false,Presets.FILE..' not written: '..tostring(why)
+        end
+        return true
     end
     local function read(line)
         local v2=false
@@ -205,6 +222,7 @@ function Presets.new(o)
                 local count=0
                 for _ in pairs(presets) do count=count+1 end
                 if saved~=true then
+                    v1=line
                     log('presets: '..Presets.BACKUP..' not written ('..tostring(why)..'): '..Presets.FILE..
                         ' left as it is, '..count..' older presets read')
                 else
@@ -324,7 +342,18 @@ function Presets.new(o)
         local sb,rest=sb_choices(look,quiet)
         for _,c in ipairs(sb) do
             table.insert(look,c.slots and #look+1 or 1,{fit=c.fit,slots=c.slots}) -- A whole suit first.
-            if not opts[c.fit] then opts[c.fit]={variant=c.variant,words=options.words(c.fit,c.variant)} end
+            -- An SB item as it shows: the world paints no kept value on SB's own items, only the hair's part toggles
+            -- (closet/head/wear.lua's own_parts). Values kept from an earlier closet wear stay out (game run of 4 Dec
+            -- 2026: SB's pink hair saved with teal colours it never showed).
+            if not opts[c.fit] then
+                local words={}
+                if c.slots and c.slots[1]=='Hair' then
+                    for _,w in ipairs(options.words(c.fit,c.variant)) do
+                        if w:find('^toggle:') then words[#words+1]=w end
+                    end
+                end
+                opts[c.fit]={variant=c.variant,words=words}
+            end
         end
         if not taken_of(look).Ponytail then -- SB's ponytail as worn now.
             local id,why=nil,'no read'
@@ -342,6 +371,17 @@ function Presets.new(o)
             sb=rest}
     end
     local function installed(fit) return Fits.get(fit)~=nil and dress.installed(fit) end
+    -- Game check of 4 Dec 2026 05:48 (the Presets page's first open: one 847 ms closet pass, two 'Asset loaded'
+    -- before its 'worn mark' line): list() asked installed of each preset fit, a synchronous LoadAsset of each mesh not
+    -- asked before. list() reads dress.known instead (the cached answer, no load; nil: not asked yet, not marked).
+    local stale=true -- A preset fit not known yet: warm has work.
+    local function known(fit)
+        if Fits.get(fit)==nil then return false end
+        if not dress.known then return installed(fit) end
+        local k=dress.known(fit)
+        if k==nil then stale=true end
+        return k
+    end
     -- A choice of a head piece (its slots, or its fit's own, of group head).
     local function is_head(c)
         local fit=Fits.get(c.fit)
@@ -389,7 +429,7 @@ function Presets.new(o)
         table.sort(out)
         return table.concat(out,'	')
     end
-    -- A snapshot without its head: no head choice, no values of a fit worn only there, no SB word of a head slot. B9
+    -- A snapshot without its head: no head choice, no values of a fit worn only there, no SB word of a head slot.
     -- (game check of 30fbada4): an older preset's keep=head leaves the worn head as it is, so it is no part of the
     -- look that preset compares.
     local function headless(s)
@@ -404,7 +444,7 @@ function Presets.new(o)
         return {look=look,opts=opts,colour=s.colour,shape=s.shape,sb=sb,keep=s.keep}
     end
     -- The presets EVE wears now: {[n]=true} for each n whose snapshot her look still equals, else nil (Schizo, 1 Dec
-    -- 2026: any change to her look leaves the loaded preset; the preset itself changes only by overwrite). B20: every
+    -- 2026: any change to her look leaves the loaded preset; the preset itself changes only by overwrite).: every
     -- match, so a preset saved from the look is marked next to an older keep=head one that matches on the body.
     function self.worn()
         if not ensure() then return nil end
@@ -428,7 +468,8 @@ function Presets.new(o)
         local p=snapshot()
         p.name=clean(name)
         presets[n]=p
-        keep()
+        local saved,why=keep()
+        if not saved then presets[n]=nil; return nil,'closet: '..why end
         log('presets: '..label(n)..' saved: '..#p.look..' choice(s), '..#p.colour..' colour(s), '..#p.shape..
             ' shape value(s)')
         return n,'closet: '..label(n)..' saved'
@@ -438,10 +479,11 @@ function Presets.new(o)
         if not ensure() then return false,UNREAD end
         n=tonumber(n)
         if not presets[n] then return false,'closet: no preset '..tostring(n) end
-        local p=snapshot()
-        p.name=presets[n].name
+        local p,was=snapshot(),presets[n]
+        p.name=was.name
         presets[n]=p
-        keep()
+        local saved,why=keep()
+        if not saved then presets[n]=was; return false,'closet: '..why end
         log('presets: '..label(n)..' overwritten')
         return true,'closet: '..label(n)..' overwritten'
     end
@@ -504,9 +546,10 @@ function Presets.new(o)
         if not ensure() then return false,UNREAD end
         n=tonumber(n)
         if not presets[n] then return false,'closet: no preset '..tostring(n) end
-        local was=label(n)
+        local was,p=label(n),presets[n]
         presets[n]=nil
-        keep()
+        local saved,why=keep()
+        if not saved then presets[n]=p; return false,'closet: '..why end
         log('presets: '..was..' deleted')
         return true,'closet: '..was..' deleted'
     end
@@ -515,8 +558,10 @@ function Presets.new(o)
         if not ensure() then return false,UNREAD end
         n=tonumber(n)
         if not presets[n] then return false,'closet: no preset '..tostring(n) end
+        local was=presets[n].name
         presets[n].name=clean(name)
-        keep()
+        local saved,why=keep()
+        if not saved then presets[n].name=was; return false,'closet: '..why end
         log('presets: preset '..n..' is '..label(n))
         return true,'closet: preset '..n..' is '..label(n)
     end
@@ -530,18 +575,64 @@ function Presets.new(o)
             for _,c in ipairs(p.look) do
                 local f=Fits.get(c.fit)
                 if not c.slots and f and (f.Slot or 'FullOutfit')=='FullOutfit' then fit=fit or c.fit end
-                gone=gone or not installed(c.fit)
+                gone=known(c.fit)==false or gone
             end
             out[#out+1]={n=n,name=p.name,fit=fit or (p.look[1] and p.look[1].fit),gone=gone}
         end
         table.sort(out,function(a,b) return a.n<b.n end)
         return out
     end
+    -- One step a closet pass while it answers true (closet/wiring.lua, in a world): the preset fits that
+    -- dress.known does not know (their looks and SB words) asked async through o.preload (closet/wiring.lua's
+    -- look_preload), then installed of each a pass after the last poll, so list() and the hover's choices find every
+    -- answer cached. No route: nothing asked, never a load on the game thread here.
+    local warming=nil -- {fits, step} while a warm runs.
+    function self.warm()
+        if not warming then
+            if not (stale and loaded) then return false end
+            stale=false
+            local fits,paths,seen={},{},{}
+            local function add(fit)
+                local f=Fits.get(fit)
+                if seen[fit] or not f or not dress.known or dress.known(fit)~=nil then return end
+                seen[fit]=true
+                fits[#fits+1]=fit
+                paths[#paths+1]=f.Mesh
+                paths[#paths+1]=Dress.SKELETONS[f.Mesh] -- nil adds nothing.
+            end
+            for _,p in pairs(presets) do
+                for _,c in ipairs(p.look) do add(c.fit) end
+                sb_words(p.look,table.concat(p.sb or {},' '),function(_,_,c) if c then add(c.fit) end end)
+            end
+            if #fits==0 then return false end
+            local fine,step=pcall(o.preload or function() return nil,'no route' end,paths,'closet presets')
+            if not (fine and type(step)=='function') then
+                log('presets: no async load of their meshes ('..tostring(fine and 'no route' or step)
+                    ..'): a mesh not known stays unmarked until a wear asks it')
+                return false
+            end
+            warming={fits=fits,step=step}
+            return true
+        end
+        if warming.step then
+            local fine,done=pcall(warming.step)
+            if fine and not done then return true end
+            if not fine then log('presets: the async load of their meshes stopped ('..tostring(done)..')') end
+            warming.step=nil
+            return true -- Checked at the next pass: the last poll and the checks in a pass each.
+        end
+        for _,fit in ipairs(warming.fits) do installed(fit) end -- In memory now (or Dress.LATE): a find, no load.
+        log(('presets: %d mesh(es) asked async, then checked'):format(#warming.fits))
+        warming=nil
+        return false
+    end
     function self.fav(fit)
         if type(fit)~='string' or fit=='' then return false,Presets.USE end
         if not ensure() then return false,UNREAD end
-        favs[fit]=not favs[fit] or nil
-        keep()
+        local was=favs[fit]
+        favs[fit]=not was or nil
+        local saved,why=keep()
+        if not saved then favs[fit]=was; return false,'closet: '..why end
         local line2='closet: '..fit..(favs[fit] and ' is a favourite' or ' is not a favourite')
         log('presets: '..line2)
         return true,line2

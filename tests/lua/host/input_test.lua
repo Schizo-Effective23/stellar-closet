@@ -95,8 +95,8 @@ run('input',{
         local M,page=setup()
         for n=1,#M.PAD do M.pad_event(M.PAD[n]) end
         local want={}
-        for _,w in ipairs(M.PAD) do if w~='pause_tab' then want[#want+1]=w end end
-        same(page.pads,want,'every word but pause_tab')
-        eq(M.PAD[5],'select') eq(M.PAD[12],'pause_tab') eq(#M.PAD,14)
+        for _,w in ipairs(M.PAD) do if w~='pause_tab' and w~='chat' then want[#want+1]=w end end
+        same(page.pads,want,'every word but pause_tab and chat')
+        eq(M.PAD[5],'select') eq(M.PAD[12],'pause_tab') eq(M.PAD[15],'chat') eq(#M.PAD,15)
     end,
 })

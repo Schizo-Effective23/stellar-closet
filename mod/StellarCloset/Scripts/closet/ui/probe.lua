@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/ui/probe.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/ui/probe.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -836,7 +836,7 @@ Probe.TESTS['10']={timeout=60,steps={
 -- (InputSettings), the loaded data tables whose name or row struct reads like an input or icon table (their
 -- rows), every loaded Texture2D under /Game/Art/UI/Texture/Interaction/ and which KeyIcon_DualSense_<key> textures
 -- load for the engine's gamepad key names (EKeys; the DualSense_Item folder names its two seen textures that way:
--- KeyIcon_DualSense_Gamepad_DPad_Left and _Right, game logs user39 and run44). A miss is logged, never assumed. It
+-- KeyIcon_DualSense_Gamepad_DPad_Left and _Right, game logs user39 and). A miss is logged, never assumed. It
 -- writes nothing.
 local HINT='/Game/Art/UI/Widget/GameMenu/Common/Indicator/WB_Common_IndicatorBtnDefault.WB_Common_IndicatorBtnDefault_C'
 local INTERACTION='/Game/Art/UI/Texture/Interaction/'

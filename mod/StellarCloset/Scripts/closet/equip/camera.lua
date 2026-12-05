@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/camera.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/camera.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -62,7 +62,7 @@
 -- stays and goes on again at the next tick. A studio that changed (by full name) is read again. The first engine
 -- error logs once.
 -- o: {studio=fn -> actor|nil, store (save, load, clear; nil: no file), pad_bits=fn -> bits (1 X: Square, 2 L3),
--- pad_levels=fn -> right stick x, y, LT, RT, left stick x, y (main/boot.lua's; the left stick is never read here),
+-- pad_levels=fn -> right stick x, y, LT, RT, left stick x, y (closet/native.lua's; the left stick is never read here),
 -- held_keys=fn -> bits (1 right mouse, 2 middle, 4 Shift, 8 I, 16 J, 32 K, 64 L, 512 left mouse), mouse_wheel=fn ->
 -- notches since the last call, pointer=fn -> x, y, log}
 -- shot(): the studio's CineCamera for closet/thumbs.lua's snap and make: {at=its world location, look=LOOK cm along
@@ -80,8 +80,8 @@
 --     the yaw and keeps their RelativeLocation [V pass2]. Z+20 on them holds and moves the camera after a 0.002
 --     TargetSplineProgress nudge [V probe log P5 PAN, NUDGE].
 --   RectLightComponents CH_Hair_RectLight, Hair_RectLight_Right, Hair_Rim_RectLight_Left, Hair_Rim_RectLight_Right on
---     the studio, Intensity 15/10/5/5, LightColor bytes, Mobility 2 [V P3 log:106-109].
---   SpotLightComponents on the studio under Ch_Light_Root, Light and Mesh_Frindge, Mobility 2 [V P3 log:138-160]; BODY
+--     the studio, Intensity 15/10/5/5, LightColor bytes, Mobility 2.
+--   SpotLightComponents on the studio under Ch_Light_Root, Light and Mesh_Frindge, Mobility 2; BODY
 --     names those that light EVE (not BG_Light, Stage_*, SpotLight_Item_*, SpotLight_ACC*, *_notuse).
 --   ULightComponent.SetIntensity (params 0x146e52ca0) and SetLightColor(FLinearColor, bSRGB) (params 0x146e52cf0)
 --     [R closet/ui/lights.lua, read in Ghidra 26 Nov 2026]; bSRGB false keeps the bytes given (FLinearColor
@@ -99,14 +99,14 @@
 --     USceneComponent.K2_SetWorldLocationAndRotation(NewLocation, NewRotation, bSweep, SweepHitResult, bTeleport)
 --     [R core/actors.lua:141, closet/thumbs.lua:278]. EVE's place: the studio's MeshBody (+0x358, Mesh_Body
 --     [V pass2]) by K2_GetComponentLocation (native entry 0x14664bb30 [R closet/thumbs.lua]).
---   The studio camera: the CineCameraComponent named CineCamera under Root, FieldOfView 29.8629 [V P3 log:90-91];
+--   The studio camera: the CineCameraComponent named CineCamera under Root, FieldOfView 29.8629;
 --     class registered by FUN_143d90260 in /Script/CinematicCamera [V pass2]. UCameraComponent.FieldOfView (name
 --     0x145b2b848, next to SetFieldOfView and GetFieldOfView) and USceneComponent.GetForwardVector (native entry
 --     0x14664b980, name 0x14657c500) read in Ghidra on 29 Nov 2026; K2_GetComponentLocation (native entry
---     0x14664bb30) [R closet/thumbs.lua]. A SceneCapture2D there wrote a 512x640 PNG while paused [V P4 log P9].
+--     0x14664bb30) [R closet/thumbs.lua]. A SceneCapture2D there wrote a 512x640 PNG while paused.
 --   UCineCameraComponent.Filmback (FCameraFilmbackSettings, name 0x14620f5a0, property record 0x14620ffb0, offset
 --     0x8ec; the older FilmbackSettings, name 0x145b50b40, is at 0x8e0) read in Ghidra on 29 Nov 2026; its
---     SensorWidth 24 and SensorHeight 13.5 read by these names in Lua [V P3 log:91]. FUN_1424c5fe0 writes
+--     SensorWidth 24 and SensorHeight 13.5 read by these names in Lua. FUN_1424c5fe0 writes
 --     SensorHeight (+0x8f0) 13.5 and SensorWidth (+0x8ec) 13.5*min(aspect, UIStudioAspectRatioMaxium, default
 --     1.7778) (Ghidra, 29 Nov 2026).
 local U=require('core.unreal')
@@ -130,18 +130,18 @@ Cam.MOUSE,Cam.MPAN=0.25,0.05 -- degrees a right drag turns, cm a middle drag pan
 Cam.NUDGE,Cam.NUDGE_BY=true,0.002 -- [P5 NUDGE yes]
 Cam.NUDGE_T=0.1 -- s the nudge stays on after the last carrier write (about 6 frames).
 Cam.TAG='Spline_Root' -- [V pass2 string 0x145d00998]
-Cam.LIGHT_ROOT='Ch_Light_Root' -- The Spline_Root component SB's lights hang under [V P3 log:92,139].
+Cam.LIGHT_ROOT='Ch_Light_Root' -- The Spline_Root component SB's lights hang under.
 Cam.SCENE='/Script/Engine.SceneComponent'
-Cam.RECT='/Script/Engine.RectLightComponent' -- [V P3 log:106-109]
-Cam.SPOT='/Script/Engine.SpotLightComponent' -- [V P3 log:138-160]
+Cam.RECT='/Script/Engine.RectLightComponent'
+Cam.SPOT='/Script/Engine.SpotLightComponent'
 Cam.CINE='/Script/CinematicCamera.CineCameraComponent' -- The studio camera's class [V pass2 FUN_143d90260].
 Cam.POINT='/Script/Engine.PointLightComponent' -- [R closet/ui/lights.lua: FUN_1448e6280]
 Cam.MATH='/Script/Engine.Default__KismetMathLibrary' -- MakeTransform [R closet/ui/lights.lua: params 0x146e42e90]
 Cam.LOOK=100 -- cm along the camera's front: the look point closet/thumbs.lua's aim turns the capture to.
-Cam.SENSOR=13.5/24 -- SensorHeight over SensorWidth when the Filmback does not read [V P3 log:91].
+Cam.SENSOR=13.5/24 -- SensorHeight over SensorWidth when the Filmback does not read.
 Cam.NAMES={CH_Hair_RectLight=true,Hair_RectLight_Right=true,Hair_Rim_RectLight_Left=true,
-    Hair_Rim_RectLight_Right=true} -- [V P3 log:106-109]
--- SB's body lights whose parent is Ch_Light_Root [V P3 log:156-165]: Ch_Fill_SpotLight1, Ch_Main_Sub_SpotLight and
+    Hair_Rim_RectLight_Right=true}
+-- SB's body lights whose parent is Ch_Light_Root: Ch_Fill_SpotLight1, Ch_Main_Sub_SpotLight and
 -- Ch_R_Rim_SpotLight1 hang under them and go along.
 Cam.HELD={Ch_Back_Rim_SpotLight=true,Ch_Fill_SpotLight=true,Ch_L_Rim_SpotLight=true,Ch_Main_SpotLight=true,
     Ch_R_Rim_SpotLight=true}
@@ -154,7 +154,7 @@ Cam.TURN=90
 -- the detail text) [V camera.lua facts: TargetSplineProgress clamped 0..1, the zoom in is up]. shortcut: a value seen
 -- in game, to tune; frame() logs the camera's place.
 Cam.HEAD=0.85
--- B26 (game check of 43ebf5e7): on our Presets tile the camera showed SB's close-up of a slot (her chest, head cut
+-- Game check of 43ebf5e7: on our Presets tile the camera showed SB's close-up of a slot (her chest, head cut
 -- off). SB's tile focus handler FUN_141dd1d00 is bound to its own 13 tiles only (FUN_141dd08a0 in FUN_141dcffd0). It
 -- writes the tile's SlotType (+0xb4) into the BP's SlotType, CurrSlotType (FUN_141dd2b30) and EnumSlotType
 -- (FUN_141dc49e0) [V Ghidra 2 Dec 2026]. Our copy has no such binding, so SB's last camera stays. top_view() frames her
@@ -163,11 +163,11 @@ Cam.HEAD=0.85
 -- view gave a head close-up).
 -- shortcut: the end of the spline, not SB's own top view read; tune at the game check from the 'top view' line.
 Cam.TOP=0
--- The spline SB's studio camera goes along for EVE (tag Spline_Eve, an SBCineCameraSplineComponent under Spline_Root
--- [V P3 log:100,112]). SB's studio tick (FUN_1424c3960) re-poses through FUN_1424c5380(studio, &LastSplineComponentTag
+-- The spline SB's studio camera goes along for EVE (tag Spline_Eve, an SBCineCameraSplineComponent under Spline_Root).
+-- SB's studio tick (FUN_1424c3960) re-poses through FUN_1424c5380(studio, &LastSplineComponentTag
 -- +0x818, progress), which finds the spline by that tag (FUN_1424c51d0: component by tag) and does nothing for None,
 -- LastSplineProgress (+0x814) left as is [V Ghidra 1 Dec 2026]. On the slot grid and our pages the tag is None (game
--- log b15: 'spline None', 'progress 1.000 last 0.000'), so a framing names it until LastSplineProgress reaches it.
+-- log: 'spline None', 'progress 1.000 last 0.000'), so a framing names it until LastSplineProgress reaches it.
 Cam.SPLINE='Spline_Eve'
 -- A zoom step from the tag None (SB's top view is not on Spline_Eve) starts from SB's view, not from
 -- TargetSplineProgress: the progress of the Spline_Eve point nearest the CineCamera. SB poses the camera at the world
@@ -185,7 +185,7 @@ Cam.SPLINE_CLASS='/Script/Engine.SplineComponent'
 -- never writes None back once a spline is named. With the tag None no turn, zoom or pan of ours moves the camera. So
 -- the first turn, zoom, pan, reset or kept yaw of ours on the tag None names Spline_Eve from SB's view (Last and Target
 -- the view's progress) and the tag stays named: no read of the view each frame, no tag put back. The entries that
--- worked came after SB's list had named its spline (the 04:56 entry of run44, after the suit list at 04:55:32). The
+-- worked came after SB's list had named its spline (the 04:56 log entry, after the suit list at 04:55:32). The
 -- kept yaw: the yaw of our last turn (camera mode, the keys, a drag, a region page's stick) or of SB's own right stick
 -- on its list holds on every menu. SB's camera set of a list open or close (FUN_141dbeed0 from FUN_141dc0110 and
 -- FUN_141db6680) and of a studio show (FUN_1424bfaa0) call FUN_1424c3ee0 (0x141dbefcd, 0x1424bfc46), which turns the
@@ -210,11 +210,26 @@ Cam.SNAP=0.005
 -- the camera's relative place and rotation from the spline [V Ghidra 3 Dec 2026]). With yaw 0 the glide ends where
 -- SB's own pose is, so nothing is done without a kept yaw.
 Cam.GLIDE=0.05
+-- Game check of c4964a5b (4 Dec 2026, log at 06:06:47): a left click on our Presets tile with the grid focus on SB's
+-- Exospine tile showed the slot's torso close-up. Our top view was reached (LastSplineProgress 0 on Spline_Eve) 110 ms
+-- after the click. SB's refill for its tile's focus change ran 60 ms after our open. The Exospine slot names no spline
+-- (FUN_141dbf310: Spline_EVE for slot types 1/6/7, Spline_Lily 9, Spline_Adam 10, else None). FUN_1424c5380 does
+-- nothing for None (FUN_1424c51d0 finds no component) [V Ghidra 4 Dec 2026]. So SB poses that close-up another way
+-- (its Blueprint, or the studio LevelSequence FUN_1424bed50 spawns: not readable in Ghidra). SB's studio tick
+-- (FUN_1424c3960) re-poses only while |TargetSplineProgress - LastSplineProgress| > 0.001 or the yaw gap is over 0.001
+-- [V Ghidra 4 Dec 2026]: with the top view reached it never re-poses after SB's mover. So the top view holds from
+-- top_view() until top_view(false) (the grid focus on another tile), a Head page framing or stop(). While it holds,
+-- with TOP reached and nothing of ours due, a CineCamera RelativeLocation moved over TOP_HOLD cm, or RelativeRotation or
+-- FieldOfView over GLIDE degrees, since the last pass is SB's mover (FUN_1424c5380 also writes the CineCamera's +0x968
+-- and +0x914 from the spline's curves +0x648 and +0x660 [V Ghidra 4 Dec 2026], so a lens change counts); once it is still for a pass LastSplineProgress goes NUDGE_BY off
+-- TOP, so SB's tick re-poses on Spline_Eve. shortcut: the mover is not read; the probe lines (page.lua's 'presets
+-- open' and 'presets refill', +PROBE_T s) name what moves it at the next game check.
+Cam.TOP_HOLD=0.5
 Cam.REACH_N=300 -- applies (frames) a framing may take before one 'not reached' line names the values.
 -- s after a Head page row's probe line (probe) that the second line reads the studio again: SB's damping has moved it.
 Cam.PROBE_T=1
 -- The studio's face component the probe names the mesh of: Mesh_Face_Jali, not EVE's Mesh_Face [R closet/equip/
--- studio.lua NAMES; game log b14: BP_Studio_GameMenu_2.Mesh_Face_Jali]; its class [R closet/head/wear.lua].
+-- studio.lua NAMES; a game log: BP_Studio_GameMenu_2.Mesh_Face_Jali]; its class [R closet/head/wear.lua].
 local FACE,SKINNED='Mesh_Face_Jali','/Script/Engine.SkeletalMeshComponent'
 -- Moving the light around her (the pivot, camera mode only): SPIN degrees a Left or Right arrow, RAISE cm a Page Up or
 -- Page Down; SPIN_RATE degrees and LIFT_RATE cm a second with Square held and the right stick at full; MSPIN degrees
@@ -222,7 +237,7 @@ local FACE,SKINNED='Mesh_Face_Jali','/Script/Engine.SkeletalMeshComponent'
 Cam.SPIN,Cam.RAISE,Cam.SPIN_RATE,Cam.LIFT_RATE,Cam.MSPIN,Cam.MLIFT,Cam.LIFT=15,10,90,40,0.5,0.2,100
 Cam.BODY={Ch_Back_Rim_SpotLight=true,Ch_Fill_SpotLight=true,Ch_Fill_SpotLight1=true,Ch_L_Rim_SpotLight=true,
     Ch_Main_SpotLight=true,Ch_Main_Sub_SpotLight=true,Ch_R_Rim_SpotLight=true,Ch_R_Rim_SpotLight1=true,
-    Leg_Rim_SpotLight=true,Leg_Rim_SpotLight1=true,Hair_SpotLight_Left=true} -- [V P3 log:139-150]
+    Leg_Rim_SpotLight=true,Leg_Rim_SpotLight1=true,Hair_SpotLight_Left=true}
 -- Our lights: a SOURCE cm source, radius 2.5 REACH. Candelas in the old closet's tested range (closet/ui/lights.lua:
 -- 8 to 40), placed near her so they light the whole body. Starting values to tune in game (SB uses auto exposure).
 Cam.SOURCE,Cam.REACH=20,300
@@ -232,9 +247,9 @@ Cam.ADDED={game={},
     cool={{'key',{0.55,0.75,1},40},{'fill',{0.6,0.8,1},12}},
     rim={{'rim_l',{1,1,1},40},{'rim_r',{1,1,1},40},{'key',{1,1,1},8}}} -- {place, colour R G B, candelas}
 -- Each place in cm from the light pivot (Ch_Light_Root's base, about her chest) in SB's frame at yaw 0: the camera on
--- -X [V P3 log: CineCamera relLoc (-294.2, 24.7, 581.9), Ch_Light_Root relLoc (-31.0, 15.5, 559.0)], so X away from
--- the camera, Y its right, Z up. The key in front of her, left and above; the fill in front and right at her height;
--- the rims behind her, high, either side. Starting values to tune in game.
+-- -X (measured in game: CineCamera relLoc (-294.2, 24.7, 581.9), Ch_Light_Root relLoc (-31.0, 15.5, 559.0)),
+-- so X away from the camera, Y its right, Z up. The key in front of her, left and above; the fill in front and right
+-- at her height; the rims behind her, high, either side. Starting values to tune in game.
 local PLACES={key={-120,-100,40},fill={-110,130,-20},rim_l={90,-80,60},rim_r={90,80,60}}
 local RIM={Hair_Rim_RectLight_Left=true,Hair_Rim_RectLight_Right=true}
 local WHITE={255,255,255}
@@ -280,7 +295,11 @@ function Cam.new(o)
     -- A framing (on or off) or the top view until LastSplineProgress reaches it: {goal, n applies, done (reached
     -- said)}.
     local want=nil
-    local top=false -- B26: the whole-body view due (top_view()).
+    local top=false -- The whole-body view due (top_view()).
+    -- The top view held (Cam.TOP_HOLD's note) until top_view(false), a Head page framing or stop(); top_at: the
+    -- CineCamera's {RelativeLocation, RelativeRotation} at the last still pass, nil after a write of ours; top_moved:
+    -- SB moved it since; top_said: its line said (one a Lua load).
+    local top_hold,top_at,top_moved,top_said=false,nil,false,false
     local kept=nil -- The kept yaw (Cam.SNAP's note), nil before our first turn and after a reset.
     local named_said,kept_said=false,false -- The spline named, the kept yaw put back: one line each a Lua load.
     local took_said=false -- A yaw of SB's taken as the kept one: one line a Lua load.
@@ -303,7 +322,7 @@ function Cam.new(o)
     local l3,lt,rt=0,false,false -- The last L3 bit and trigger presses.
     local px,py=nil,nil -- The mouse at the last tick while a drag button was held.
     local down,dragging=nil,false -- Where the left press started; past DRAG from there (a pan, no click).
-    local wheel_n=0 -- The wheel notches the last tick read (perf round 13: the page counts one as input).
+    local wheel_n=0 -- The wheel notches the last tick read (the page counts one as input).
     local spin,lift=0,0 -- The light pivot's yaw (degrees) and height (cm) from SB's place.
     local said=false -- An engine error logged.
     local square=false -- Square seen held in this camera mode session (logged).
@@ -318,7 +337,7 @@ function Cam.new(o)
     local function studio()
         local a=U.valid(o.studio and o.studio())
         if not a then return nil end
-        -- Perf round 4: the studio's own object kept (closet/equip/studio.lua checks its full name once a pass), so the
+        -- The studio's own object kept (closet/equip/studio.lua checks its full name once a pass), so the
         -- same object is the same studio; a new one is read by its full name.
         if at and rawequal(at.a,a) then return at end
         local name=full(a)
@@ -480,8 +499,18 @@ function Cam.new(o)
         a.LastSplineProgress,a.TargetSplineProgress=p,p
         return p
     end
+    -- The studio's CineCamera, kept on s (false: none).
+    local function cine(s)
+        local c=s.cam
+        if c==nil or (c and not U.valid(c)) then
+            c=false
+            U.each(s.a:K2_GetComponentsByClass(U.find(Cam.CINE)),function(_,x) c=c or U.valid(x) or false end)
+            s.cam=c
+        end
+        return c
+    end
     -- The writes due on the studio; base: SB's own values back (carrier and lights) and our lights off.
-    -- apply's engine writes, made once (perf round 4: a function made each frame was garbage).
+    -- apply's engine writes, made once (a function made each frame was garbage).
     local function apply_writes(s,base)
             local a=s.a
             local tsp=nudged and saved or a.TargetSplineProgress -- The live progress, the nudge left out.
@@ -501,7 +530,7 @@ function Cam.new(o)
                 end
             end
             if framed~=nil and hold and not zero and dyaw==0 and dzoom==0 and not base then
-                -- On a restore the yaw is the kept one: the hold corrects from it (review of 4d837e12: not twice).
+                -- On a restore the yaw is the kept one: the hold corrects from it (not twice).
                 local yw=restore and kept or a.TargetCameraRotationYaw
                 if math.abs(tsp-hold.tsp)>0.001 or math.abs(yw-hold.yaw)>0.01 then
                     if not hold_said then
@@ -547,12 +576,7 @@ function Cam.new(o)
                 and not nudged and a.TargetCameraRotationYaw==kept
                 and math.abs(a.LastCameraRotationYaw-kept)<=0.001
                 and math.abs(a.TargetSplineProgress-(a.LastSplineProgress or a.TargetSplineProgress))<=0.001 then
-                local c=s.cam
-                if c==nil or (c and not U.valid(c)) then
-                    c=false
-                    U.each(a:K2_GetComponentsByClass(U.find(Cam.CINE)),function(_,x) c=c or U.valid(x) or false end)
-                    s.cam=c
-                end
+                local c=cine(s)
                 local r=c and c.RelativeRotation
                 gy=r and r.Yaw
                 if gy and glide_y and math.abs(gy-glide_y)>Cam.GLIDE then
@@ -565,6 +589,37 @@ function Cam.new(o)
                 end
             end
             glide_y=gy
+            -- Cam.TOP_HOLD's note: SB moved the camera off our reached top view; once it is still, back at TOP.
+            if top_hold and not base and framed==nil and not zero and dyaw==0 and dzoom==0 and not carrier
+                and not back and not nudged and not top then
+                local last=a.LastSplineProgress
+                if type(last)=='number' and math.abs(a.TargetSplineProgress-Cam.TOP)<=0.001
+                    and math.abs(last-Cam.TOP)<=0.001 then
+                    local c=cine(s)
+                    local l,r=c and c.RelativeLocation,c and c.RelativeRotation
+                    local fov=c and tonumber(c.FieldOfView) or 0
+                    if l and r then
+                        local w=top_at
+                        if w and (math.abs(l.X-w.X)+math.abs(l.Y-w.Y)+math.abs(l.Z-w.Z)>Cam.TOP_HOLD
+                            or math.abs(r.Pitch-w.Pitch)+math.abs(r.Yaw-w.Yaw)+math.abs(r.Roll-w.Roll)>Cam.GLIDE
+                            or math.abs(fov-w.fov)>Cam.GLIDE) then
+                            top_moved=true
+                            top_at={X=l.X,Y=l.Y,Z=l.Z,Pitch=r.Pitch,Yaw=r.Yaw,Roll=r.Roll,fov=fov}
+                        elseif w and top_moved then
+                            top_moved,top_at=false,nil
+                            a.LastSplineProgress=Cam.TOP+(Cam.TOP+Cam.NUDGE_BY>1 and -Cam.NUDGE_BY or Cam.NUDGE_BY)
+                            if not top_said then
+                                top_said=true
+                                log(('camera: SB moved its camera off our top view (now at %.1f %.1f %.1f yaw %.1f): '..
+                                    'back on %s at %.3f (one line a Lua load)'):format(l.X,l.Y,l.Z,r.Yaw,
+                                    tostring(U.text(a.LastSplineComponentTag)),Cam.TOP))
+                            end
+                        elseif not w then
+                            top_at={X=l.X,Y=l.Y,Z=l.Z,Pitch=r.Pitch,Yaw=r.Yaw,Roll=r.Roll,fov=fov}
+                        end
+                    end
+                else top_at=nil end
+            end
             if zero then
                 a.TargetCameraRotationYaw,tsp=0,0
                 a.TargetSplineProgress=0
@@ -575,7 +630,7 @@ function Cam.new(o)
                 tsp=clamp(tsp+dzoom,0,1) -- From SB's view on the tag None (own): no jump at the first step.
                 a.TargetSplineProgress=tsp
             elseif top and framed==nil then
-                -- B26: SB damps from the view (Cam.SPLINE_CLASS) to TOP. A view already at TOP starts a nudge off it:
+                -- SB damps from the view (Cam.SPLINE_CLASS) to TOP. A view already at TOP starts a nudge off it:
                 -- SB re-poses only while LastSplineProgress differs from the target.
                 local read,p=pcall(view_progress,a)
                 if not read then fail(p); p=nil end
@@ -583,7 +638,7 @@ function Cam.new(o)
                 if math.abs(p-Cam.TOP)<=0.001 then
                     p=Cam.TOP+(Cam.TOP+Cam.NUDGE_BY>1 and -Cam.NUDGE_BY or Cam.NUDGE_BY)
                 end
-                log(('camera: top view on our Presets tile (B26): progress %.3f to %.3f'):format(p,Cam.TOP))
+                log(('camera: top view on our Presets tile: progress %.3f to %.3f'):format(p,Cam.TOP))
                 a.LastSplineProgress=p
                 tsp=Cam.TOP
                 a.TargetSplineProgress=tsp
@@ -744,7 +799,7 @@ function Cam.new(o)
     end
 
     -- top: SB's top Equipment screen (no list, no closet page): there a left drag pans and the wheel zooms outside the
-    -- camera mode too (on a list they are SB's: a click, its scroll). Perf round 14 (run33: f_cam 0.5-0.6 KB a pass
+    -- camera mode too (on a list they are SB's: a click, its scroll). Measured in game (f_cam 0.5-0.6 KB a pass
     -- idle on a region page, its pointer read each frame): top may be a function answering it, asked only when the
     -- left mouse button is held or the wheel turned.
     -- view: a region page: outside the camera mode the right stick's x turns (TURN) and LT and RT zoom (ZRATE).
@@ -758,7 +813,7 @@ function Cam.new(o)
         end
         if not loaded then load() end
         local bits=o.pad_bits and o.pad_bits() or 0
-        local now=bits//2%2 -- L3 [R main/boot.lua M.pad_bits: 2 L3]
+        local now=bits//2%2 -- L3 [R closet/native.lua M.pad_bits: 2 L3]
         if now==1 and l3==0 then set_mode(not on) end
         l3=now
         local sx,sy,l,r=0,0,0,0
@@ -767,8 +822,8 @@ function Cam.new(o)
         sx,sy,l,r=dead(sx),dead(sy),dead(l),dead(r)
         local aiming=false -- A held input moved the light this tick (the file waits until it stops).
         if on then
-            if held(bits,1) then -- Square (pad X) held [R main/boot.lua M.pad_bits: 1 X]: the triggers step the factor
-                -- and the right stick moves the light (X around her, Y up and down). Square wins over LT.
+            if held(bits,1) then -- Square (pad X) held [R closet/native.lua M.pad_bits: 1 X]: the triggers step the
+                -- factor and the right stick moves the light (X around her, Y up and down). Square wins over LT.
                 if not square then square=true; log('camera: Square held') end
                 if pr and not rt then step(1) end
                 if pl and not lt then step(-1) end
@@ -784,7 +839,7 @@ function Cam.new(o)
             local ky=(held(keys,8) and 1 or 0)-(held(keys,32) and 1 or 0) -- I up, K down.
             move(kx*Cam.SLIDE*dt,ky*Cam.SLIDE*dt)
         end
-        local rmb,mmb,lmb=held(keys,1),held(keys,2),held(keys,512) -- 512 left mouse [R main/boot.lua]
+        local rmb,mmb,lmb=held(keys,1),held(keys,2),held(keys,512) -- 512 left mouse [R closet/native.lua]
         if lmb then top=truth(top); lmb=top end
         local x,y
         if (rmb or mmb or lmb) and o.pointer then x,y=o.pointer() end
@@ -864,7 +919,7 @@ function Cam.new(o)
             local at,f=U.value_of(c:K2_GetComponentLocation()),U.value_of(c:GetForwardVector())
             local read,ratio=pcall(function() local b=c.Filmback; return b.SensorHeight/b.SensorWidth end)
             if not (read and type(ratio)=='number' and ratio>0 and ratio<math.huge) then ratio=Cam.SENSOR end
-            -- B30: rot, its own rotation (K2_GetComponentRotation, native entry 0x14664bb40 [R closet/thumbs.lua]),
+            -- Rot, its own rotation (K2_GetComponentRotation, native entry 0x14664bb40 [R closet/thumbs.lua]),
             -- and cam, the component (Make preview copies its look: closet/thumbs.lua's make).
             local r=U.value_of(c:K2_GetComponentRotation())
             return {at={X=at.X,Y=at.Y,Z=at.Z},look={X=at.X+f.X*Cam.LOOK,Y=at.Y+f.Y*Cam.LOOK,Z=at.Z+f.Z*Cam.LOOK},
@@ -875,7 +930,7 @@ function Cam.new(o)
         if not said then said=true; log('camera: '..tostring(got)) end
         return nil
     end
-    -- EVE's body in the studio: its MeshBody (+0x358, Mesh_Body [V pass2]), for Make preview's guide place (B19).
+    -- EVE's body in the studio: its MeshBody (+0x358, Mesh_Body [V pass2]), for Make preview's guide place.
     function self.body()
         local ran,m=pcall(function() local a=U.valid(o.studio and o.studio()); return a and U.valid(a.MeshBody) end)
         return ran and m or nil
@@ -890,6 +945,7 @@ function Cam.new(o)
         local ran,why=pcall(function()
             local live=nudged and saved or s.a.TargetSplineProgress
             if head then
+                top_hold,top_at,top_moved=false,nil,false -- The Head page frames her head (Cam.TOP_HOLD's note).
                 if framed==nil then framed=live end
                 dzoom=Cam.HEAD-live
             elseif framed~=nil then
@@ -904,13 +960,15 @@ function Cam.new(o)
         if not ran then fail(why) end
         apply()
     end
-    -- B26: her whole body on the top screen (Cam.TOP), as a zoom step reaches it; nothing while the Head page frames.
-    function self.top_view()
+    -- Her whole body on the top screen (Cam.TOP), as a zoom step reaches it; nothing while the Head page frames. It
+    -- holds after it is reached (Cam.TOP_HOLD) until top_view(false).
+    function self.top_view(v)
+        if v==false then top_hold,top_at,top_moved=false,nil,false; return end
         if not loaded then load() end
-        top=true
+        top,top_hold,top_at,top_moved=true,true,nil,false
         apply()
     end
-    -- One line of the studio as it frames her now (B6b, game check of 0e3cff2c: the 'Face: None' row moved the framing
+    -- One line of the studio as it frames her now (game check of 0e3cff2c: the 'Face: None' row moved the framing
     -- with no zoom or yaw change): the camera's place and front (shot), TargetSplineProgress, LastSplineProgress,
     -- TargetCameraRotationYaw, LastCameraRotationYaw and LastSplineComponentTag (ASBStudioActor +0x810, +0x814, +0x820,
     -- +0x824, +0x818 [V pass2]; names read in Ghidra 1 Dec 2026: 0x145efdf20, 0x145efdf08), every Spline_Root's
@@ -945,10 +1003,28 @@ function Cam.new(o)
                 get(function() return tostring(f:IsVisible()) end),v3(function() return f.RelativeLocation end),
                 v3(function() return f:K2_GetComponentLocation() end))
         end)
-        log(('camera: probe %s: camera %s; progress %s last %s; yaw %s last %s; spline %s; carrier %s; face %s')
+        -- Cam.TOP_HOLD's probe: the CineCamera's relative place, rotation and FieldOfView (a place move or a lens
+        -- change). Also each LevelSequenceActor with the sequence it plays (SB's studio sequence, FUN_1424bed50).
+        local rel=get(function()
+            local l,r=c.cam.RelativeLocation,c.cam.RelativeRotation
+            return ('%.1f %.1f %.1f rot %.1f %.1f %.1f fov %.2f'):format(l.X,l.Y,l.Z,r.Pitch,r.Yaw,r.Roll,c.fov)
+        end)
+        local seqs=get(function()
+            local out={}
+            -- Our copy of online/group/group.lua's read of the playing LevelSequenceActors.
+            for _,x in ipairs((U.actors_of(U.find('/Script/LevelSequence.LevelSequenceActor'),'LevelSequenceActor',a))) do
+                local p=U.valid(x.SequencePlayer)
+                local q=p and U.valid(p.Sequence)
+                out[#out+1]=('%s %s playing %s'):format(U.text(x:GetFName()),q and full(q) or 'no sequence',
+                    p and tostring(p:IsPlaying()) or '?')
+            end
+            return #out>0 and table.concat(out,', ') or 'none'
+        end)
+        log(('camera: probe %s: camera %s; relative %s; sequences %s; progress %s last %s; yaw %s last %s; spline %s; '..
+            'carrier %s; face %s')
             :format(tostring(tag),c and ('%.1f %.1f %.1f looking %.3f %.3f %.3f'):format(c.at.X,c.at.Y,c.at.Z,
-            (c.look.X-c.at.X)/Cam.LOOK,(c.look.Y-c.at.Y)/Cam.LOOK,(c.look.Z-c.at.Z)/Cam.LOOK) or '?',
-            n(get(function() return a.TargetSplineProgress end)),n(get(function() return a.LastSplineProgress end)),
+            (c.look.X-c.at.X)/Cam.LOOK,(c.look.Y-c.at.Y)/Cam.LOOK,(c.look.Z-c.at.Z)/Cam.LOOK) or '?',tostring(rel),
+            tostring(seqs),n(get(function() return a.TargetSplineProgress end)),n(get(function() return a.LastSplineProgress end)),
             n(get(function() return a.TargetCameraRotationYaw end)),
             n(get(function() return a.LastCameraRotationYaw end)),
             get(function() return U.text(a.LastSplineComponentTag) end),#roots>0 and table.concat(roots,', ') or '?',
@@ -980,6 +1056,7 @@ function Cam.new(o)
         carrier,nudged,saved=false,false,nil
         framed,hold,want,kept=nil,nil,nil,nil -- No Head page framing or kept yaw over SB's views after the page stops.
         carrier_said,probe_t=false,nil
+        top_hold,top_at,top_moved=false,nil,false
         at=nil -- Read again next time: SB's values are back.
         px,py=nil,nil
     end

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/page_model.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/page_model.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -143,7 +143,7 @@ function PageModel.new(o)
         end
         return cat('global', t.closet.equip.global, global_rows(t, Colour.ROLES))
     end
-    -- The options rows of the outfit, as closet/ui/menu.lua drew and changed them.
+    -- The options rows of the outfit, as the closet's old menu (closet/ui/menu.lua, since removed) drew them.
     local function outfit(t, out)
         local fit, opt = page.fit, o.options
         local v = opt.variant(fit)
@@ -351,7 +351,7 @@ function PageModel.new(o)
             option('no', eq.no, function() return 'closet', 'back' end)})}
     end
     -- online_page's owner of one of our rows (online_model.lua's contract): change for left and right, select.
-    local pressed = nil -- The id of the row selected last (B7: the row a page opened from it lands on at its back).
+    local pressed = nil -- The id of the row selected last (the row a page opened from it lands on at its back).
     function self.owner(r)
         if not mine[r] then return nil end
         local pointed = nil
@@ -380,11 +380,11 @@ function PageModel.new(o)
     -- The open page's kind ('outfit', 'preset', 'name', 'confirm', 'shape') or nil: the hint line's page.
     function self.kind() return page and page.kind or nil end
     function self.open_shape() open({kind = 'shape', look = o.dress.choices and o.dress.choices() or nil}) end
-    local said_worn = false -- The worn marks logged last (B9: one line a change, for the game check).
+    local said_worn = false -- The worn marks logged last (one line a change, for the game check).
     -- The Presets page's rows (region_rows('presets')).
     local function preset_rows(t)
         local eq, region = t.closet.equip, t.closet.tabs.presets
-        -- B5: its line says what it does (SB's detail panel under the row).
+        -- Its line says what it does (SB's detail panel under the row).
         local out = {{id = 'save', text = eq.save_look, action = 'save', glyph = 'presets', line = eq.save_look_line or region}}
         -- Marked worn only while EVE's look still equals its snapshot (presets.worn: each preset that does).
         local on = o.presets.worn and o.presets.worn() or {}

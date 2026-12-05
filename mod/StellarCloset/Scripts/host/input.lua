@@ -1,4 +1,4 @@
--- Stellar Closet's adapted copy of Stellar Blade Online's mod/StellarCoop/Scripts/main/keys.lua:101-264 and main/input.lua:114-115, 133-135 (MotherSphere, SBO License 1.0 or later).
+-- Stellar Closet's adapted copy of Stellar Blade Online's mod/StellarCoop/Scripts/main/keys.lua:101-264 and main/input.lua:129-130, 156-157 (MotherSphere, SBO License 1.0 or later).
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -69,13 +69,14 @@ end)
 bind('RIGHT_MOUSE_BUTTON',nil,function()
     if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.click('right') end) end
 end)
--- The native part's pad events by number (StellarCloset.dll's coop_pad, as SBO's). pause_tab (SBO's Online tab) has
--- nothing here; every other word goes to the page's pad, as in SBO. What the page does not take goes nowhere else:
--- SBO's D-pad Left tap (closet) opens nothing here. SB's own input still gets every press.
+-- The native part's pad events by number (StellarCloset.dll's coop_pad, as SBO's). pause_tab (SBO's Online tab) and
+-- chat (SBO's LB + D-pad Left) have nothing here; every other word goes to the page's pad, as in SBO. What the page
+-- does not take goes nowhere else: SBO's D-pad Left tap (closet) opens nothing here. SB's own input still gets every
+-- press.
 M.PAD={'up','down','left','right','select','back','menu','tab_left','tab_right','bike','refresh','pause_tab','wheel',
-    'closet'}
+    'closet','chat'}
 function M.pad_event(what)
-    if what=='pause_tab' then return end
+    if what=='pause_tab' or what=='chat' then return end
     M.closet_equip.pad(what)
 end
 end

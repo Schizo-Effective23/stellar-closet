@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/camera_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/camera_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -58,14 +58,14 @@ local function light(name, i, col)
     end
     return c
 end
--- The studio as the probe log read it [V P3 log:92-109].
+-- The studio as the probe log read it.
 local function studio()
     local a = obj('BP_Studio_GameMenu_2', {TargetSplineProgress = 0, TargetCameraRotationYaw = 0})
     a.roots = {root('Spline_Root', 559), root('Ch_Light_Root', 559)}
     a.lights = {light('CH_Hair_RectLight', 15, {255, 255, 255}), light('Hair_RectLight_Right', 10, {255, 255, 255}),
         light('Hair_Rim_RectLight_Left', 5, {255, 222, 199}), light('Hair_Rim_RectLight_Right', 5, {255, 222, 199}),
         light('Other_RectLight', 3, {1, 2, 3})}
-    -- Two of SB's body spot lights and a background one [V P3 log:138-140].
+    -- Two of SB's body spot lights and a background one.
     a.spots = {light('Ch_Fill_SpotLight', 400, {203, 222, 255}), light('Ch_Main_SpotLight', 30, {255, 255, 255}),
         light('BG_Light', 300, {184, 202, 255})}
     a.splines = {} -- Spline_Eve components (none unless a check adds one).
@@ -74,7 +74,7 @@ local function studio()
         assert(cls == SCENE and tag == 'Spline_Root', 'the Spline_Root scene components')
         return self.roots
     end
-    -- The CineCamera at (1, 2, 3) facing +X, FieldOfView 29.86 [V P3 log:90-91] (closet/thumbs.lua's shot).
+    -- The CineCamera at (1, 2, 3) facing +X, FieldOfView 29.86 (closet/thumbs.lua's shot).
     a.camera = obj('CineCamera', {FieldOfView = 29.86, Filmback = {SensorWidth = 24, SensorHeight = 13.5}})
     function a.camera:K2_GetComponentLocation() return {X = 1, Y = 2, Z = 3} end
     function a.camera:GetForwardVector() return {X = 1, Y = 0, Z = 0} end
@@ -141,7 +141,7 @@ local MAP = 'camera: the pad in the camera mode (Schizo 3 Dec 2026): the right s
     'Square held + LT or RT steps the brightness'
 
 return run('camera', {
-    -- B19: body() names the studio's Mesh_Body (MeshBody) for Make preview's guide; nil with no studio or no body.
+    -- Body() names the studio's Mesh_Body (MeshBody) for Make preview's guide; nil with no studio or no body.
     body_is_the_studios_mesh_body = function()
         local cam, s = make()
         eq(cam.body(), nil, 'no MeshBody')
@@ -211,7 +211,7 @@ return run('camera', {
     -- page) the right stick moves nothing of ours (SB's own right stick turn and zoom paused natively by the page).
     the_right_stick_turns_and_zooms_lt_held_pans = function()
         local cam, s = make()
-        s.levels = {1, 1, 0, 0, 0, 0} -- The right stick (main/boot.lua's 1st and 2nd levels).
+        s.levels = {1, 1, 0, 0, 0, 0} -- The right stick (closet/native.lua's 1st and 2nd levels).
         for _ = 1, 10 do cam.tick(0.1) end
         near(pan(s), 0, 'mode off') near(height(s), 0) near(yaw(s), 0) near(zoom(s), 0)
         cam.toggle()
@@ -256,7 +256,7 @@ return run('camera', {
         near(zoom(s), 0.5, 'both') near(pan(s), 0)
         local _, f = cam.light() eq(f, 1, 'no factor step without Square')
     end,
-    -- The left stick walks SB's list (round 22: the closet's hold cannot stop that): never read here, alone, with LT
+    -- The left stick walks SB's list (the closet's hold cannot stop that): never read here, alone, with LT
     -- held or with Square held.
     the_left_stick_moves_nothing_of_ours = function()
         local cam, s = make()
@@ -526,7 +526,7 @@ return run('camera', {
         eq(a.destroyed, was, 'no call on the old studio') eq(#s.actor.added, 3)
         same(s.logs, {MAP, 'camera: brightness 2'})
     end,
-    -- Perf round 4 (run18: about 3.8 KB of garbage a closet pass idle on the grid): an idle tick on the same studio
+    -- Measured in game (about 3.8 KB of garbage a closet pass idle on the grid): an idle tick on the same studio
     -- reads no full name and allocates next to nothing (no function made a tick).
     an_idle_tick_allocates_next_to_nothing = function()
         local cam, s = make()
@@ -542,7 +542,7 @@ return run('camera', {
         eq(names, 0, 'no full name read on the same studio')
         ok(kb < 20, ('1000 idle ticks allocated %.2f KB'):format(kb))
     end,
-    -- Perf round 14 (run33: f_cam 0.5-0.6 KB a pass idle on a region page): top may be a function, asked only for a
+    -- Measured in game (f_cam 0.5-0.6 KB a pass idle on a region page): top may be a function, asked only for a
     -- left press or a wheel notch; its answer decides as a boolean top does.
     a_top_function_is_asked_only_for_a_left_press_or_the_wheel = function()
         local cam, s = make()
@@ -708,7 +708,7 @@ return run('camera', {
         near(shot.look.X, 1 + Cam.LOOK, 'along its front') near(shot.look.Y, 2) near(shot.look.Z, 3)
         ok(math.abs(shot.tanv - 0.150) < 1e-3, 'tanv ' .. tostring(shot.tanv))
         near(shot.fov, 29.86, 'its FieldOfView (closet/thumbs.lua make logs it)')
-        -- B30: its own rotation and the component, for Make preview's full view and look.
+        -- Its own rotation and the component, for Make preview's full view and look.
         same(shot.rot, {Pitch = -3, Yaw = 0, Roll = 0.5}, 'its rotation') eq(shot.cam, s.actor.camera, 'the camera')
         s.actor.camera.Filmback = {SensorWidth = 13.5 * 1.5, SensorHeight = 13.5} -- A 3:2 screen.
         ok(math.abs(cam.shot().tanv - math.tan(math.rad(29.86 / 2)) / 1.5) < 1e-6, 'the filmback read')
@@ -916,11 +916,11 @@ return run('camera', {
         cam.frame(false) near(zoom(s), 0.3, 'nothing framed: nothing moves')
         ok(#s.logs > 0 and s.logs[1]:find('head framing', 1, true), 'logged: ' .. tostring(s.logs[1]))
     end,
-    -- B6c (game log b15: 'progress 1.000 last 0.000; spline None', the camera never moved): SB's studio tick re-poses
-    -- along the spline named by LastSplineComponentTag and finds none for None [V Ghidra FUN_1424c5380, FUN_1424c51d0].
-    -- While the framing is not reached the tag is Spline_Eve; one line says when LastSplineProgress reaches it. The
-    -- tag stays named after (game check of 31ad7ca8: SB writes a tag only when it finds its spline, never None back).
-    -- A view change of SB's (sort, second open) is re-posed.
+    -- Measured in game (a game log: 'progress 1.000 last 0.000; spline None', the camera never moved): SB's studio tick
+    -- re-poses along the spline named by LastSplineComponentTag and finds none for None [V Ghidra FUN_1424c5380,
+    -- FUN_1424c51d0]. While the framing is not reached the tag is Spline_Eve; one line says when LastSplineProgress
+    -- reaches it. The tag stays named after (game check of 31ad7ca8: SB writes a tag only when it finds its spline,
+    -- never None back). A view change of SB's (sort, second open) is re-posed.
     -- Game check of 5e6f7a7f (Schizo: wheel up zooms in): a wheel notch on the top screen set TargetSplineProgress
     -- but SB did not re-pose with the tag None. The step names the spline and it stays named.
     top_screen_wheel_names_the_spline_and_keeps_it = function()
@@ -960,7 +960,7 @@ return run('camera', {
         s.wheel = -1; cam.tick(0.016, true)
         near(a.LastSplineProgress, 1.6 / 5, 'closed: key / points') near(zoom(s), 1.6 / 5 - Cam.ZOOM)
     end,
-    -- B26: top_view() frames her whole body from SB's view (the nearest Spline_Eve point), naming the spline (it stays
+    -- Top_view() frames her whole body from SB's view (the nearest Spline_Eve point), naming the spline (it stays
     -- named); one line says it. A view already at TOP starts a nudge off it. The Head page's framing
     -- wins. The wheel then zooms from there (up in).
     top_view_frames_her_whole_body = function()
@@ -975,7 +975,7 @@ return run('camera', {
         cam.top_view()
         near(zoom(s), Cam.TOP, 'the whole body') near(a.LastSplineProgress, 0.8, 'from the view: key 3.2 of 4')
         eq(a.LastSplineComponentTag, Cam.SPLINE, 'named so SB re-poses')
-        ok(s.logs[#s.logs]:find('camera: top view on our Presets tile (B26): progress 0.800 to 0.000', 1, true),
+        ok(s.logs[#s.logs]:find('camera: top view on our Presets tile: progress 0.800 to 0.000', 1, true),
             s.logs[#s.logs])
         a.LastSplineProgress = Cam.TOP; cam.tick(0.016, true)
         eq(a.LastSplineComponentTag, Cam.SPLINE, 'reached: still named')
@@ -991,6 +991,65 @@ return run('camera', {
         local cam2, s2 = make()
         s2.actor.TargetSplineProgress = 0.3
         cam2.frame(true) cam2.top_view() near(zoom(s2), Cam.HEAD, 'the head framing kept')
+    end,
+    -- Game check of c4964a5b: after a click on our Presets tile SB moved its CineCamera to the slot's close-up with the
+    -- studio still, after our top view was reached. While the top view holds, a camera that moved and then stays still
+    -- goes back on Spline_Eve at TOP once (LastSplineProgress NUDGE_BY off it, so SB's tick re-poses). One line a Lua
+    -- load. top_view(false) (focus on another tile) releases the hold: SB's camera is kept.
+    top_view_goes_back_after_sb_moves_the_camera = function()
+        local cam, s = make()
+        local a = s.actor
+        a.TargetSplineProgress, a.LastSplineProgress, a.LastSplineComponentTag = 0.7, 0.7, 'None'
+        local sp = obj('Spline_Eve')
+        function sp:GetNumberOfSplinePoints() return 5 end
+        function sp:IsClosedLoop() return false end
+        function sp:FindInputKeyClosestToWorldLocation() return 2.8 end
+        a.splines = {sp}
+        a.camera.RelativeLocation = {X = -294, Y = 24, Z = 581}
+        a.camera.RelativeRotation = {Pitch = 0, Yaw = 0, Roll = 0}
+        cam.top_view()
+        a.LastSplineProgress = Cam.TOP cam.tick(0.016, true) -- Reached.
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        near(a.LastSplineProgress, Cam.TOP, 'still: nothing')
+        a.camera.RelativeLocation = {X = -150, Y = 24, Z = 600} -- SB's mover, the studio still.
+        cam.tick(0.016, true) near(a.LastSplineProgress, Cam.TOP, 'moving: wait')
+        cam.tick(0.016, true) near(a.LastSplineProgress, Cam.TOP + Cam.NUDGE_BY, 're-posed at TOP once settled')
+        near(zoom(s), Cam.TOP, 'the target kept')
+        local function lines()
+            local n = 0
+            for _, l in ipairs(s.logs) do if l:find('SB moved its camera off our top view', 1, true) then n = n + 1 end end
+            return n
+        end
+        eq(lines(), 1, 'one line')
+        -- SB's tick re-poses on the spline.
+        cam.tick(0.016, true)
+        a.LastSplineProgress = Cam.TOP a.camera.RelativeLocation = {X = -294, Y = 24, Z = 581}
+        cam.tick(0.016, true) cam.tick(0.016, true) cam.tick(0.016, true)
+        near(a.LastSplineProgress, Cam.TOP, 'no second re-pose')
+        -- SB moves it again: back again, no second line.
+        a.camera.RelativeRotation = {Pitch = 0, Yaw = 10, Roll = 0}
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        near(a.LastSplineProgress, Cam.TOP + Cam.NUDGE_BY, 'a turn too') eq(lines(), 1, 'one line a Lua load')
+        a.LastSplineProgress = Cam.TOP a.camera.RelativeRotation = {Pitch = 0, Yaw = 0, Roll = 0}
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        -- A lens change (FieldOfView) at the same place: back too.
+        a.camera.FieldOfView = 15
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        near(a.LastSplineProgress, Cam.TOP + Cam.NUDGE_BY, 'a lens change too')
+        a.LastSplineProgress = Cam.TOP a.camera.FieldOfView = 29.86
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        -- Released: SB's camera kept.
+        cam.top_view(false)
+        a.camera.RelativeLocation = {X = -150, Y = 24, Z = 600}
+        cam.tick(0.016, true) cam.tick(0.016, true) cam.tick(0.016, true)
+        near(a.LastSplineProgress, Cam.TOP, "released: SB's camera kept")
+        -- The Head page's framing ends the hold.
+        cam.top_view() a.LastSplineProgress = Cam.TOP cam.tick(0.016, true)
+        cam.frame(true) cam.frame(false) a.LastSplineProgress = a.TargetSplineProgress
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        a.camera.RelativeLocation = {X = -294, Y = 24, Z = 581}
+        cam.tick(0.016, true) cam.tick(0.016, true)
+        near(a.LastSplineProgress, a.TargetSplineProgress, 'framed: no hold')
     end,
     head_framing_names_the_spline_until_reached = function()
         local cam, s = make()
@@ -1021,7 +1080,7 @@ return run('camera', {
         cam.frame(true) cam.tick(0.016, false, true)
         near(zoom(s), Cam.HEAD) eq(a.LastSplineComponentTag, Cam.SPLINE, 'second open named')
     end,
-    -- B6c: a framing SB does not follow logs one line with the values after REACH_N applies.
+    -- A framing SB does not follow logs one line with the values after REACH_N applies.
     head_framing_not_reached_says_once = function()
         local cam, s = make()
         s.actor.LastSplineProgress, s.actor.LastSplineComponentTag = 0, 'None'
@@ -1052,7 +1111,7 @@ return run('camera', {
         s.actor.TargetSplineProgress = 0.5
         cam.tick(0.016, false, true) near(zoom(s), 0.5, 'no framing: nothing held')
     end,
-    -- B6b (game check of 0e3cff2c): the 'Face: None' row moved the framing with no zoom or yaw change. While framed, a
+    -- Game check of 0e3cff2c: the 'Face: None' row moved the framing with no zoom or yaw change. While framed, a
     -- carrier (Spline_Root) moved by no pan of ours is put back where the last tick left it, with a nudge so SB
     -- re-poses (one line); our own pan still moves it.
     head_framing_holds_the_carrier = function()
@@ -1078,7 +1137,7 @@ return run('camera', {
         s.actor.roots[1].RelativeLocation = {X = -31, Y = 15.5, Z = 700}
         cam.tick(0.016, false, true) near(height(s), 141, 'no framing: nothing held')
     end,
-    -- B6b: probe(tag) logs the studio's camera, progress, yaw, spline tag, carrier and face mesh now and PROBE_T s
+    -- Probe(tag) logs the studio's camera, progress, yaw, spline tag, carrier and face mesh now and PROBE_T s
     -- later.
     the_head_row_probe_logs_the_studio_now_and_later = function()
         local cam, s = make()
@@ -1089,7 +1148,7 @@ return run('camera', {
             return find(path) end
         local a = s.actor
         a.LastSplineProgress, a.LastCameraRotationYaw, a.LastSplineComponentTag = 0.5, 3, 'Spline_Eve'
-        -- The studio's face component is Mesh_Face_Jali (closet/equip/studio.lua NAMES; game log b14 path
+        -- The studio's face component is Mesh_Face_Jali (closet/equip/studio.lua NAMES; a game log path
         -- BP_Studio_GameMenu_2.Mesh_Face_Jali), not EVE's Mesh_Face.
         local face = obj('Mesh_Face_Jali', {SkeletalMesh = obj('/Game/F/AiK_Face.AiK_Face'),
             RelativeLocation = {X = 0, Y = 1.5, Z = -2}})
@@ -1112,7 +1171,7 @@ return run('camera', {
         ok(s.logs[n + 1] and s.logs[n + 1]:find('camera: probe none:Face +1 s:', 1, true), tostring(s.logs[n + 1]))
         eq(#s.logs, n + 1, 'once')
     end,
-    -- Game check of 31ad7ca8 (run44 04:53:38-04:55:29): the first camera mode after the menu opened (the tag None)
+    -- Game check of 31ad7ca8 (29): the first camera mode after the menu opened (the tag None)
     -- logged a 'zoom from SB's view' and a 'head framing reached' line each frame of the right stick; each frame read
     -- the view again and put the tag back, so the zoom never added up and the turn never re-posed. One owner: the first
     -- input names Spline_Eve from SB's view (one line a Lua load), the stick's zoom adds up from the target, no line a

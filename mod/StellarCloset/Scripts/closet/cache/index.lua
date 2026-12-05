@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/cache/index.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/cache/index.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -31,7 +31,7 @@ local Json = require('closet.json')
 local Index = {}
 
 Index.HEADER = 'sbo-closet-index 1'
--- Perf round 18 (run35d 16:28:36: 'restore 40.0' on the title, the 1.3 MB file read and scanned in one pass): bytes
+-- Measured in game ('restore 40.0' on the title, the 1.3 MB file read and scanned in one pass): bytes
 -- of the file read at each open step.
 Index.CHUNK = 128 << 10
 Index.DEPTH = 40 -- deeper tables are no pack's (a cycle): such a rec is not written
@@ -40,7 +40,7 @@ Index.DEPTH = 40 -- deeper tables are no pack's (a cycle): such a rec is not wri
 -- byte as \ddd.
 local function q(s) return (('%q'):format(s):gsub('\\\n', '\\n')) end
 
--- Index.encode_steps(v) -> step(budget, clock): v as a Lua literal on one line, in steps (perf round 19: a 929 KB
+-- Index.encode_steps(v) -> step(budget, clock): v as a Lua literal on one line, in steps (a 929 KB
 -- pack's items took about 66 ms in one call). A loop over its own stack of open tables (no recursion), each table's
 -- keys in next's order (pairs'). Each call writes values until budget s went by (clock: default os.clock, read every
 -- Index.EVERY values) and answers false while values are left, else true and the literal, or nil and why (again at
@@ -107,8 +107,16 @@ function Index.encode(v)
     return lit, why
 end
 
--- A literal of encode back as its value, or nil and why. No globals: only N (Json.null).
+-- A literal of encode back as its value, or nil and why. No globals: only N (Json.null). Outside its double-quoted
+-- strings (the only kind encode writes) a text may hold only names, numbers, '{}[]=,' and spaces, with no '--',
+-- '[[' or '[='. Anything else is refused before it runs: without a '(' no function can be called or made. Without
+-- another kind of string or a comment no '(' can hide from this check. So an edited line cannot hang the game
+-- thread or take its memory.
 function Index.decode(text)
+    local rest = text:gsub('\\.', ''):gsub('"[^"]*"', '')
+    if rest:find('[^%w%s_.,=+%-{}%[%]]') or rest:find('--', 1, true) or rest:find('%[[%[=]') then
+        return nil, 'not a literal: a call'
+    end
     local f, why = load('return ' .. text, '=closet index', 't', {N = Json.null})
     if not f then return nil, why end
     local ok, v = pcall(f)
@@ -207,7 +215,7 @@ function Index.new(o)
         return v
     end
 
-    -- put in steps (perf round 19): step(budget, clock) -> true once rec is kept as put keeps it (its literal made by
+    -- put in steps: step(budget, clock) -> true once rec is kept as put keeps it (its literal made by
     -- Index.encode_steps), false while its literal goes on.
     function self.put_steps(path, stamp, rec)
         local step = Index.encode_steps({items = rec.items, why = rec.why})

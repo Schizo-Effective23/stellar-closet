@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/sb_tile_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/sb_tile_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -87,14 +87,15 @@ return run('sb_tile', {
             eq(SbTile.text('WB_Equip_LookButton6', {{fit = 'c.sexy'}}, worn, m, WORDS), nil, "Adam: EVE's suit not his")
         end)
     end,
-    -- The same fit asked again (the page's rest write each List.QUIET s) gives the same answer with no model rows made.
+    -- A suit's text never builds the model's rows (each fit sorted, a row each); the same fit asked again (the page's
+    -- rest write each List.QUIET s) gives the same answer.
     the_same_fit_reads_no_model_rows_again = function()
         with(function(m)
             local rows, n = m.rows, 0
             m.rows = function(...) n = n + 1; return rows(...) end
             local a = SbTile.text('WB_Equip_LookButton1', {{fit = 'c.sexy'}}, none, m, WORDS)
             local b = SbTile.text('WB_Equip_LookButton1', {{fit = 'c.sexy'}}, none, m, WORDS)
-            eq(a, b) eq(n, 1)
+            eq(a, b) eq(n, 0)
         end)
     end,
 })

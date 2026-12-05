@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/closet_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/closet_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -11,7 +11,10 @@ local runs={}
 local scans=0
 local Cmd=require('closet.commands').new({dress={status=function() return 'closet: nothing worn' end},
     fits=require('closet.fits'),thumbs={run=function(redo,fit) runs[#runs+1]={redo,fit}; return true,'ran' end},
-    packs={scan=function() scans=scans+1; return {},{packs=2,reused=1,items=3,failed={}} end}})
+    packs={scan=function(fresh)
+        assert(fresh==true,'rescan reads fresh'); scans=scans+1
+        return {},{packs=2,reused=1,items=3,failed={}}
+    end}})
 local USE='Use: closet [status|wear <fit>[:<Slot>,...] ...|off|fits|menu|thumbs [redo] [<fit>]|'..
     'probe <1-11|off>|body <auto|shoes|first|<fit>>|skin <fit> <slot> on|off|colour <role> <on|off|swatch|r g b>|'..
     'colour off|shape <morph> <0-100>|shape off|rescan|option <fit> variant <n>|option <fit> toggle <slot> on|off|'..

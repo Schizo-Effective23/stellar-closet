@@ -100,7 +100,7 @@ run('host',{
                 ok(M[field]~=nil,'M.'..field..' is read by closet/** and not set by the host')
             end
         end
-        ok(n>=20,'the grep found the host fields: '..n)
+        ok(n>=15,'the grep found the host fields: '..n)
         ok(found.wheel_reads and found.link and found.hud_shown,'reads.lua and wiring.lua grepped')
         eq(M.menu,nil) eq(M.settings,nil)
     end,

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/hints_test.lua (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/hints_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -69,12 +69,13 @@ return run('hints', {
             return F.obj('Texture2D', {GetFullName = function() return 'Texture2D ' .. path end})
         end
         local made = F.paths[Parts.CLASS.hint].make
+        local sb_glyphs = XBOX -- The textures SB draws: a DualSense's are KeyIcon_DualSense_ ones.
         F.paths[Parts.CLASS.hint].make = function()
             local w = made()
             -- Tree names in the other order than the fields: the fields pick the Images (icon_ps, icon_ps_2).
             local root, img, img2 = F.panel('Overlay'), F.panel('Image_z'), F.panel('Image_a')
             for _, i in ipairs({img, img2}) do
-                i.Brush = {ResourceObject = glyph(XBOX .. 'Gamepad_FaceButton_Bottom')}
+                i.Brush = {ResourceObject = glyph(sb_glyphs .. 'Gamepad_FaceButton_Bottom')}
                 function i:SetBrushFromTexture(t) self.tex = t end
                 root:AddChild(i)
             end
@@ -129,16 +130,78 @@ return run('hints', {
         eq(said, 1, 'one line') eq(none, 1, 'the miss said once')
         h.show({{'Apply', 'UI_FaceButton_Top'}})
         eq(#loads, n, 'a texture found again is not loaded again')
-        -- A miss is asked again on a new line: the key read now gives the glyph.
+        -- A miss is not asked again at each new line of the same pause menu, only in a new one.
         KEYS.UI_LeftTrigger = 'Gamepad_LeftTrigger'
         h.show({{'Pan', 'UI_LeftTrigger', 'UI_RightThumbstick'}})
-        ok(p.root.children[1].glyph.tex == tex[DS .. 'Gamepad_LeftTrigger'], 'the missed glyph drawn on a new line')
-        ps = true; h.show(line)
+        eq(p.root.children[1].glyph.tex, nil, 'the same menu: the miss kept') eq(#loads, n, 'nothing read')
+        h.show({{'Pan', 'UI_LeftTrigger'}, {'Apply', 'UI_FaceButton_Top'}})
+        eq(#loads, n, 'another line: nothing read')
+        none = 0
+        for _, l in ipairs(logs) do if l:find('no PlayStation glyph for UI_LeftTrigger', 1, true) then
+            none = none + 1 end end
+        eq(none, 1, 'the miss still said once')
+        local old = p
+        p = F.page({})
+        h.show({{'Pan', 'UI_LeftTrigger', 'UI_RightThumbstick'}})
+        ok(p.root.children[1].glyph.tex == tex[DS .. 'Gamepad_LeftTrigger'], 'a new pause menu asks again')
+        p = old
+        ps, sb_glyphs = true, DS; h.show(line)
         k = p.root.children
         eq(k[1].icon, 'Negative') eq(k[1].glyph.tex, nil, "a DualSense: SB's own glyph")
         ps = nil; h.show({{'Sort: Name', 'UI_FaceButton_Top'}})
         eq(p.root.children[1].glyph.tex, nil, "a keyboard: SB's key glyph") eq(p.root.children[1].text, 'Sort: Name')
         eq(Hints.asset_path("Texture2D'/Game/A/B.B'"), '/Game/A/B.B') eq(Hints.asset_path('None'), nil)
+        F.paths[Parts.CLASS.hint].make = made
+    end,
+    -- Schizo 3 Dec 2026 ('the glyph for make preview isn't showing up properly', a DualSense screenshot): SB's hint
+    -- has no glyph of its own for UI_SpecialLeft (Make preview, Save preset) and draws its blank white dot. The
+    -- DualSense touchpad sends Gamepad_Special_Left (Ghidra, build 26123051: ScePad slot table FUN_1412e9f00); its
+    -- Default_PS5_ row names KeyIcon_DualSense_Gamepad_Special_Left, the touchpad. Its icon_ps then gets that
+    -- texture on every pad, a DualSense included. A glyph SB drew itself on a DualSense stays SB's.
+    the_touchpad_glyph_replaces_sbs_blank_dot = function()
+        F.reset()
+        local p = F.page({})
+        local DS = '/Game/Art/UI/Texture/Interaction/DualSense/KeyIcon_DualSense_'
+        local function glyph(path)
+            return F.obj('Texture2D', {GetFullName = function() return 'Texture2D ' .. path end})
+        end
+        local made = F.paths[Parts.CLASS.hint].make
+        F.paths[Parts.CLASS.hint].make = function()
+            local w = made()
+            local root, img = F.panel('Overlay'), F.panel('Image_ps')
+            function img:SetBrushFromTexture(t) self.tex = t end
+            root:AddChild(img)
+            w.WidgetTree = F.obj('WidgetTree', {RootWidget = root})
+            w.glyph, w.icon_ps = img, img
+            -- SB's own glyph for an action it knows; its white dot for UI_SpecialLeft. The dot is an Interaction
+            -- texture that is no DualSense glyph (the game run of 4 Dec 2026 skipped it as a glyph). Its name here
+            -- is made up: the test needs only that it is no KeyIcon_DualSense_ texture.
+            function w:SetResourceAction(a)
+                self.icon = a
+                self.InputAction1 = ({Positive = 'UI_FaceButton_Bottom'})[a] or a
+                img.Brush = {ResourceObject = glyph(a ~= 'UI_SpecialLeft' and DS .. 'Gamepad_FaceButton_Bottom'
+                    or '/Game/Art/UI/Texture/Interaction/Blank_Dot')}
+            end
+            return w
+        end
+        local KEYS = {UI_FaceButton_Bottom = 'Gamepad_FaceButton_Bottom', UI_SpecialLeft = 'Gamepad_Special_Left'}
+        local tex = {}
+        local function drawn(img, key) return img.tex ~= nil and img.tex == tex[DS .. key] end
+        local ps = true
+        local h = Hints.new({master = function() return p.master end, controller = function() return PC end,
+            sb_bar = function() return 0 end, ps = function() return ps end, key_texture = function() return nil end,
+            hold = function() end, pad_key = function(a) return KEYS[a] end,
+            ps_path = function(k) return DS .. k end,
+            ps_texture = function(path) tex[path] = tex[path] or glyph(path); return tex[path] end})
+        local line = {{'Make preview', 'UI_SpecialLeft', id = 'preview'}, {'Equip', 'Positive'}}
+        h.show(line)
+        local k = p.root.children
+        ok(drawn(k[1].glyph, 'Gamepad_Special_Left'), 'a DualSense: the touchpad on the blank dot')
+        eq(k[2].glyph.tex, nil, "a DualSense: SB's own Cross stays")
+        ps = false; h.show(line)
+        k = p.root.children
+        ok(drawn(k[1].glyph, 'Gamepad_Special_Left'), 'any other pad: the touchpad on the blank dot')
+        ok(drawn(k[2].glyph, 'Gamepad_FaceButton_Bottom'), 'any other pad: Cross')
         F.paths[Parts.CLASS.hint].make = made
     end,
     -- The readers over the game's objects (probe 11, 3 Dec 2026): a UI action's first Gamepad_ key in InputSettings'
@@ -173,9 +236,68 @@ return run('hints', {
             eq(Hints.ps_path('Gamepad_FaceButton_Bottom'), '/Game/Art/UI/Texture/Interaction/DualSense/'
                 .. 'KeyIcon_DualSense_Gamepad_FaceButton_Bottom.KeyIcon_DualSense_Gamepad_FaceButton_Bottom')
             eq(Hints.ps_path('Gamepad_DPad_Up'), nil, 'no row')
+            n = 0
+            for _, p in ipairs(asked) do if p == Hints.KEY_IMAGES then n = n + 1 end end
+            eq(n, 1, 'the table found once, then kept')
         end)
         StaticFindObject = find
         if not good then error(why, 0) end
+    end,
+    -- A table that is neither in memory nor loads is asked once a Lua load: no walk and no load at each later glyph.
+    a_table_that_does_not_load_is_asked_once = function()
+        local find, load = StaticFindObject, LoadAsset
+        package.loaded['closet.equip.hints'] = nil
+        local H = require('closet.equip.hints')
+        local walks, loads = 0, 0
+        StaticFindObject = function(p) if p == H.KEY_IMAGES then walks = walks + 1 end end
+        LoadAsset = function() loads = loads + 1 end
+        local good, why = pcall(function()
+            eq(H.ps_path('Gamepad_FaceButton_Bottom'), nil) eq(H.ps_path('Gamepad_FaceButton_Right'), nil)
+            eq(walks, 2, 'looked for before and after its one load') eq(loads, 1, 'one load')
+        end)
+        StaticFindObject, LoadAsset = find, load
+        package.loaded['closet.equip.hints'] = Hints
+        if not good then error(why, 0) end
+    end,
+    -- SB's bar is read by name from the menu (its WB_Common_Indicator, as SB reads it), with no walk.
+    sbs_bar_is_read_by_name = function()
+        F.reset()
+        local p = F.page({})
+        local walks, logs = 0, {}
+        local bar = F.widget('WB_Common_Indicator', 4)
+        function bar:GetDesiredSize() return {X = 500, Y = 60} end
+        p.master.WB_Common_Indicator = bar
+        local find = FindAllOf
+        FindAllOf = function() walks = walks + 1; return {} end
+        local good, why = pcall(function()
+            local h = Hints.new({master = function() return p.master end, controller = function() return PC end,
+                log = function(m) logs[#logs + 1] = m end})
+            h.show({{'Select', 'Positive'}})
+            eq(walks, 0, 'no walk')
+            local said = false
+            for _, l in ipairs(logs) do said = said or l:find("SB's bar", 1, true) ~= nil end
+            ok(said, 'its width read')
+        end)
+        FindAllOf = find
+        if not good then error(why, 0) end
+    end,
+    -- On a pad with no PlayStation glyphs a quiet line makes no string a frame (the page's frame laps make none).
+    a_quiet_pad_line_makes_no_garbage = function()
+        F.reset()
+        local p = F.page({})
+        local h = Hints.new({master = function() return p.master end, controller = function() return PC end,
+            sb_bar = function() return 0 end, ps = function() return false end, log = function() end,
+            pad_key = function() return nil end})
+        local line = {{'Select', 'Positive'}}
+        h.show(line, true)
+        for _, w in ipairs(p.root.children) do w.desired = 100 end
+        for _ = 1, 3 do h.show(line, true) end
+        collectgarbage('stop')
+        local before = collectgarbage('count')
+        for _ = 1, 200 do h.show(line, true) end
+        local grew = (collectgarbage('count') - before) * 1024
+        collectgarbage('restart')
+        eq(grew, 0, 'bytes over 200 quiet frames')
     end,
     a_line_shows_once_and_goes = function()
         local h, p = make()
@@ -219,7 +341,7 @@ return run('hints', {
             'a CJK character two columns')
     end,
     -- The game check of 6b1fa8d: the camera line ran past the right edge ('Leave' cut off) and its words overlapped.
-    -- B18 (Schizo 1 Dec 2026): our hints and SB's bar take at most two rows with the same gap between every two hints;
+    -- Schizo 1 Dec 2026: our hints and SB's bar take at most two rows with the same gap between every two hints;
     -- the Head page showed three. The busiest lines of every language (the Head page with SB's bar hidden there, SB's
     -- Nano Suit list beside SB's bar, the salon, the camera mode; pad and keyboard) by the estimate: inside LEFT..RIGHT,
     -- no two over each other, equal gaps, rows from SB's row up and never more than the fewest a split in reading
@@ -273,7 +395,7 @@ return run('hints', {
                 local first = room - (l[1] > 0 and l[1] + Hints.GAP or 0)
                 local need = math.min(fewest(ws, first, room), 1 + fewest(ws, room, room))
                 ok(at.rows <= need, lang .. ' ' .. name .. ': ' .. at.rows .. ' rows, ' .. need .. ' do')
-                -- B20: the camera mode hides SB's bar (closet/equip/page.lua); English takes two rows at the widths
+                -- The camera mode hides SB's bar (closet/equip/page.lua); English takes two rows at the widths
                 -- the game check of 635127f9 measured (0.71 to 0.77 of the estimate for words, to 0.86 for a key).
                 if lang == 'en' and name:find('^camera') then
                     local real = function(x) return width(x) * (x.key and 0.86 or 0.77) end
@@ -310,7 +432,7 @@ return run('hints', {
         for i, a in ipairs(at) do if a.y < Hints.Y and not first then first = i end end
         eq(at[first].x, Hints.RIGHT - Hints.width(wide[first]), 'the row up starts at the right')
     end,
-    -- B18 by numbers: SB's row left of SB's measured bar first, then the row above; nil (SB's bar shown, not
+    -- By numbers: SB's row left of SB's measured bar first, then the row above; nil (SB's bar shown, not
     -- measured): its row is never ours. The short label only when the full labels do not fit two rows.
     two_rows_with_sbs_bar = function()
         local W = {a = 400, b = 500, c = 600, d = 300, C = 200}
@@ -401,7 +523,7 @@ return run('hints', {
         eq(p.root.children[1].slot.SetPosition_v.Y, Hints.BAR_Y)
         eq(p.root.children[1].slot.SetPosition_v.X, Hints.RIGHT - 600 - Hints.GAP - Hints.width({'Leave', 'Negative'}))
     end,
-    -- Perf round: a line drawn, placed and measured is not read again (no width, no SB bar, no layout) for QUIET s
+    -- A line drawn, placed and measured is not read again (no width, no SB bar, no layout) for QUIET s
     -- while the list and the pause menu stay; then it is checked again. A new list is drawn at once.
     a_quiet_line_reads_nothing = function()
         F.reset()
@@ -472,7 +594,7 @@ return run('hints', {
         end
         ok(ours >= 3, 'our hint dumped: ' .. ours) eq(sbs, 1, "SB's key Image dumped with its resource")
         eq(kids[2].text, 'Backspace  Reset', 'no texture: the text') eq(kids[2].key_img.tex, nil)
-        -- B20: SB's hint draws a white dot on that Image for the action 'None': a hint drawn as words collapses its
+        -- SB's hint draws a white dot on that Image for the action 'None': a hint drawn as words collapses its
         -- box; a key icon or a pad glyph keeps it.
         eq(kids[2].key_img.parent.vis, 1, 'the key as text: no dot') ok(kids[1].key_img.parent.vis ~= 1, 'the icon box shown')
         same(asked, {'C', 'BackSpace'})
@@ -489,7 +611,7 @@ return run('hints', {
         for i = before + 1, #logs do if logs[i]:find('^equip hints: ours ') then again = again + 1 end end
         eq(again, 0, 'one dump a Lua load')
         require('closet.debug').on = false
-        -- B3 (game check of 0a043523, crash in Slate's brush paint on a freed ResourceObject): the collector freed key C's
+        -- Game check of 0a043523, crash in Slate's brush paint on a freed ResourceObject: the collector freed key C's
         -- texture once no hint of ours drew it. The next hint with C finds it again and never puts the freed one on
         -- a brush.
         local old = KEY_C
@@ -514,7 +636,7 @@ return run('hints', {
         eq(p.root.children[1].text, 'C  Camera')
         F.paths[Parts.CLASS.hint].make = made
     end,
-    -- Perf round 3 (run17: hints 66 ms at the first show, about 55 of it one LoadAsset of key C): the key icons are
+    -- Measured in game (hints 66 ms at the first show, about 55 of it one LoadAsset of key C): the key icons are
     -- looked up one a call off the menu and held, so the first show asks none; SB's hints read once with no key Image.
     key_icons_are_preloaded_one_a_call_and_held = function()
         F.reset()
@@ -560,11 +682,11 @@ return run('hints', {
         eq(#found, #Hints.KEYS, 'each key through the find') eq(#asked, 0, 'no lookup of its own')
         eq(#held, #Hints.KEYS - 1, 'each found held') ok(held[1][2] == find, 'held with the find given')
         eq(logs[#logs], ('equip hints: key icons preloaded: %d of %d in 0 ms, one a frame, found by their soft path '
-            .. 'after an async load in a world (review of 083f44eb)'):format(#Hints.KEYS - 1, #Hints.KEYS))
+            .. 'after an async load in a world'):format(#Hints.KEYS - 1, #Hints.KEYS))
         h.show({{'Camera', 'None', key = 'C'}, {'Save', 'None', key = 'N'}})
         same(asked, {'N'}, 'the miss looked up at the first show, the others held')
     end,
-    -- Perf round 3 (per-frame garbage): the same line shown again builds no signature string; a changed one is drawn.
+    -- (per-frame garbage): the same line shown again builds no signature string; a changed one is drawn.
     the_same_line_again_builds_no_string = function()
         local h, p = make()
         local line = {{'Leave', 'Negative', id = 'leave'}, {'Pan', 'UI_RightThumbstick'}}
@@ -585,7 +707,7 @@ return run('hints', {
         h.show({{'Leave', 'Negative', id = 'leave'}, {'Zoom', 'UI_RightThumbstick'}})
         eq(p.root.children[#p.root.children].text, 'Zoom', 'a changed label: drawn again')
     end,
-    -- Perf round 9 (run23: hints 0.2 KB a pass idle): after each QUIET s the same line on the same menu over the same
+    -- Measured in game (hints 0.2 KB a pass idle): after each QUIET s the same line on the same menu over the same
     -- SB bar with its hints alive rests again with no layout and no measure; a new bar width lays out again; after a
     -- stop the line is drawn again.
     a_quiet_line_rests_with_no_layout = function()
@@ -619,7 +741,7 @@ return run('hints', {
         Hints.layout = layout
         ok(good, why)
     end,
-    -- Perf round 13 (run32: hints 0.3 KB a pass idle on the top screen): a still show (no input) checks a quiet line
+    -- Measured in game (hints 0.3 KB a pass idle on the top screen): a still show (no input) checks a quiet line
     -- once a Hints.STILL s; a show with input checks it within Hints.QUIET s again.
     a_still_quiet_line_is_checked_once_a_still = function()
         F.reset()
@@ -640,7 +762,7 @@ return run('hints', {
         h.show(line, false)
         eq(bars, 1, 'input: checked within Hints.QUIET s')
     end,
-    -- Perf round 12 (run31: hints 0.2 KB a pass idle): the quiet line's hints are checked by address at each QUIET s,
+    -- Measured in game (hints 0.2 KB a pass idle): the quiet line's hints are checked by address at each QUIET s,
     -- their full names once a Hints.NAMED s; a hint freed is still seen at once.
     a_quiet_line_reads_full_names_once_a_named = function()
         F.reset()
@@ -669,7 +791,7 @@ return run('hints', {
         now = now + Hints.QUIET; h.show(line)
         eq(F.count('Create') > creates, true, 'a freed hint: the line drawn again')
     end,
-    -- Perf round 10 (run19: the first show's hints 10 ms; run23 hints 21 ms): over a clock that charges each engine
+    -- Measured in game (the first show's hints 10 ms; hints 21 ms): over a clock that charges each engine
     -- call (Create 7 ms as closet/equip/buttons_test.lua guesses for a widget Create, any other logged call 0.1), each
     -- show of a six-hint line stays under 16 ms. The line ends drawn as a show in one go draws it, then rests.
     a_line_is_drawn_a_part_a_show_under_16_ms = function()

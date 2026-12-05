@@ -1,4 +1,4 @@
-// Stellar Closet's adapted copy of Stellar Blade Online's native/src/glue/tick.cpp:310-327, 503-745, 823-824, glue/tick/worker.inc:312-320, 583, 611-616 and glue/steam.cpp:269-290, 311-372 (MotherSphere, SBO License 1.0 or later).
+// Stellar Closet's adapted copy of Stellar Blade Online's native/src/glue/tick.cpp:316-333, 531-762, 785-790, 804-805, 807, 893-894, glue/tick/worker.inc:318-326, 589, 617-622 and glue/steam.cpp:294-315, 336-397 (MotherSphere, SBO License 1.0 or later).
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
@@ -189,9 +189,10 @@ extern "C" __declspec(dllexport) int closet_uidev(void *) noexcept {
 }
 
 // Called by Lua for each pad event it takes, in lua_CFunction's shape, the Lua state ignored. The event is the result
-// count: Lua passes 14 arguments and gets that many of them back, 0 for none or ui/pad.h's event 1 to 14. Polls the
+// count: Lua passes 15 arguments and gets that many of them back, 0 for none or ui/pad.h's event 1 to 15. Polls the
 // pads at most once per 8 ms, so Lua can take several events in one frame. Event 12 (SBO's pause menu tabs) and event
-// 14 (the D-pad Left tap, ask_pad_closet) are never made here: Stellar Closet has neither. Never throws, never waits.
+// 14 (the D-pad Left tap, ask_pad_closet) are never made here: Stellar Closet has neither. Event 15 (LB + D-pad Left,
+// SBO's chat) is made and handed on; the Lua host ignores it. Never throws, never waits.
 extern "C" __declspec(dllexport) int coop_pad(void *) noexcept {
   using namespace coop::pose;
   const uint64_t now = GetTickCount64();
@@ -200,14 +201,14 @@ extern "C" __declspec(dllexport) int coop_pad(void *) noexcept {
     poll_pad(now);
   }
   const int event = pad.next();
-  return event >= 0 && event <= 14 ? event : 0;
+  return event >= 0 && event <= 15 ? event : 0;
 }
 // coop_held (Lua passes 4): ui/pad.h's dpad_held, 1 while D-pad Left is held alone, 3 while D-pad Right is, 4 while
-// both are, 0 when neither; 2 when no window of SB's is in front and the pad source is XInput, and after each change of
-// focus until the next fresh D-pad press.
+// both are, 0 when neither. 2 when no window of SB's is in front. Also 2 after each change of focus until the next
+// fresh D-pad press.
 extern "C" __declspec(dllexport) int coop_held(void *) noexcept {
   using namespace coop::pose;
-  if (pad_focus.cancels(0) || !coop::pad_reads_live(pad_slate, game_in_front()))
+  if (pad_focus.cancels(0) || !game_in_front())
     return 2;
   return coop::dpad_held(pad.held());
 }

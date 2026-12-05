@@ -1,4 +1,4 @@
-<!-- Stellar Closet's copy of Stellar Blade Online's docs/closet/closet.md (MotherSphere, SBO License 1.0 or later), synced from 141c4d85 by tools/sync_from_sbo.py. Change it in SBO. -->
+<!-- Stellar Closet's copy of Stellar Blade Online's docs/closet/closet.md (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO. -->
 # Stellar Closet
 
 Stellar Closet is an outfit system for EVE. EVE wears pieces in slots: base body, skin suit, underwear, stockings, top,
@@ -22,7 +22,7 @@ together. A full-body outfit overrides the body slots. It leaves the head, the h
 | `closet colour off` | Turns every role off, forgets their colours and deletes `coop-closet-colour.txt` |
 | `closet shape <morph> <0-100>` | Sets one body shape value (a morph target name of the worn meshes) in percent, in steps of 10. `0` takes it off. See [Body shape](#body-shape) |
 | `closet shape off` | Sets every body shape value back to 0 and deletes `coop-closet-shape.txt` |
-| `closet rescan` | Reads every installed CNS-format pack again and answers how many packs, reused packs, outfits and failed packs it found. See [Importing CNS-format packs](cns-import.md#the-pack-catalogue) |
+| `closet rescan` | Reads every installed CNS-format pack again (none taken from the index) and answers how many packs, reused packs, outfits and failed packs it found. See [Importing CNS-format packs](cns-import.md#the-pack-catalogue) |
 | `closet option <fit> variant <n>` | Sets the variant a pack outfit wears (1 is the pack's first). See [Outfit options](#outfit-options) |
 | `closet option <fit> toggle <slot> on\|off` | Shows or hides the piece on one material slot (a number) of a pack outfit in the variant it wears. See [Outfit options](#outfit-options) |
 | `closet preset save [name]` | Keeps the closet's whole look as a new preset. See [Presets and favourites](#presets-and-favourites) |
@@ -87,7 +87,7 @@ The files in `mod/StellarCloset/Scripts/closet/` are pure Lua, except `dress.lua
 | `slots.lua` | The slot list: each slot's layer, kind, menu region and glyph, the ten body regions, the apply order |
 | `json.lua` | A JSON decoder for packs: comments, trailing commas, a BOM, `\u` escapes. It never raises |
 | `cns_import.lua` | Reads a `*.dekcns.json` pack into items, with piece hints from its material toggle names |
-| `packs.lua` | The pack catalogue: every installed `*.dekcns.json` pack from the DLL's `coop-cns-packs.txt`, by `UniqueFitID`, read in steps from the first closet tick, the load check at each later load, and whole by `closet rescan` |
+| `packs.lua` | The pack catalogue: every installed `*.dekcns.json` pack from the DLL's `coop-cns-packs.txt`, by `UniqueFitID`, read in steps from the first closet tick, the load check at each later load. `closet rescan` reads them all again |
 | `cache/index.lua` | `closet-index.txt`: each pack's outfits across game sessions, by path, size and time |
 | `timer.lua` | The closet pass's timer: a pass over 8 ms logs `closet pass:` with its parts, once per cause |
 | `dress.lua` | `closet wear`: the plan from fit maps, the mix on EVE, the once-a-second watchdog, her own look kept and given back |
@@ -122,6 +122,7 @@ The files in `mod/StellarCloset/Scripts/closet/equip/` put the closet on the pau
 | `equip/region_list.lua` | A region's page or the Custom sort: our own instance of SB's list widget in SB's list box, each slot's None row then its pieces. Icons are read from the first drawn row to two pages on, again at each scroll |
 | `equip/hints.lua` | A line of the game's key hints above its hint bar: the studio camera's keys and the closet's sort |
 | `equip/detail.lua` | Our row's or tile's name in SB's detail panel. SB's text goes back when the cursor leaves |
+| `equip/widget.lua` | The widget reads the Equipment page's files share: a named widget by its property, the Images of a widget's tree |
 | `equip/icons.lua` | The icons of our rows and tiles: a preview picture or a glyph imported once as a texture |
 | `equip/page_model.lua` | The closet's pages: Colour and options, a preset's page, the name page, the Yes/No pages, the Shape page and a region page's rows |
 | `equip/page.lua` | The page's controller: hover, select and wear on our rows and tiles, the favourite key, the Colour key, the page stack, the native hold, camera mode and preview pictures |
@@ -429,7 +430,7 @@ role's hue. A piece whose glow is off keeps it off. The glow of a piece in anoth
 watch's) keeps the pack's colour. A piece whose material has no such parameter keeps its look. A slot with a colour
 control of its pack outfit belongs to the outfit's options (see [Outfit options](#outfit-options)): the palette never
 paints it.
-The palette goes on again after every wear, preview, revert and mix again, in the same frame. A role set back to Off
+The palette goes on again after every wear and mix again, in the same frame. A role set back to Off
 gives each slot its own material back. Nothing changes while Tachy Mode pauses the mix. `coop off` and
 `closet off` give EVE her own materials back. Reset Stellar Closet sets every role back to Off.
 
@@ -536,7 +537,7 @@ A mesh without morph targets cannot be refitted at run time.
 
 A name EVE's body has goes on her body with `SetMorphTarget`. Every added piece whose mesh has the same name follows
 it: the engine adds the body's morphs to each follower by name. A name her body lacks goes on each added piece that
-has it. A value of 0 takes the name off. The shape goes on again in the same frame after every wear, preview, revert
+has it. A value of 0 takes the name off. The shape goes on again in the same frame after every wear
 and mix again. It also goes on again when a value changes. Once a second the closet reads its names back with
 `GetMorphTarget`. Gun mode rebuilds her body by putting another body mesh on and hers back in one frame, which empties
 the morph curves. A name that reads 0 is gone and puts the whole shape on again. So does a name that reads the value
@@ -615,7 +616,7 @@ out and logged: the preset still wears. A preset from an older file with no head
 ## Online sessions
 
 The ghost's capture (`online/partner/capture.lua`) reads every skeletal mesh component on EVE. Pieces on EVE show on
-the friend's ghost up to the native part's limit of 16 parts (`kMaxParts`, `native/src/game/core.h`). A mod mesh shows
+the friend's ghost up to the native part's limit of 32 parts (`kMaxParts`, `native/src/game/core.h`). A mod mesh shows
 on the ghost only when `link.mod_assets()` lists it: the assets the installed CNS packs declare (`coop-cns.txt`, from
 the native scan in `native/src/link/pak_list.h`) and those of a mod both players have.
 
@@ -672,6 +673,9 @@ The Lua tests are in `tests/lua/closet/`. All but `off_test.lua` and `closet_tes
   refuses while SBO's own state holds EVE's body, read through its modules' exports. It checks the Equipment page's
   gates, the pack catalogue read at the page's first show, the list and salon pace, the Closet row and that no
   `closet_menu` or `closet_tab` export is left.
+- `native_test.lua` runs `native.lua` over a fake DLL: the pad, key, arrow and click reads, the holds, the open on
+  Equipment and the read of SB's equipped items. Each export gets the count of arguments the native part expects. An
+  older DLL without an export gives nil and one log line.
 - `slots_test.lua` checks the slot list: unique ids, the apply order by layer, each slot's kind and menu, the
   ghost-part rule, the adult menu, the menu lists, the left and right pairs and each slot's glyph PNG.
 - `fits_test.lua` checks the fit maps: each names every material slot of its mesh once, in known slots and regions;
