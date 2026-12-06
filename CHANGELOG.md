@@ -15,6 +15,8 @@ The closet synced again from Stellar Blade Online commit abca1975 (branch `equip
 - The input holds chain after another mod's hook. The pause menu answers opened only for a waiting Equipment request.
 - Faster first opens, Hair Salon and PlayStation glyph look-ups.
 - The pad passes on LB + D-pad Left (Stellar Blade Online's chat); Stellar Closet ignores it.
+- Stands down for Stellar Blade Online's renamed folder too (`Mods/StellarBladeOnline/`, mods.txt line
+  `StellarBladeOnline`). Before, both closets ran at once beside an SBO from after its rename.
 
 ## 0.1.0 (2026-12-03)
 

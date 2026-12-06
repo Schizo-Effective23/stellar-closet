@@ -70,18 +70,19 @@ lists. There is no opening key. With the console, `closet menu` opens the pause 
 
 ## With Stellar Blade Online
 
-Stellar Closet is also part of Stellar Blade Online (SBO, `Mods/StellarCoop/`). Two closets never run at once. Stellar
-Closet stands down when SBO is installed (`Mods/StellarCoop/Scripts/main.lua` exists) and enabled: either
-`Mods/StellarCoop/enabled.txt` exists, or `Mods/mods.txt` has the line `StellarCoop : 1`. `UE4SS.log` then has one
-line:
+Stellar Closet is also part of Stellar Blade Online (SBO). SBO's folder is `Mods/StellarBladeOnline/`, or
+`Mods/StellarCoop/` for an SBO from before its rename. Two closets never run at once. Stellar Closet stands down when
+either SBO folder is installed (its `Scripts/main.lua` exists) and enabled: either its `enabled.txt` exists, or
+`Mods/mods.txt` has the folder's line set to 1 (`StellarBladeOnline : 1` or `StellarCoop : 1`). `UE4SS.log` then has
+one line:
 
 ```
 [StellarCloset] Stellar Blade Online is installed and enabled: its closet runs, Stellar Closet stands down.
 ```
 
 Stellar Closet then does nothing else: no DLL, no key, no hook, no console command. SBO's own closet runs. To use
-Stellar Closet, turn SBO off: delete `Mods/StellarCoop/enabled.txt`. If `mods.txt` has a `StellarCoop` line, set it
-to `StellarCoop : 0`.
+Stellar Closet, turn SBO off: delete its `enabled.txt` (`Mods/StellarBladeOnline/enabled.txt`, or
+`Mods/StellarCoop/enabled.txt`). If `mods.txt` has a line for that folder, set it to 0 (`StellarBladeOnline : 0`).
 
 At its first start Stellar Closet copies the closet's saved files (`coop-closet*.txt`: the look, colours, shapes,
 options, presets, the studio and the comrades) from `Mods/StellarCoop/` into its own folder. It copies each file only

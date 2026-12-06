@@ -27,8 +27,8 @@ the pause menu and pick Equipment.
 Stellar Closet is also part of Stellar Blade Online (www.stellarbladeonline.com, Nexus Mods mod 4011), by MotherSphere
 and the SBO contributors. Thanks to MotherSphere for the closet and for the permission to release it on its own.
 
-When SBO is installed and enabled (`Mods/StellarCoop/`), Stellar Closet stands down. It logs one line and does
-nothing else. SBO's own closet runs then, which can be an older version than this one.
+When SBO is installed and enabled (`Mods/StellarBladeOnline/`, or `Mods/StellarCoop/` before its rename), Stellar
+Closet stands down. It logs one line and does nothing else. SBO's own closet runs then, which can be an older version than this one.
 
 At its first start Stellar Closet copies the closet's saved files (`coop-closet*.txt`) from `Mods/StellarCoop/` once.
 It copies each file only when Stellar Closet has none of that name. It never changes SBO's files.
