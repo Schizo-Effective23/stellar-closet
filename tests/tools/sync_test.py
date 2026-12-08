@@ -12,36 +12,36 @@ from contextlib import redirect_stdout, redirect_stderr
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools'))
 import sync_from_sbo as S  # noqa: E402
 
-PNG = b'\x89PNG\r\n\x1a\n\x00StellarCoop.dll coop closet'
+PNG = b'\x89PNG\r\n\x1a\n\x00StellarBladeOnline.dll coop closet'
 
 FAKE = {
-    'LICENSE': b'SBO LICENSE\nStellarCoop.dll coop closet [StellarCoop][CL]\n',
-    'EXCLUDED-PARTIES.md': b'# Excluded parties\nmod/StellarCoop/Scripts/\n',
-    'mod/StellarCoop/Scripts/closet/wiring.lua':
+    'LICENSE': b'SBO LICENSE\nStellarBladeOnline.dll coop closet [SBO][CL]\n',
+    'EXCLUDED-PARTIES.md': b'# Excluded parties\nmod/StellarBladeOnline/Scripts/\n',
+    'mod/StellarBladeOnline/Scripts/closet/wiring.lua':
         b"local A=require('core.actors')\nlocal P=pcall(require,'closet.thumbs')\n"
         b"local T=require 'ui.text'\nlocal H=require('UEHelpers')\nlocal x=require('ui.text.'..code)\n"
-        b"print('[StellarCoop][CL] '..m) package.loadlib(f..'\\\\StellarCoop.dll','x') -- coop closet menu\n",
-    'mod/StellarCoop/Scripts/closet/thumbs.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/closet/ui/icons/a.png': PNG,
-    'mod/StellarCoop/Scripts/closet/compat/Pack.closet.json': b'{"Fits": []}\n',
-    'mod/StellarCoop/Scripts/closet/notes.txt': b'not synced\n',
-    'mod/StellarCoop/Scripts/core/actors.lua': b"return require('core.keep')\n",
-    'mod/StellarCoop/Scripts/core/keep.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/core/unused.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/core/where.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/core/link.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/ui/kit/notice.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/ui/text.lua': b"T['es-MX']=require('ui.text.es-MX')\nreturn T\n",
-    'mod/StellarCoop/Scripts/ui/text/es-MX.lua': b'return {}\n',
-    'mod/StellarCoop/Scripts/main/loader.lua': b"return {STUB=1}\n",
-    'mod/StellarCoop/Scripts/main/boot.lua': b'-- boot\n',
+        b"print('[SBO][CL] '..m) package.loadlib(f..'\\\\StellarBladeOnline.dll','x') -- coop closet menu\n",
+    'mod/StellarBladeOnline/Scripts/closet/thumbs.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/closet/ui/icons/a.png': PNG,
+    'mod/StellarBladeOnline/Scripts/closet/compat/Pack.closet.json': b'{"Fits": []}\n',
+    'mod/StellarBladeOnline/Scripts/closet/notes.txt': b'not synced\n',
+    'mod/StellarBladeOnline/Scripts/core/actors.lua': b"return require('core.keep')\n",
+    'mod/StellarBladeOnline/Scripts/core/keep.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/core/unused.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/core/where.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/core/link.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/ui/kit/notice.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/ui/text.lua': b"T['es-MX']=require('ui.text.es-MX')\nreturn T\n",
+    'mod/StellarBladeOnline/Scripts/ui/text/es-MX.lua': b'return {}\n',
+    'mod/StellarBladeOnline/Scripts/main/loader.lua': b"return {STUB=1}\n",
+    'mod/StellarBladeOnline/Scripts/main/boot.lua': b'-- boot\n',
     'tests/lua/closet/wiring_test.lua':
-        b"package.path='mod/StellarCoop/Scripts/?.lua;'..package.path\nlocal L=require('main.loader')\n"
-        b"eq(p, '[StellarCoop][CL] salon: no grid\\n')\n",
+        b"package.path='mod/StellarBladeOnline/Scripts/?.lua;'..package.path\nlocal L=require('main.loader')\n"
+        b"eq(p, '[SBO][CL] salon: no grid\\n')\n",
     'tests/lua/closet/off_test.lua': b"require('main.isolation')\n",
     'native/src/closet/keys.h': b'#pragma once\n',
     'tests/native/closet/keys_test.cpp': b'#include "closet/keys.h"\n',
-    'docs/closet/closet.md': b'# Closet\n`mod/StellarCoop/Scripts/closet/`\n',
+    'docs/closet/closet.md': b'# Closet\n`mod/StellarBladeOnline/Scripts/closet/`\n',
     'docs/closet/cns-import.md': b'# CNS\n',
 }
 for p in S.NATIVE_FILES + [src for srcs in S.ADAPTED.values() for src in srcs]:
@@ -98,7 +98,7 @@ class SyncTest(unittest.TestCase):
         self.synced()
         lua = self.get('mod/StellarCloset/Scripts/closet/thumbs.lua').decode()
         self.assertEqual(lua.split('\n')[0],
-                         "-- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/thumbs.lua "
+                         "-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/thumbs.lua "
                          f"(MotherSphere, SBO License 1.0 or later), synced from {self.commit} by "
                          "tools/sync_from_sbo.py. Change it in SBO.")
         self.assertEqual(lua.split('\n', 1)[1], 'return {}\n')
@@ -149,7 +149,7 @@ class SyncTest(unittest.TestCase):
         self.assertTrue(self.has('tests/lua/closet/wiring_test.lua'))
 
     def test_missing_module_stops(self):
-        self.put(self.sbo, 'mod/StellarCoop/Scripts/closet/thumbs.lua', b"require('core.nothere')\n")
+        self.put(self.sbo, 'mod/StellarBladeOnline/Scripts/closet/thumbs.lua', b"require('core.nothere')\n")
         code, out = self.run_tool()
         self.assertEqual(code, 2)
         self.assertIn('core.nothere', out)
@@ -162,14 +162,14 @@ class SyncTest(unittest.TestCase):
     def test_check_before_first_sync(self):
         code, out = self.check()
         self.assertEqual(code, 1)
-        self.assertIn('new in SBO: mod/StellarCoop/Scripts/closet/wiring.lua', out)
+        self.assertIn('new in SBO: mod/StellarBladeOnline/Scripts/closet/wiring.lua', out)
 
     def test_drift_changed_in_sbo(self):
         self.synced()
-        self.put(self.sbo, 'mod/StellarCoop/Scripts/core/keep.lua', b'return {1}\n')
+        self.put(self.sbo, 'mod/StellarBladeOnline/Scripts/core/keep.lua', b'return {1}\n')
         code, out = self.check()
         self.assertEqual(code, 1)
-        self.assertIn('changed in SBO: mod/StellarCoop/Scripts/core/keep.lua', out)
+        self.assertIn('changed in SBO: mod/StellarBladeOnline/Scripts/core/keep.lua', out)
         self.synced()
         self.assertEqual(self.check()[0], 0)
         self.assertTrue(self.get('mod/StellarCloset/Scripts/core/keep.lua').endswith(b'return {1}\n'))
@@ -200,22 +200,22 @@ class SyncTest(unittest.TestCase):
 
     def test_drift_adapted_source(self):
         self.synced()
-        self.put(self.sbo, 'mod/StellarCoop/Scripts/main/boot.lua', b'-- boot 2\n')
+        self.put(self.sbo, 'mod/StellarBladeOnline/Scripts/main/boot.lua', b'-- boot 2\n')
         code, out = self.check()
         self.assertEqual(code, 1)
-        self.assertIn('SBO changed mod/StellarCoop/Scripts/main/boot.lua: review '
+        self.assertIn('SBO changed mod/StellarBladeOnline/Scripts/main/boot.lua: review '
                       'mod/StellarCloset/Scripts/host/native.lua', out)
 
     def test_sync_keeps_adapted_warning_until_reviewed(self):
         self.synced()
-        self.put(self.sbo, 'mod/StellarCoop/Scripts/main/boot.lua', b'-- boot 2\n')
+        self.put(self.sbo, 'mod/StellarBladeOnline/Scripts/main/boot.lua', b'-- boot 2\n')
         code, out = self.run_tool()
         self.assertEqual(code, 0, out)
-        self.assertIn('SBO changed mod/StellarCoop/Scripts/main/boot.lua: review '
+        self.assertIn('SBO changed mod/StellarBladeOnline/Scripts/main/boot.lua: review '
                       'mod/StellarCloset/Scripts/host/native.lua', out)
         code, out = self.check()
         self.assertEqual(code, 1)
-        self.assertIn('SBO changed mod/StellarCoop/Scripts/main/boot.lua: review '
+        self.assertIn('SBO changed mod/StellarBladeOnline/Scripts/main/boot.lua: review '
                       'mod/StellarCloset/Scripts/host/native.lua', out)
         code, out = self.run_tool('--reviewed', 'mod/StellarCloset/Scripts/host/native.lua')
         self.assertEqual(code, 0, out)
@@ -248,6 +248,27 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn('native/src/closet/keys.h exists and is not a synced file', out)
         self.assertEqual(self.get('native/src/closet/keys.h'), b'// own\n')
+
+    def test_checkout_before_the_rename_stops(self):
+        os.rename(os.path.join(self.sbo, 'mod/StellarBladeOnline'), os.path.join(self.sbo, 'mod/StellarCoop'))
+        code, out = self.run_tool()
+        self.assertEqual(code, 2)
+        self.assertIn('it has mod/StellarCoop/Scripts/, from before SBO renamed it', out)
+        self.assertEqual(self.check()[0], 2)
+
+    def test_record_from_before_the_rename(self):
+        self.synced()
+        self.put(self.sbo, 'mod/StellarBladeOnline/Scripts/main/boot.lua', b'-- boot 2\n')
+        self.run_tool()  # boot.lua's old SHA kept: native.lua not reviewed.
+        path = os.path.join(self.repo, S.RECORD)
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text.replace(S.SCRIPTS_SBO, S.SCRIPTS_SBO_OLD))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertEqual(out.splitlines()[:-1], ['SBO changed mod/StellarBladeOnline/Scripts/main/boot.lua: review '
+                                                 'mod/StellarCloset/Scripts/host/native.lua'])
 
     def test_same_bytes_already_here_are_taken(self):
         self.put(self.repo, 'LICENSE', FAKE['LICENSE'])

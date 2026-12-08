@@ -19,7 +19,10 @@ import re
 import subprocess
 import sys
 
-SCRIPTS_SBO = 'mod/StellarCoop/Scripts/'
+SCRIPTS_SBO = 'mod/StellarBladeOnline/Scripts/'
+# SBO's folder before its rename (da9d46fa2, 6 Dec 2026): a checkout with it is refused, and a record's paths in it
+# are read as SCRIPTS_SBO's.
+SCRIPTS_SBO_OLD = 'mod/StellarCoop/Scripts/'
 SCRIPTS_HERE = 'mod/StellarCloset/Scripts/'
 RECORD = 'tools/sbo_sync.json'
 
@@ -44,15 +47,15 @@ SKIP_TESTS = {'tests/lua/closet/off_test.lua'}
 
 # Own files adapted from SBO shared pieces: never written here, --check names them when their SBO source changes.
 ADAPTED = {
-    'mod/StellarCloset/Scripts/main.lua': ['mod/StellarCoop/Scripts/main.lua'],
+    'mod/StellarCloset/Scripts/main.lua': ['mod/StellarBladeOnline/Scripts/main.lua'],
     'mod/StellarCloset/Scripts/host/host.lua': [
-        'mod/StellarCoop/Scripts/main/frame.lua', 'mod/StellarCoop/Scripts/main/base.lua',
-        'mod/StellarCoop/Scripts/main/commands.lua', 'mod/StellarCoop/Scripts/main/pass.lua'],
-    'mod/StellarCloset/Scripts/host/native.lua': ['mod/StellarCoop/Scripts/main/boot.lua'],
+        'mod/StellarBladeOnline/Scripts/main/frame.lua', 'mod/StellarBladeOnline/Scripts/main/base.lua',
+        'mod/StellarBladeOnline/Scripts/main/commands.lua', 'mod/StellarBladeOnline/Scripts/main/pass.lua'],
+    'mod/StellarCloset/Scripts/host/native.lua': ['mod/StellarBladeOnline/Scripts/main/boot.lua'],
     'mod/StellarCloset/Scripts/host/input.lua': [
-        'mod/StellarCoop/Scripts/main/keys.lua', 'mod/StellarCoop/Scripts/main/input.lua'],
-    'mod/StellarCloset/Scripts/host/kit.lua': ['mod/StellarCoop/Scripts/ui/kit/kit.lua'],
-    'mod/StellarCloset/Scripts/host/pause_master.lua': ['mod/StellarCoop/Scripts/ui/kit/pause_tab.lua'],
+        'mod/StellarBladeOnline/Scripts/main/keys.lua', 'mod/StellarBladeOnline/Scripts/main/input.lua'],
+    'mod/StellarCloset/Scripts/host/kit.lua': ['mod/StellarBladeOnline/Scripts/ui/kit/kit.lua'],
+    'mod/StellarCloset/Scripts/host/pause_master.lua': ['mod/StellarBladeOnline/Scripts/ui/kit/pause_tab.lua'],
     'native/src/game/pilot.h': ['native/src/game/pilot.h'],
     'native/src/glue/closet.cpp': [
         'native/src/glue/tick.cpp', 'native/src/glue/steam.cpp', 'native/src/glue/tick/worker.inc',
@@ -66,9 +69,9 @@ ADAPTED = {
 }
 
 REWRITES = [
-    ('StellarCoop.dll', 'StellarCloset.dll'),
-    ('[StellarCoop][CL]', '[StellarCloset]'),
-    ('mod/StellarCoop/Scripts/', 'mod/StellarCloset/Scripts/'),
+    ('StellarBladeOnline.dll', 'StellarCloset.dll'),
+    ('[SBO][CL]', '[StellarCloset]'),
+    ('mod/StellarBladeOnline/Scripts/', 'mod/StellarCloset/Scripts/'),
     ('coop closet', 'closet'),
 ]
 
@@ -128,6 +131,10 @@ def closure(sbo, start_files, start_names, known):
 
 def plan(sbo):
     """{here path: SBO path} of every synced file."""
+    if not os.path.isdir(os.path.join(sbo, SCRIPTS_SBO)):
+        old = os.path.isdir(os.path.join(sbo, SCRIPTS_SBO_OLD))
+        raise SyncError(f'no {SCRIPTS_SBO} in {sbo}' + (
+            f': it has {SCRIPTS_SBO_OLD}, from before SBO renamed it (da9d46fa2); check out dev or later' if old else ''))
     closet = [p for p in walk(sbo, SCRIPTS_SBO + 'closet/') if p.endswith(('.lua', '.png', '.closet.json'))]
     shipped = closure(sbo, [p for p in closet if p.endswith('.lua')], HOST_ROOTS, set(closet))
     tests = [p for p in walk(sbo, 'tests/lua/closet/') if p not in SKIP_TESTS]
@@ -187,7 +194,13 @@ def load_record(repo):
     if not os.path.isfile(path):
         return {'sbo_commit': None, 'files': {}, 'adapted': {}}
     with open(path, encoding='utf-8') as f:
-        return json.load(f)
+        record = json.load(f)
+    # A record written before SBO's rename names its sources in SCRIPTS_SBO_OLD: read them as SCRIPTS_SBO's.
+    new = lambda src: SCRIPTS_SBO + src[len(SCRIPTS_SBO_OLD):] if src.startswith(SCRIPTS_SBO_OLD) else src
+    for r in record['files'].values():
+        r['src'] = new(r['src'])
+    record['adapted'] = {own: {new(src): s for src, s in srcs.items()} for own, srcs in record['adapted'].items()}
+    return record
 
 
 def drift(sbo, repo, files, record):
