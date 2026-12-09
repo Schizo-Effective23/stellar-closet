@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DLL = os.path.join(ROOT, 'build', 'windows', 'StellarCloset.dll')
 SCRIPTS = os.path.join(ROOT, 'mod', 'StellarCloset', 'Scripts')
 # An export name as the Lua writes it: a whole quoted string.
-NAME = re.compile(r"""['"]((?:coop|closet)_[a-z_]+)['"]""")
+NAME = re.compile(r"""['"]((?:sbo|coop|closet)_[a-z_]+)['"]""")
 
 
 def readobj():
@@ -42,7 +42,7 @@ def dll_exports(path):
 class ExportsTest(unittest.TestCase):
     def test_lua_names_found(self):
         names = lua_exports()
-        self.assertIn('coop_equip_list_close', names)  # The closet's own load (closet/wiring.lua).
+        self.assertIn('sbo_equip_list_close', names)  # The closet's own load (closet/wiring.lua).
         self.assertIn('closet_start', names)
         self.assertGreaterEqual(len(names), 26)
 

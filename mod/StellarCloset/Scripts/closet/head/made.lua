@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/head/made.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/head/made.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The make and attach steps are a copy of closet/dress.lua's added meshes (its wear's AddComponentByClass loop), with
 -- the head socket added; the tag write is a copy of vehicles/bike/ride.lua's (its part's ComponentTags).
 -- The head components the closet makes for Glasses, Headwear and Mask (closet/head/wear.lua wears them): EVE's

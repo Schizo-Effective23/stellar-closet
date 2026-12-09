@@ -1,1175 +1,1411 @@
 {
  "adapted": {
   "mod/StellarCloset/Scripts/host/host.lua": {
-   "mod/StellarCoop/Scripts/main/base.lua": "9b80f6ce5f224ca64aad86d8372f5449951ad63c3bd887672ef1b0e84b4a4c3a",
-   "mod/StellarCoop/Scripts/main/commands.lua": "e5a19b589cc2848132cbcc13a8e0ab9836c937b91e139febb400970becfd66ed",
-   "mod/StellarCoop/Scripts/main/frame.lua": "c927835fad2fefdf13d4417559fd29221e15bb0af3ac2775e800db083a31760a",
-   "mod/StellarCoop/Scripts/main/pass.lua": "774bb9cb29f5d4907ade7c3aabd6f2e3762d4f1c560af22bea10912458423ac5"
+   "mod/StellarBladeOnline/Scripts/main/base.lua": "fb592d8beb32507ae3a4001550a7814da857c357b0beb722726673f511ff8e44",
+   "mod/StellarBladeOnline/Scripts/main/commands.lua": "c7caa71b26b7ddf66c129cb80395d1a4d7f61cafc0964fab4f5dcd07f1e3f9bf",
+   "mod/StellarBladeOnline/Scripts/main/frame.lua": "f07b3b77d82daebb7ea49886e9d5580485e7bff87ab1bfbef24b6cdbfa727a7f",
+   "mod/StellarBladeOnline/Scripts/main/pass.lua": "4498e0c93c6fb2e1aa70fa94dc29e1896a956778c28f0bafd268ab4bea2ae86f"
   },
   "mod/StellarCloset/Scripts/host/input.lua": {
-   "mod/StellarCoop/Scripts/main/input.lua": "4e0abafe08bffa5e6dc694e90dea92167f771e9ad8894c2b7deac70046f3515f",
-   "mod/StellarCoop/Scripts/main/keys.lua": "cc6808f93973cce1807bf59bd44d21cc496dfcd8b4b14d6dd13e66111e7b8a04"
+   "mod/StellarBladeOnline/Scripts/main/input.lua": "6bc77b45901671435df75cc1c1c7cedd09417e7ce1c520705e6ec8b2c280c011",
+   "mod/StellarBladeOnline/Scripts/main/keys.lua": "92c1fab2ad7c6fd6b4f12a2c60435903aa52e15f49d6796c6e7eb0a8ef5a9646"
   },
   "mod/StellarCloset/Scripts/host/kit.lua": {
-   "mod/StellarCoop/Scripts/ui/kit/kit.lua": "1f7a2280606fc0a308372d717e1dba24b284e5a1619d58786ed7a35a3b513353"
+   "mod/StellarBladeOnline/Scripts/ui/kit/kit.lua": "0d452d2d7af4ba286cc0cc98cdb20a6a511a99277a40171eb9050ff53381cfde"
   },
   "mod/StellarCloset/Scripts/host/native.lua": {
-   "mod/StellarCoop/Scripts/main/boot.lua": "dcea0bec3e9c81a90834cd1cfdecbf2c406167dbf1d5c94d4702cdeb4655c3ec"
+   "mod/StellarBladeOnline/Scripts/main/boot.lua": "3f81562b809908428bc8f3098e994de07b1dabc0f99697561f08801ce81a2783"
   },
   "mod/StellarCloset/Scripts/host/pause_master.lua": {
-   "mod/StellarCoop/Scripts/ui/kit/pause_tab.lua": "d2cfbb1ea93ae93cb0442856d428fc35a782ba774d0b8cd9d59a97abb34544d9"
+   "mod/StellarBladeOnline/Scripts/ui/kit/pause_tab.lua": "56b6db8d6f76061fabee4c9d870cb561f7126f00c5b84edf5899c421d638b13a"
   },
   "mod/StellarCloset/Scripts/main.lua": {
-   "mod/StellarCoop/Scripts/main.lua": "83720aa2152ebe0aeade055a968772abce013ad23bf9d2f583f07d4723e1b9b7"
+   "mod/StellarBladeOnline/Scripts/main.lua": "7f9f386bdfd811dd3a7a87b504facf61cd887146b78939a37d775ef69d36197e"
   },
   "native/src/game/pilot.h": {
-   "native/src/game/pilot.h": "4b352a5cc72012ec26530ab9bea8df86cb8d6c59e2b25788ec50d2e72575dca0"
+   "native/src/game/pilot.h": "87c1baab3972adacc1d1e7648b39ae92ddc82b34aa81f55f591d8a7549343284"
   },
   "native/src/glue/closet.cpp": {
-   "native/src/game/partner/engine.h": "db33785fbd0ba3516ddafa449c672f335aaa04986eab456f68b79fa21ede9432",
-   "native/src/glue/steam.cpp": "6d37d02117170dc568689828c1d1297f92bd65c337d833c5b54a69fce629c03d",
-   "native/src/glue/tick.cpp": "a38eda8fc79f752f98782e256a2fa555ee24372b42a34122c3fb8b84bc2f8bb6",
-   "native/src/glue/tick/worker.inc": "12377070cedfbcb00a5598beab8e1977115523e38bdad279f9f2f2713164a3b7"
+   "native/src/game/partner/engine.h": "61d88b7a7d8a66b4a918a4c12218d9513b8316fabf97ce0543fb1658b003a0be",
+   "native/src/glue/steam.cpp": "441e5d745bc52d6b272709cf4735d2b84d3270f2db38a89fb49445b4153fd831",
+   "native/src/glue/tick.cpp": "9d8cd73e17f7e4386b3b5232a5d0d862ba32c6ff74fa964ea471eb18fae1e07d",
+   "native/src/glue/tick/worker.inc": "ace268421f2a294aec326e852c2f701a2bb410dc78a11bf64db3882024a791f2"
   },
   "native/src/glue/shared.inc": {
-   "native/src/game/dev_panels.h": "0d0c1cb059ba9c35f5ccc6032980d055e156f80fdb88948e47a527caac743702",
-   "native/src/glue/steam.cpp": "6d37d02117170dc568689828c1d1297f92bd65c337d833c5b54a69fce629c03d",
-   "native/src/glue/tick/debug_game_shared.inc": "e04d883daccebcaa198e98d8603246b321ed0b6259bf2d10908a8ae10516fafa",
-   "native/src/glue/tick/fight_game_shared.inc": "05fa41ab8c1c4abee4a9a77a1ec2952a8780144a2d8b97c8e6e2c26beb09961c",
-   "native/src/glue/tick/fight_worker_shared.inc": "24f65f1662d926dd0bb2b9df26b594348bdd75942aa9421e687f48cc7f63ee05",
-   "native/src/glue/tick/freeze_game_shared.inc": "5d1f933c8a46a27028c4018cb0c1d7698b1f17ac0e4683eb855fd1817dae7506",
-   "native/src/glue/tick/pose_game_shared.inc": "44495652219c2fb29b0625e507d0f07ca3f3293b7e7cdda5d8e9977b34e15d6f",
-   "native/src/glue/tick/worker.inc": "12377070cedfbcb00a5598beab8e1977115523e38bdad279f9f2f2713164a3b7",
-   "native/src/glue/tick/world_worker_shared.inc": "dadce531eeb81068c15130242b897e6230de26dfb26b6c987269a8c425fcce5e",
-   "native/src/online/saves/watch.h": "f3821e5b1e95d6833a3b8031568c9042d8a278b386515c868ffb251e40cba652",
-   "native/src/ui/pad_game.inc": "dc50110a87c1b6e5bc70703dae0a9d2bddbdb4a560f2fd69ca8241e4537499ab"
+   "native/src/game/dev_panels.h": "bc6e20ced8b3dc1acbfb656fb80323c1ba9f9aa5a2511bb250a11e9413c9db2f",
+   "native/src/glue/steam.cpp": "441e5d745bc52d6b272709cf4735d2b84d3270f2db38a89fb49445b4153fd831",
+   "native/src/glue/tick/debug_game_shared.inc": "5ef937cce0ca498fb7822a1fb37f1ebc5cda006369b22cf8bc4576706fc689f3",
+   "native/src/glue/tick/fight_game_shared.inc": "78cbee869187f7c06e56dac0dac23ca7c8bba4bdff738121d39e1db7bf49cbbe",
+   "native/src/glue/tick/fight_worker_shared.inc": "2a54cfc1ec297043535efb6d5d8cae481830ec916fb4f12564e263e0220fe849",
+   "native/src/glue/tick/freeze_game_shared.inc": "a6eeaaa60970185d78d1f021b585694e02cdf084ff6e2270678dac193593532e",
+   "native/src/glue/tick/pose_game_shared.inc": "072cb747aadf859c39539c8c944c33d5de80b7c1555c4d01ea5a14311d9b0a22",
+   "native/src/glue/tick/worker.inc": "ace268421f2a294aec326e852c2f701a2bb410dc78a11bf64db3882024a791f2",
+   "native/src/glue/tick/world_worker_shared.inc": "609a00553b0021aabd2cf57dcc39e9d0ac0f75823118693634683faccaabd2c7",
+   "native/src/online/saves/watch.h": "790e1cf488f75292fd022e2677ee7b1307121447de1eecc68167d6ad34c4eb18",
+   "native/src/ui/pad_game.inc": "5cc4190e8a76a410be661a7f0a6bf95b3efe1a065fd5ea5d3f542ecedf15cf97"
   }
  },
  "files": {
   "EXCLUDED-PARTIES.md": {
-   "copy": "37d87ee946d39227993d64468323d6dbcdd42e850a756dda4ee1b2144cb01e5a",
-   "sbo": "37d87ee946d39227993d64468323d6dbcdd42e850a756dda4ee1b2144cb01e5a",
+   "copy": "cdeca359eb08a7fa8c6b989caa050e4eeb4073301ab4fd63bf97124d1d510ed3",
+   "sbo": "cdeca359eb08a7fa8c6b989caa050e4eeb4073301ab4fd63bf97124d1d510ed3",
    "src": "EXCLUDED-PARTIES.md"
   },
   "LICENSE": {
-   "copy": "c0710e171f8eb733426b00e4f1506ae6c6fccb2568a08c3294d8797e7990d4b7",
-   "sbo": "c0710e171f8eb733426b00e4f1506ae6c6fccb2568a08c3294d8797e7990d4b7",
+   "copy": "977cbebb8bb06e2334de961e908c67ac7a2189717b1bfb887f060fdfb16e55e4",
+   "sbo": "977cbebb8bb06e2334de961e908c67ac7a2189717b1bfb887f060fdfb16e55e4",
    "src": "LICENSE"
   },
   "docs/closet/closet.md": {
-   "copy": "1aef8afc11c418e972bbb112266e0bff6b141176bdbb99e168f5c0e33c881c46",
-   "sbo": "eb488dc73c6383b47ba424482ff49413cf34461c0f617db97ccbc7ab3b0e9950",
+   "copy": "5302552cd787d59a7f542c8d7e1259d903ae152eccc40bb3f71a3c8e8bfb8f6f",
+   "sbo": "13ef9b725602d3ce524a3d28091401be40ec789e2bf467e098f2710f7eb46ab1",
    "src": "docs/closet/closet.md"
   },
   "docs/closet/cns-import.md": {
-   "copy": "deeeb77bd16844cbf064ad5f0c4ddd55a39e066957a32da090316a4d0e1f03c8",
-   "sbo": "f9acacc55b882f4c05391fdd29b29307a82111196b60429647edc9aa062fbd10",
+   "copy": "b112a0c39541b08487abd470ee67d1bd0e7c5a01a4897d7f939ad75b56878fff",
+   "sbo": "22be0460eacd288eee21711012f8bff55a9a9c9bbeb50c38aad24f53b66fc6fd",
    "src": "docs/closet/cns-import.md"
   },
   "mod/StellarCloset/EXCLUDED-PARTIES.md": {
-   "copy": "37d87ee946d39227993d64468323d6dbcdd42e850a756dda4ee1b2144cb01e5a",
-   "sbo": "37d87ee946d39227993d64468323d6dbcdd42e850a756dda4ee1b2144cb01e5a",
+   "copy": "cdeca359eb08a7fa8c6b989caa050e4eeb4073301ab4fd63bf97124d1d510ed3",
+   "sbo": "cdeca359eb08a7fa8c6b989caa050e4eeb4073301ab4fd63bf97124d1d510ed3",
    "src": "EXCLUDED-PARTIES.md"
   },
   "mod/StellarCloset/LICENSE": {
-   "copy": "c0710e171f8eb733426b00e4f1506ae6c6fccb2568a08c3294d8797e7990d4b7",
-   "sbo": "c0710e171f8eb733426b00e4f1506ae6c6fccb2568a08c3294d8797e7990d4b7",
+   "copy": "977cbebb8bb06e2334de961e908c67ac7a2189717b1bfb887f060fdfb16e55e4",
+   "sbo": "977cbebb8bb06e2334de961e908c67ac7a2189717b1bfb887f060fdfb16e55e4",
    "src": "LICENSE"
   },
   "mod/StellarCloset/Scripts/closet/cache/index.lua": {
-   "copy": "145c110ca44b68b6bc55206461565fbf517e90bd85e162118ca81d827573aa82",
-   "sbo": "7f927e970b0033c8a0a26fc9c8a9622c30ad9c9d8278934fc0e5cc0a65ad2d19",
-   "src": "mod/StellarCoop/Scripts/closet/cache/index.lua"
+   "copy": "a9c7a839222fd31d68a200b39904047063a1233ad9c381ac3db48e6df76369c1",
+   "sbo": "c6d9426f9ad55f5379198ac69a7aa8cd416593e6209ee8a96938cb17a38a1e16",
+   "src": "mod/StellarBladeOnline/Scripts/closet/cache/index.lua"
   },
   "mod/StellarCloset/Scripts/closet/cns_import.lua": {
-   "copy": "6b6f5491bc9c722db7132a5b0426cd734993785ca65191899048b23a084134bc",
-   "sbo": "dd81976b768951d7ef7ca47aa4bc6bb15550d9e1615aa7e94ce4eb1ae7579686",
-   "src": "mod/StellarCoop/Scripts/closet/cns_import.lua"
+   "copy": "0c5b5fcdae0ac7d7a5a020f3cec08f44a3202ad7af0355c8452bb5db5467008c",
+   "sbo": "3ee63bcffd9c39ac3e365beb82f125789d23fd2401c2a5a36678a10d8f779cf3",
+   "src": "mod/StellarBladeOnline/Scripts/closet/cns_import.lua"
   },
   "mod/StellarCloset/Scripts/closet/colour.lua": {
-   "copy": "059f1020444263df240cb5610c1362ab5b6bc2c12db48e82400f8cd7dfea1ef2",
-   "sbo": "01197d72c86401ba52ea4fcef378c98d4b1499b8ed3e7570e25f96bdb7d745e1",
-   "src": "mod/StellarCoop/Scripts/closet/colour.lua"
+   "copy": "db64a4fac6b55708d0c9a8fba1bc8194810b32b36f6231da60d97f25952bab0f",
+   "sbo": "5b25a19c58eeaa5ade173c8a6a7743cb91059935ba84a6e714236a0bd0c691d6",
+   "src": "mod/StellarBladeOnline/Scripts/closet/colour.lua"
   },
   "mod/StellarCloset/Scripts/closet/commands.lua": {
-   "copy": "590db191f96607483922253f7f5032df6bdaf440e30c8e26254d31a36885db3e",
-   "sbo": "f69bd3c44be63374c5db0eb75000692f3309e4eac3eb5d7a0990b3b091bb3db1",
-   "src": "mod/StellarCoop/Scripts/closet/commands.lua"
+   "copy": "b7e51c599d952c20f5a572047239f141ece9b61b4d6d049c0693404a380fe9e7",
+   "sbo": "bc87432c95bd5f64c34df4e267c8d22d52b9f0e6e7f60e216e0fc868e13befb3",
+   "src": "mod/StellarBladeOnline/Scripts/closet/commands.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/AncientAngel.closet.json": {
+   "copy": "3328264d2024313b96d1e2dfe99066bc86514ddfbf0d20e968ddfd04d1b16536",
+   "sbo": "3328264d2024313b96d1e2dfe99066bc86514ddfbf0d20e968ddfd04d1b16536",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/AncientAngel.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Blackfull_cns_713.closet.json": {
+   "copy": "65825ff08e11534fba27bc99d34180d2013d25589d4e5574788829275013a905",
+   "sbo": "65825ff08e11534fba27bc99d34180d2013d25589d4e5574788829275013a905",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Blackfull_cns_713.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Blackfullshort_cns_713.closet.json": {
+   "copy": "d5253f032426ccccff86ef33f62e1a4089c5360f8fa6b54e8944ed2340c1d67a",
+   "sbo": "d5253f032426ccccff86ef33f62e1a4089c5360f8fa6b54e8944ed2340c1d67a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Blackfullshort_cns_713.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Devil_cns_651.closet.json": {
+   "copy": "aadfff0199523368260978c87b05403a0f512cf2b0977693009d101ff63d2bb8",
+   "sbo": "aadfff0199523368260978c87b05403a0f512cf2b0977693009d101ff63d2bb8",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Devil_cns_651.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/EmaFrostX-Revolution.closet.json": {
+   "copy": "1c7415fbe43aab282af0a1fdcd8d26f071758cd757196e2a668cc6be6d630b3a",
+   "sbo": "1c7415fbe43aab282af0a1fdcd8d26f071758cd757196e2a668cc6be6d630b3a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/EmaFrostX-Revolution.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Haley_Bunny.closet.json": {
+   "copy": "af7c2feacb84b1a995dd33a2fbb83d4685396e004b918f7264f5229fc7a88a6d",
+   "sbo": "af7c2feacb84b1a995dd33a2fbb83d4685396e004b918f7264f5229fc7a88a6d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Haley_Bunny.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/HarrisOffshore.closet.json": {
+   "copy": "8d5af0aec3b75cdc6bf1e1af88d833b41275284e6a3be91aa4395bc9d75792e4",
+   "sbo": "8d5af0aec3b75cdc6bf1e1af88d833b41275284e6a3be91aa4395bc9d75792e4",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/HarrisOffshore.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Horsen Eve Nude Original Proportions.closet.json": {
+   "copy": "c9c285efcb01db3dbe27cc30a543b423a17ef43cf86967895a7ad31b67782474",
+   "sbo": "c9c285efcb01db3dbe27cc30a543b423a17ef43cf86967895a7ad31b67782474",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Horsen Eve Nude Original Proportions.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/InokentychCNS-EVE_Ninja_Gaiden_Ayane_Phantom_Butterfly-1801.closet.json": {
+   "copy": "2d3ff479ace0de61f15d110b62e25a088cb5384704158d0bc38aee8a4cc2f476",
+   "sbo": "2d3ff479ace0de61f15d110b62e25a088cb5384704158d0bc38aee8a4cc2f476",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/InokentychCNS-EVE_Ninja_Gaiden_Ayane_Phantom_Butterfly-1801.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/LunaSnowCoolSummer.closet.json": {
+   "copy": "ca84cbcf7e54ef7ed6dc7ca9fc144ee6a3f1990bfd0c8ee0a1e9a936c3ac5013",
+   "sbo": "ca84cbcf7e54ef7ed6dc7ca9fc144ee6a3f1990bfd0c8ee0a1e9a936c3ac5013",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/LunaSnowCoolSummer.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Mantis_Swimsuit.closet.json": {
+   "copy": "d3477ffa06805bf6d99e5b72f23fe46468c1cbd5c3bdb6500d18caa9309b128c",
+   "sbo": "d3477ffa06805bf6d99e5b72f23fe46468c1cbd5c3bdb6500d18caa9309b128c",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Mantis_Swimsuit.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Minervha_Cammy.closet.json": {
+   "copy": "badc124450f28884f04e464943a2667608f1e2ee48041acb539db18af9f8a783",
+   "sbo": "badc124450f28884f04e464943a2667608f1e2ee48041acb539db18af9f8a783",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Minervha_Cammy.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Minervha_ChunLiBathing.closet.json": {
+   "copy": "11b6318f35f7c89cb89278c31719ceee21d7714def8a10698c95fad17eb447a9",
+   "sbo": "11b6318f35f7c89cb89278c31719ceee21d7714def8a10698c95fad17eb447a9",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Minervha_ChunLiBathing.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Minervha_Home.closet.json": {
+   "copy": "d64a19482eeb167a650a23e584307636cf525a79824d98fbd9cc9ba1b89bb78c",
+   "sbo": "d64a19482eeb167a650a23e584307636cf525a79824d98fbd9cc9ba1b89bb78c",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Minervha_Home.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Minervha_Kaine.closet.json": {
+   "copy": "97e7f524860bb2d0f86890e14246ef8f32600ccefd6afddf70ba86efbda08c84",
+   "sbo": "97e7f524860bb2d0f86890e14246ef8f32600ccefd6afddf70ba86efbda08c84",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Minervha_Kaine.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Minervha_SBikini.closet.json": {
+   "copy": "3a0ce78fe2d6d2f1e0c697ef13e5a1ab88c5b123f9a911315927f5100598b65a",
+   "sbo": "3a0ce78fe2d6d2f1e0c697ef13e5a1ab88c5b123f9a911315927f5100598b65a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Minervha_SBikini.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/MuseBody.closet.json": {
+   "copy": "fbcc5848362f6ebfab3fd279dfaf500aabd68f0d785b938b422be21441a336b8",
+   "sbo": "fbcc5848362f6ebfab3fd279dfaf500aabd68f0d785b938b422be21441a336b8",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/MuseBody.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/MuseCatsuit.closet.json": {
+   "copy": "fdfbd06de68523336b9ead6849d11996d42fd78a1f3297cca69f1c45bff9b929",
+   "sbo": "fdfbd06de68523336b9ead6849d11996d42fd78a1f3297cca69f1c45bff9b929",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/MuseCatsuit.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/NellDreamRascal.closet.json": {
+   "copy": "657ab8e8334296115cd051639aee636c5176eb41650643ccb2431b1e909d402c",
+   "sbo": "657ab8e8334296115cd051639aee636c5176eb41650643ccb2431b1e909d402c",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/NellDreamRascal.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/PsylockeSwimsuit.closet.json": {
+   "copy": "98c7f11389c7fdd3aeff95d8a77ffc7b3eed0881be013997e6e1bfd40b287483",
+   "sbo": "98c7f11389c7fdd3aeff95d8a77ffc7b3eed0881be013997e6e1bfd40b287483",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/PsylockeSwimsuit.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/SerenaSwimsuit.closet.json": {
+   "copy": "1b9040c06dd233ab3b227e91d87a16f79617f1724bda1ffeb57346fff2805635",
+   "sbo": "1b9040c06dd233ab3b227e91d87a16f79617f1724bda1ffeb57346fff2805635",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/SerenaSwimsuit.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/SharenOasisParty.closet.json": {
+   "copy": "8debd4646411874121422cdc13459d4bf490c6965e05466ad3f1f6d1ababfdce",
+   "sbo": "8debd4646411874121422cdc13459d4bf490c6965e05466ad3f1f6d1ababfdce",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/SharenOasisParty.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/UnifiedProjectionSuit.closet.json": {
+   "copy": "b7b70063819c84590a2884731fbb1ccfc9d5c2f266fc0e934cc0080aa733613a",
+   "sbo": "b7b70063819c84590a2884731fbb1ccfc9d5c2f266fc0e934cc0080aa733613a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/UnifiedProjectionSuit.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Viessa_Assassin.closet.json": {
+   "copy": "a4efc30b2c864e96f67564c883d0868c7ad30d4a481fc4421ae1ac906b16a081",
+   "sbo": "a4efc30b2c864e96f67564c883d0868c7ad30d4a481fc4421ae1ac906b16a081",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Viessa_Assassin.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/Viper_Suit.closet.json": {
+   "copy": "5288792253df89f209b96603d957a04256a5f923138e8853de6202fe7affaeeb",
+   "sbo": "5288792253df89f209b96603d957a04256a5f923138e8853de6202fe7affaeeb",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/Viper_Suit.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/angel_cns_654.closet.json": {
+   "copy": "b88a6cc536281838b7ed2dc555ea7eedcfa6a2d677dec4febbb44bdfc6b7562d",
+   "sbo": "b88a6cc536281838b7ed2dc555ea7eedcfa6a2d677dec4febbb44bdfc6b7562d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/angel_cns_654.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/doapolice_cns_913.closet.json": {
+   "copy": "cfc2e6e9ea72160053383cad3ce897dfdc0b4ac008d2747926cbbb37dafb503d",
+   "sbo": "cfc2e6e9ea72160053383cad3ce897dfdc0b4ac008d2747926cbbb37dafb503d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/doapolice_cns_913.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/latex_catsuit_635.closet.json": {
+   "copy": "e3264257fdad282127f9b6d65ead65220992e2e18b6a596db939f5ed1cf62251",
+   "sbo": "e3264257fdad282127f9b6d65ead65220992e2e18b6a596db939f5ed1cf62251",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/latex_catsuit_635.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/maid_cns_653.closet.json": {
+   "copy": "ed4425b760f6d605c54318ba9fd2bd8758ee176b9c25dd5c00746c7e6e569313",
+   "sbo": "ed4425b760f6d605c54318ba9fd2bd8758ee176b9c25dd5c00746c7e6e569313",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/maid_cns_653.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/odin_cns_605.closet.json": {
+   "copy": "7f81775ab105d6018ddd3621eb2356bb17413b07696745effd36e73248fd8e35",
+   "sbo": "7f81775ab105d6018ddd3621eb2356bb17413b07696745effd36e73248fd8e35",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/odin_cns_605.closet.json"
+  },
+  "mod/StellarCloset/Scripts/closet/compat/ripped_shirt_cns_637.closet.json": {
+   "copy": "2fcb9adeac6d3b3276adc447f65326cd10d7e7195010d9a372abfc693c941454",
+   "sbo": "2fcb9adeac6d3b3276adc447f65326cd10d7e7195010d9a372abfc693c941454",
+   "src": "mod/StellarBladeOnline/Scripts/closet/compat/ripped_shirt_cns_637.closet.json"
   },
   "mod/StellarCloset/Scripts/closet/comrade_world.lua": {
-   "copy": "42baeb27b0d20c7c81bd65bb6efb1a7ef9ddc8424894585fec9d53a61166c276",
-   "sbo": "5ea75862c4fc4328ee496cca629d097facffd1a7cba917db5263e61fbb4abb7a",
-   "src": "mod/StellarCoop/Scripts/closet/comrade_world.lua"
+   "copy": "e74317eea34a67d1f0d9dd62cc2f4fa2ffa636d4166a7dc607d0372f22d88620",
+   "sbo": "a2b7eb5893a9542b2f830bcc4f1e1798a9f3635a65e6b8fe4deb2515ac88e470",
+   "src": "mod/StellarBladeOnline/Scripts/closet/comrade_world.lua"
   },
   "mod/StellarCloset/Scripts/closet/debug.lua": {
-   "copy": "276df106b51f15efa1f7a1e84145335d663bef39513224abbfb3ab8baf44b61a",
-   "sbo": "f2f5472889c03d1e7b853b5dbf4a3c868cac81ea4a214d00661eebce5647a0d5",
-   "src": "mod/StellarCoop/Scripts/closet/debug.lua"
+   "copy": "57e16ff254525be6dac82e9f5eb224e35a311f15f97ed4d4e54a41e29614a14b",
+   "sbo": "33c399422c0dd8c8de0f4e2ceada261c18dd4228ea6f47b927fc0b76c46bcc63",
+   "src": "mod/StellarBladeOnline/Scripts/closet/debug.lua"
   },
   "mod/StellarCloset/Scripts/closet/dress.lua": {
-   "copy": "673780fe9d128c8b164f633532f2ce4e5a2e537b203584cc41b4b32e5910b4a1",
-   "sbo": "5a9dcb92f67b555942c8a6bfba200b44c51909fe94fea3282f55dc392bbd6271",
-   "src": "mod/StellarCoop/Scripts/closet/dress.lua"
+   "copy": "9fe80115c36073822a12b6b34bda96e288479c932e777d4fab412894cc6adfe6",
+   "sbo": "82f156818fe75ccdfddcd7e621b030900e475e6cea36b57240339b53b1cf3465",
+   "src": "mod/StellarBladeOnline/Scripts/closet/dress.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/buttons.lua": {
-   "copy": "f45d57a0570eef2cc08c83c5b50664341145cc591a4d9d0f5b2375b5a40bed88",
-   "sbo": "263f5473246b3600ca1cfcf74d39b2351585050be2d120ae0ce340794d0bb659",
-   "src": "mod/StellarCoop/Scripts/closet/equip/buttons.lua"
+   "copy": "38ea5e691a8d85d8c8267ef046540dea720ce7237d1d48a955812197df90fdba",
+   "sbo": "7f2ff71a8696a8da137993db97c2f0f71e4c14981b94a7b50b71f4207c64ed44",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/buttons.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/camera.lua": {
-   "copy": "290207d5cac584a78c6ad0627027060efa2eb2fe5d87b382f9845083b5b0b714",
-   "sbo": "ec45df6d9fbeea8e824ca67c34caac848e461ce14f4001fae42b32882b5d5ba3",
-   "src": "mod/StellarCoop/Scripts/closet/equip/camera.lua"
+   "copy": "7b72a35daacbabdc004908c343cc87c28e6b032c1eca3364f0776fc1e674e878",
+   "sbo": "fd342e4f9292ea32d6cdca8a15e151283786c325d6f485b129e87a13c4437e07",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/camera.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/comrades.lua": {
-   "copy": "6ffe86ca94431f68ae80aaa615d4bbd1ee9776b98d15fe109ca1ac5426cdc929",
-   "sbo": "b87e72242526b11f13946de7a09acb3e366635aab6b081f6f99826afca850b01",
-   "src": "mod/StellarCoop/Scripts/closet/equip/comrades.lua"
+   "copy": "1d4919e757e8a9df3a66188dc47bf34af3871819c5c33cc97d070a9682449a89",
+   "sbo": "5c525e9e5ffc87ed85a72576d20dadc4e6bd9df40bae329d009aab7cef1e1a89",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/comrades.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/detail.lua": {
-   "copy": "288840c54c9650c641692d5e02c2672eab7a2d86c0ebf1f727b2ddeb2b4afb51",
-   "sbo": "e3803947c483dd77ae1d0613786225c4bab176118d0c9c32d783375dd6163b11",
-   "src": "mod/StellarCoop/Scripts/closet/equip/detail.lua"
+   "copy": "0ae716680748f667aeb55fe14cc190c68f33694cd90bfe2d804bcde60ab56912",
+   "sbo": "996b1751351ed14e72a1be63c694079de380b9661aefb4e525569656c058e3a3",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/detail.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/frame_guide.lua": {
-   "copy": "6ca2970d3072a399d4940d20bf29b39fad2b0799f6bf30b041d13d3d5de88dff",
-   "sbo": "f8feb9ae1e392d3f9b804c7b5b05468eba94bf470a5b24610b51ae550913d8b1",
-   "src": "mod/StellarCoop/Scripts/closet/equip/frame_guide.lua"
+   "copy": "53aa7a9559be24b03fb9dc0db59cf20bf0687de4fd4b8ffae5479de6456eae20",
+   "sbo": "859ee61560ef8f13470a415d85fa013babcc715f15e2046e8e0b254bf0679086",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/frame_guide.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/hints.lua": {
-   "copy": "a343785fde112ec7525012d62d03de63612a54f8367d2311bad7a1c26632ce9d",
-   "sbo": "2fc643ab2fd0906568287666d9caf6ca1da9f242b0f8d9bea7add30790e7e37c",
-   "src": "mod/StellarCoop/Scripts/closet/equip/hints.lua"
+   "copy": "3cb9dd8144a2bf8bb1154997344d592af14cb2b425de8e43e2796c1e4a45c802",
+   "sbo": "679a2aa8b8710490d1d2c3378c1381e13d9a02edb4546153b207f09ca35fd72f",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/hints.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/icons.lua": {
-   "copy": "c7f8117390e16e9545503b1e259631f8a7fd0a55a76c25dfd7da969bc6299fed",
-   "sbo": "7c6eddcd988fd716fe08d77cc117b8ea1ee26f2c3a1cfb2e0c4e8b6b79db1f95",
-   "src": "mod/StellarCoop/Scripts/closet/equip/icons.lua"
+   "copy": "371ca5f11f57322b5680d5dff34cbd12db65f1ab4d466c6535e2d0d9510a6b24",
+   "sbo": "b81d1cf1b20e9680238db9ee61533bb093addd763d7fa0cefb49849493d66d97",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/icons.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/layout.lua": {
-   "copy": "01b552c490cb5203573e80d7ed2e74cf4da7cc540144c3b6df615c8efba2ced7",
-   "sbo": "e670cac914ad4ee33e4e962a5ba296c50bd1fb78c9f1ac0eb885c8bdb0d79152",
-   "src": "mod/StellarCoop/Scripts/closet/equip/layout.lua"
+   "copy": "2b3f604d46a414a306fdcf363a6bbb50defa322437ab402e61784a6cfb0459db",
+   "sbo": "ef45581a589462afa335d5e9c4b9d2cd17c0e34f19b241f940bbafa82d426240",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/layout.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/list.lua": {
-   "copy": "f28ca3c9b7a71a476ddd09385981a1525c5af1b53b6d5fb88f15194d51ad6e9c",
-   "sbo": "a1130e070d744436bbe77d653708d0d1ebced8a5b129305801d2c616afe5fb3d",
-   "src": "mod/StellarCoop/Scripts/closet/equip/list.lua"
+   "copy": "da29c6e8d1e1f36d5238649826656577aad7e9857c060f04c037f5de474a2a69",
+   "sbo": "4e24ca4a10ff49fe0f66d21638b539ed356f03492d4bcf4e8b98b0702bc1655d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/list.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/equip/mirror.lua": {
+   "copy": "427ba12748ecd38d8e0301417600fed263c7f1698177318c66a33771d65b3eca",
+   "sbo": "0b95ecd11f0fab39f0c1d895a5104ce9bd6b7d3357e1fff0032f07ae2c3171e0",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/mirror.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/names.lua": {
-   "copy": "b4fe67fd663ec1ae845e684f1bae510431147efa241f2512bb20fd67330dc73e",
-   "sbo": "8567ca579a2e534f6d8f6b5eaf8ea4c6f3a75972a7d5582ebab0bffce6e26959",
-   "src": "mod/StellarCoop/Scripts/closet/equip/names.lua"
+   "copy": "44d327ee10d6b77df86d5b61512242cfa8c3c72d41b345eea926e2535503e6b7",
+   "sbo": "aee8665154f5464c4b7a9f3c130f87cbbcc3f3c4b16499004283f771143de221",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/names.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/page.lua": {
-   "copy": "b737abc1b5d0485f7d272dec03d2d1655f03ba53deb31bb9289f718ae6873eab",
-   "sbo": "a39eb26ecfb4f76957acbd2aa250d4ebcdab65fdfb32a038fc5726c79d71106a",
-   "src": "mod/StellarCoop/Scripts/closet/equip/page.lua"
+   "copy": "1dca26e0c14f948fa63034c3c861605077c12446c5951c89afdb22ca43946426",
+   "sbo": "40beeff87bf554cb1085d35a8f090cb93dc9fd5fffa99ba4af03ba389c3a6530",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/page.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/page_model.lua": {
-   "copy": "f609fb63bbda34fc802092cac8f15b025f2af17dc21ceda5cd87dd5318044c6a",
-   "sbo": "70fe0d80f923e1d9db1307628925d4b9a65f437cf9f3dda3f634ed6f41f5dfb8",
-   "src": "mod/StellarCoop/Scripts/closet/equip/page_model.lua"
+   "copy": "0c1aede00ec4d1355a4e1cea63e932566f8744f319fd31946d8e8f0cabdc5eeb",
+   "sbo": "b92cd090070c5435e41c1c82fda7e081731b51970bfadced8901382f59612f4c",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/page_model.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/region_list.lua": {
-   "copy": "3dd948ea880926281b3f33a5bf81d490ee93a43aa00495647aa20eff73ff1028",
-   "sbo": "2ddcab3cc834235fcaf9e686a916f99d65709b25459b0b9659a91e38d7b34c5b",
-   "src": "mod/StellarCoop/Scripts/closet/equip/region_list.lua"
+   "copy": "7e6242b2a154e67d818ac40fbfda3a5a06b2d26b2de88d1b08460b5ffb3c5bf7",
+   "sbo": "399acf6aaf68821fb6087144ed4ae7c21090f8a4d74701490df1c2ea45127428",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/region_list.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/rows.lua": {
-   "copy": "b565be1c68d98ff54f497369a077775df0754cc2896e4de88eeb56ac5274e4b7",
-   "sbo": "b5658726ecb0106df6d2307e8d8dba14c69d17c2e01f1e83de24667d081428f0",
-   "src": "mod/StellarCoop/Scripts/closet/equip/rows.lua"
+   "copy": "d2424c151ea0e43dca0a99583cfc3f7241bdbe3d50c580c696926d52517111bc",
+   "sbo": "510f437c277c8ca34b081059236f420d1b60ccb44d0e48616e92c3f8e7336710",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/rows.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/salon.lua": {
-   "copy": "73e53c284d05cc2342caf26c31786648d170789017c6b9d9f73ebaae71746141",
-   "sbo": "e9421c3083cd625bd30eb76dddc529495407f01f0c549c428680a4ca3f4a2a14",
-   "src": "mod/StellarCoop/Scripts/closet/equip/salon.lua"
+   "copy": "ce750203d913da2244882ddfdf01b412f0abd064bfa73b6285b34e8958f816cf",
+   "sbo": "b9810ca0a25e9779f21f136869f74a6340e684b7ceb74b003b35f421fbc5e1e5",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/salon.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/sb_tile.lua": {
-   "copy": "4c2c6dcff79057dcf20ee5d229db535643455f5972ead35dbc419ec098eacd7f",
-   "sbo": "476a04a203e86b7371239b5e9d8ec158fb9103c93a8536afc16ff28b1c6e9d1e",
-   "src": "mod/StellarCoop/Scripts/closet/equip/sb_tile.lua"
+   "copy": "6777f282c6a08b2bbeab9e3acab44d7db2622155b654445a4135bbe50674f7fb",
+   "sbo": "1f86a40df2d0c89c1bdeac2e3108be9044ca3d080b52fae57289fdfbec39f069",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/sb_tile.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/equip/search.lua": {
+   "copy": "e43510a1a7ddaacafd455112334ae0962d12b93ff516d4a4407f72138052622c",
+   "sbo": "3625f1146235a8185f425ba47e2db15d5634894c53e0b699e213edea1f5858e1",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/search.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/studio.lua": {
-   "copy": "dc7336ff279df82a0b4d35e747284ae1fb30fec304e665f72df99ff91ec610db",
-   "sbo": "aca45813b67f982e10624179b4cec73dc86435d84b56e12736c43f831ab3c1cf",
-   "src": "mod/StellarCoop/Scripts/closet/equip/studio.lua"
+   "copy": "5ac7360b350ab605906f7074ea4a884ba385fb27dfe04f62258aec72e713251d",
+   "sbo": "025a54048e9b1000886798d565c2490e4021fe55cfc6480f3f66a5cf2e113462",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/studio.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/equip/turntable.lua": {
+   "copy": "0a5a54f09f8d3040a23e19bb0a73cebc9302517b96f3c79006c3f9e64fce5b81",
+   "sbo": "ae1c5f1ec935adca60844e1633527e5eaa658c0043d05c7f8129b9ba2fbc904d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/turntable.lua"
   },
   "mod/StellarCloset/Scripts/closet/equip/widget.lua": {
-   "copy": "a14af41df7f5bf5f4ee896855ce943c2d25d0ac232ea2ce0247a26efc54a97a7",
-   "sbo": "c1cde98d3826d9e8295cbf1d4946ed6122825495cb3a5a69e54a367b712e4511",
-   "src": "mod/StellarCoop/Scripts/closet/equip/widget.lua"
+   "copy": "408bd62adad85eb8f009eb25f8014dfccb92296548cd2d4c42cf6d5e3d2589c6",
+   "sbo": "76f6fc321b066634aa7ae6b4d5b3c80950e329a8869347cf2ce47bb262c09a47",
+   "src": "mod/StellarBladeOnline/Scripts/closet/equip/widget.lua"
   },
   "mod/StellarCloset/Scripts/closet/fits.lua": {
-   "copy": "3d7545d824a7156e6026b9ca04c3af1e98c6493a859bc530f5c9d42a81f76d10",
-   "sbo": "1c3adb9ab9a17a28dafbdc22c47757c43fa6eda9080590bc70397a539410deaf",
-   "src": "mod/StellarCoop/Scripts/closet/fits.lua"
+   "copy": "3f02201db06eb401fa046171d942060c939ed6da29f1fed5ec5a9d31a935d516",
+   "sbo": "dd85215a2c38d55ca3151c772d8e2bd713668520ea10067cd297903216e5c077",
+   "src": "mod/StellarBladeOnline/Scripts/closet/fits.lua"
   },
   "mod/StellarCloset/Scripts/closet/head/cut.lua": {
-   "copy": "852889ae6898baf6f2f306c0fe7397db3b7d0a94107373b392c773ea888f6624",
-   "sbo": "205c94fae2b357dc95fbcb7079e8ffa56bc91aba592bb51b0344adac250b2d0f",
-   "src": "mod/StellarCoop/Scripts/closet/head/cut.lua"
+   "copy": "25ec01cd62b686d9010c2caa1b182c0f5c8a2f0544fce2625f7a0ddff099a41e",
+   "sbo": "7d661a9134ebadb828d91a56737b168cb91b9382221493597eef80ec97fc188e",
+   "src": "mod/StellarBladeOnline/Scripts/closet/head/cut.lua"
   },
   "mod/StellarCloset/Scripts/closet/head/made.lua": {
-   "copy": "2196401fa7b2d0e5b93beaa1920dcaf1b0aa23aafb04a421b1cbb3a121335f3c",
-   "sbo": "9a701b037845717cf07d4c32a8ac1eb55066f1c80a2cf7c65608aacbefa5ac56",
-   "src": "mod/StellarCoop/Scripts/closet/head/made.lua"
+   "copy": "38d1f8c29a4b70e1777dbb5ce4b33b1faa54090ddfd4c340381afdd62a955ecd",
+   "sbo": "7e3df45fd5a4576bd0eda7f37f40bcb6bf38930fb6cfe62b6fafb55b5222248b",
+   "src": "mod/StellarBladeOnline/Scripts/closet/head/made.lua"
   },
   "mod/StellarCloset/Scripts/closet/head/parts.lua": {
-   "copy": "5ddc5a95aade36c3d23ea5087b328df79dd8fb016bbd099aa89bfc3f9e452912",
-   "sbo": "6a58cd2116883c82953ffce5b7002b069cbfed48dc4a4428f9ecbbc5c7ca5aee",
-   "src": "mod/StellarCoop/Scripts/closet/head/parts.lua"
+   "copy": "2f8fb75c8b69fc2366674ac428e1e0a78e5ff30608baaac91658290747ee9d72",
+   "sbo": "440f8a97aba5b079547c183723228268a0f1e76ebb847b40525843261232c1b5",
+   "src": "mod/StellarBladeOnline/Scripts/closet/head/parts.lua"
   },
   "mod/StellarCloset/Scripts/closet/head/stock.lua": {
-   "copy": "ba94e60fcb76ea9cdfded305ce2bce4b5e721e1ae8883cbb1941d70accc1e78b",
-   "sbo": "c3f938ed3b4a34c5a149276e89566781617c55a322edc09bbe62f8f985f1f2b0",
-   "src": "mod/StellarCoop/Scripts/closet/head/stock.lua"
+   "copy": "786d27870d950624df90a02025a898d1c68d165968b69d51aea883b08b421f8e",
+   "sbo": "180677e8ee2681ef60513ce72da977ebea3e63e50b1d18505a33005529acac8a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/head/stock.lua"
   },
   "mod/StellarCloset/Scripts/closet/head/wear.lua": {
-   "copy": "215596398788d5314f4dd3c46737b7d84e1406cf48323bb69b5eda2d20f322fe",
-   "sbo": "8023a8b9a313b2a2485db0bdec9e8be8cb28b1a7295f5ee457f5ad7458f935a5",
-   "src": "mod/StellarCoop/Scripts/closet/head/wear.lua"
+   "copy": "28317f63d22408a2a94a61802c93a3f3754af14011237e308d264c5b822aa952",
+   "sbo": "0c18b0a38f8489ca1c8662c05e4e471cd2241f14ab382e4a8ec8d1ace2b0e49a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/head/wear.lua"
   },
   "mod/StellarCloset/Scripts/closet/json.lua": {
-   "copy": "fb78a5a045e242c9c2df4aa3a3433e734041646f96f96c1a80a9579fab482447",
-   "sbo": "5ca7a5428439d6bded68ffb497948ca52c85cfd06e9410834dd3c6316387b1d9",
-   "src": "mod/StellarCoop/Scripts/closet/json.lua"
+   "copy": "ec21e88f70586b0feec73bec306d2b731747fd623cf64d67fa3930fedd453e4f",
+   "sbo": "8934efd52737977ffea656801fb8404343af6362b5bd3900b2fc570f15822527",
+   "src": "mod/StellarBladeOnline/Scripts/closet/json.lua"
   },
   "mod/StellarCloset/Scripts/closet/native.lua": {
-   "copy": "8810e8211eaf001c692e235fefa5a4b22ecabb1b7b3fa98019b0b810b722209d",
-   "sbo": "f8531db949b377224813bab2e339f32caa951f0bf39807add12198175c044874",
-   "src": "mod/StellarCoop/Scripts/closet/native.lua"
+   "copy": "62bab96038a766a72c031d9653c84f682f81d8db6469f20e880a2c39d2ba54df",
+   "sbo": "76fa90b109e36fc91bdff247c3921cd201ff320da4e24f4ec2ea0ef3492df332",
+   "src": "mod/StellarBladeOnline/Scripts/closet/native.lua"
   },
   "mod/StellarCloset/Scripts/closet/options.lua": {
-   "copy": "dfb9109436e3eaebbf1fd9fee71a5930dcc781dd44b1b504f13a562fa1e15222",
-   "sbo": "e262eec0eacaaf056ece10dfccf1e5d28ae3166c3cb1d86b235e72377c7bb17b",
-   "src": "mod/StellarCoop/Scripts/closet/options.lua"
+   "copy": "3d68733f99ea3d5aa45eec8062e4f217e164bb085b85e1794ccc0bfe5269ffb6",
+   "sbo": "0c78f9c73e32b7a677ab3eeff7a890162da3b4086593bd2ea8075c57e21a882a",
+   "src": "mod/StellarBladeOnline/Scripts/closet/options.lua"
   },
   "mod/StellarCloset/Scripts/closet/pace.lua": {
-   "copy": "868a1551c5ae432139b8f6dd313698be70902cc0a08c0996b924fe73408ce735",
-   "sbo": "d73eef4e9b1384ddb89f8116f42e78672b3ab85e0e511786a9e394d32b489e63",
-   "src": "mod/StellarCoop/Scripts/closet/pace.lua"
+   "copy": "67f4793ddc7dd16a837e80908d3e1b4ee2b4c491584d9976c1000899819353df",
+   "sbo": "71c3f1bb228852634fb955c621c650ed0962aedc86f1fb45506baebb286ada26",
+   "src": "mod/StellarBladeOnline/Scripts/closet/pace.lua"
   },
   "mod/StellarCloset/Scripts/closet/packs.lua": {
-   "copy": "06f67f703d125c501f214193b20468025d36ed621b1520bcd255f5bc1ccd52b2",
-   "sbo": "c8809d9e37a90ca7ae0e78258d37d2eed51f03bdc4c3e9c8c1498e70c469662a",
-   "src": "mod/StellarCoop/Scripts/closet/packs.lua"
+   "copy": "0140a8118421ff3bf9e1a07f3016bb43d8cef3a74716a0e1fd6b08e714861092",
+   "sbo": "c6cff4546acd52d38cd0666ccecb7f9235b9074eb8c3305f2b910ca97686f895",
+   "src": "mod/StellarBladeOnline/Scripts/closet/packs.lua"
   },
   "mod/StellarCloset/Scripts/closet/pin.lua": {
-   "copy": "e69b8c3fee278d7af4fceab9877d6b0016625644440d49371cd92e520c848ed4",
-   "sbo": "2146ac01ea69a91e88b6c702988d7ae8f78c60d976eb51621feb66b84057622d",
-   "src": "mod/StellarCoop/Scripts/closet/pin.lua"
+   "copy": "9acacbc3c043abf9516095671a20fe55102c21accf536002da716eb24258751c",
+   "sbo": "1601e211756154975a3f546ddb98d54d2d679a19cff7d1b54be749dcbf51f4db",
+   "src": "mod/StellarBladeOnline/Scripts/closet/pin.lua"
   },
   "mod/StellarCloset/Scripts/closet/presets.lua": {
-   "copy": "c6b6c3c4d85b4d55fb33914fcb34d4b2131f3adda81dba1f3cc1c2c2d873260a",
-   "sbo": "27c74c727261c04407966446289f2dbb386fdf9d8ae8ecf7de6d53018792ae33",
-   "src": "mod/StellarCoop/Scripts/closet/presets.lua"
+   "copy": "107172c0615a95181c60031e750fc1f3d66f1555e7e1224a324d58fb8da9788c",
+   "sbo": "693894e46ad1b1c98d2e0cf1c56ae58e1c21e9bb4527e07fb1b0ff54ddbbbaf4",
+   "src": "mod/StellarBladeOnline/Scripts/closet/presets.lua"
   },
   "mod/StellarCloset/Scripts/closet/reads.lua": {
-   "copy": "1ff666a6b02a9207115f3f5848779a1ee9c4f0df9b7d4cf141ef63bed77ea621",
-   "sbo": "78c1ee17190f25bae4841bcf7f29e7246cd4f6460a9314b2d3f0d2449ec79c45",
-   "src": "mod/StellarCoop/Scripts/closet/reads.lua"
+   "copy": "c456a9eb5603d23439c7d53e3266db23fda9677477a39d6d3b20939f46dca443",
+   "sbo": "e58be0d58defeff9c6fb241ba4555526682b0d36c360a631e50ea1effdd3f575",
+   "src": "mod/StellarBladeOnline/Scripts/closet/reads.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/selftest.lua": {
+   "copy": "e2257f9e2e9055dd05ecf65b8ee95d9a23b9d24638467574203c9da70cd0dd00",
+   "sbo": "32a76c83317c41fdc05daccd6bf6d19773ca94bc2ea961ef8f12a87f11344c33",
+   "src": "mod/StellarBladeOnline/Scripts/closet/selftest.lua"
   },
   "mod/StellarCloset/Scripts/closet/shape.lua": {
-   "copy": "5494f7d39f81d4f26103aa3d99d417a4ceff41470615fa7d07905695930672ec",
-   "sbo": "57031fb5ea96ce0c0d6f2d48acac4dc6057676a6641a0e61ef8a8716efba4aae",
-   "src": "mod/StellarCoop/Scripts/closet/shape.lua"
+   "copy": "e35eefb2e975d0a42c33bb9a05e0ae55b4ee4a741ab448c448ea5a4c032c72ef",
+   "sbo": "b842a18f386799fd3ca9162a9a7a0987bfec13fedf76b313d22292d932cbcf6f",
+   "src": "mod/StellarBladeOnline/Scripts/closet/shape.lua"
   },
   "mod/StellarCloset/Scripts/closet/slots.lua": {
-   "copy": "5e796de3e9fdb0600afc826f3f16a8a393a620be98b9d1fc8578c1d7ff1eb917",
-   "sbo": "4e9fd30c165f42350327900e1efad77b64ecb19fe7403da397215fe751340b95",
-   "src": "mod/StellarCoop/Scripts/closet/slots.lua"
+   "copy": "e365176a6cb77f2843f8b685db4318b250bce25f3f8c133ac1e7237f8aa5b1a0",
+   "sbo": "a35548971d7c370ac41697a4ea9dcc34ff1acb24e79e3c448d959dd50ae7c4e0",
+   "src": "mod/StellarBladeOnline/Scripts/closet/slots.lua"
   },
   "mod/StellarCloset/Scripts/closet/suits.lua": {
-   "copy": "dacc06228e6cb8596f71d97b4519d3348f17e4d9989ac1d77c498e712e8bfb98",
-   "sbo": "96f366347bc883a8ca7036ece0cc8a9dc19e6afc85317650ffcf8a327ca6f5a4",
-   "src": "mod/StellarCoop/Scripts/closet/suits.lua"
+   "copy": "3eaf876f4e4aa96d91ccf219d6f17de472a0914213a2266dbb1576e95448faf3",
+   "sbo": "7c34276de0982e26b2cc933e13b8bf1f043e3f123e4a31e1d65b4b5b9dfcd4b4",
+   "src": "mod/StellarBladeOnline/Scripts/closet/suits.lua"
   },
   "mod/StellarCloset/Scripts/closet/thumbs.lua": {
-   "copy": "143a7c770e818ec2fc57462a7b0d95157d1f9506f3c4718196c1737e5cdf5f41",
-   "sbo": "63bdaa52233a238d073e026ff94308b6546915b6db0efd1feeaf2396738238fc",
-   "src": "mod/StellarCoop/Scripts/closet/thumbs.lua"
+   "copy": "f6fac5e95509fe0bf1988cf41063cf449ce1d2a6e00f892b10dbe5a969633528",
+   "sbo": "a40f4650aac541154ac6dd7ea624788eeb36a1ce81cddf3bd114be1f7ce30362",
+   "src": "mod/StellarBladeOnline/Scripts/closet/thumbs.lua"
   },
   "mod/StellarCloset/Scripts/closet/timer.lua": {
-   "copy": "ed31ed11a42da2acd5e63512ddde1c97541d4f83980bee3de7d0f29cabaa048e",
-   "sbo": "8a5169d2f3deb0234ac4350c8d29c2ab2c578e86f3c758f6db0e9d5393182e23",
-   "src": "mod/StellarCoop/Scripts/closet/timer.lua"
+   "copy": "f7478f2b447683de5a34aac9daf0ef774d2789e5499e9547f304204cc943c40e",
+   "sbo": "01c1cf68fd7138ea8bbedb5c086ea5fffaf718a888d7b3028d4493a5c986456d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/timer.lua"
   },
   "mod/StellarCloset/Scripts/closet/tints.lua": {
-   "copy": "e5b2f495d8cf75f199edf8fbd6db33200eb72ca013f8a224eb65490f3e907222",
-   "sbo": "3394c31fb918691f6ca2851d32142807f04141c39d59b67109c64a0bfec1fa39",
-   "src": "mod/StellarCoop/Scripts/closet/tints.lua"
+   "copy": "a993526eeb7780557207df2bc3702b81b276590a2e5919b432ffcb17ef79000f",
+   "sbo": "fb1155428565a9e924ff3c43f44b201ee1961eccb77155058cb8f0cd89b95d64",
+   "src": "mod/StellarBladeOnline/Scripts/closet/tints.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/tone.lua": {
+   "copy": "0b6928294900623d18d6381f90b043cc33e2426c44228c36587f841949264414",
+   "sbo": "c985af5a93ffae398ee28d04413807ca6b9ee518a562d56d0467823f6629336d",
+   "src": "mod/StellarBladeOnline/Scripts/closet/tone.lua"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/arms.png": {
    "copy": "122e9451d36cd5a231c8184a57b5cc4eedb2d4690c0a517a9bf4fdebc8a005aa",
    "sbo": "122e9451d36cd5a231c8184a57b5cc4eedb2d4690c0a517a9bf4fdebc8a005aa",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/arms.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/arms.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/band.png": {
    "copy": "2c55234600cd604df8ee257a8ce1017e9e72f385044937f4c00296d21f6c64f3",
    "sbo": "2c55234600cd604df8ee257a8ce1017e9e72f385044937f4c00296d21f6c64f3",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/band.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/band.png"
+  },
+  "mod/StellarCloset/Scripts/closet/ui/icons/base.png": {
+   "copy": "59f220915ceca74e9000f17a7a7a352acf29c9ab0afa0a2a2d12b78963f6526b",
+   "sbo": "59f220915ceca74e9000f17a7a7a352acf29c9ab0afa0a2a2d12b78963f6526b",
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/base.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/belt.png": {
    "copy": "93440a5381c2f4caae7bab3c00422559f674e06e707c45cfc3eda2cf86b38710",
    "sbo": "93440a5381c2f4caae7bab3c00422559f674e06e707c45cfc3eda2cf86b38710",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/belt.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/belt.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/body.png": {
    "copy": "15d7d76e9718f907ced24ef9ecae1d0123ff27bcaf11d72276906aaea0d437c0",
    "sbo": "15d7d76e9718f907ced24ef9ecae1d0123ff27bcaf11d72276906aaea0d437c0",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/body.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/body.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/bottoms.png": {
    "copy": "c3e7da416f96f00867059b2799059b8f1152c755bcc6accbe548d4ab99b0e78f",
    "sbo": "c3e7da416f96f00867059b2799059b8f1152c755bcc6accbe548d4ab99b0e78f",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/bottoms.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/bottoms.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/bra.png": {
    "copy": "bf1db69c195718d9bbcbd7eee7deeb4b554989306ea4852927f8f75467b55cf4",
    "sbo": "bf1db69c195718d9bbcbd7eee7deeb4b554989306ea4852927f8f75467b55cf4",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/bra.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/bra.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/bracelet.png": {
    "copy": "efd29d5b116484e55e44175620cc5550f98cc9196a9b38c194cb654a4cb5b098",
    "sbo": "efd29d5b116484e55e44175620cc5550f98cc9196a9b38c194cb654a4cb5b098",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/bracelet.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/bracelet.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/camera_free.png": {
    "copy": "9d43894292615db595bf6afd3a29ad0adffed9b59b5ede9a23d80a1c7fedc944",
    "sbo": "9d43894292615db595bf6afd3a29ad0adffed9b59b5ede9a23d80a1c7fedc944",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/camera_free.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/camera_free.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/camera_region.png": {
    "copy": "e86a766a078a91d6200be5429391be7c5325fb57c340a39d707cb49b6cad8906",
    "sbo": "e86a766a078a91d6200be5429391be7c5325fb57c340a39d707cb49b6cad8906",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/camera_region.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/camera_region.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/cape.png": {
    "copy": "110a20d21c0dbbc5bd7e192b52e6528311218341fe89f91ade23a6e5742a9895",
    "sbo": "110a20d21c0dbbc5bd7e192b52e6528311218341fe89f91ade23a6e5742a9895",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/cape.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/cape.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/collar.png": {
    "copy": "6b0c0350647fce028a3e6abc3005d5674ded02678afc063aa01b93f775b15934",
    "sbo": "6b0c0350647fce028a3e6abc3005d5674ded02678afc063aa01b93f775b15934",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/collar.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/collar.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/curl.png": {
    "copy": "cf2d14e798c198b4e9e575288d4eede7b54bb5f9539108a20e832ad304a97c72",
    "sbo": "cf2d14e798c198b4e9e575288d4eede7b54bb5f9539108a20e832ad304a97c72",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/curl.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/curl.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/custom.png": {
    "copy": "f49b01ef40732ec38c4aad55f9d8a8dd61c5101585f78a53c693f27f3af20a2a",
    "sbo": "f49b01ef40732ec38c4aad55f9d8a8dd61c5101585f78a53c693f27f3af20a2a",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/custom.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/custom.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/earring.png": {
    "copy": "f95ab76cf494a7aa8fbc7571c12f0a2ae90e950cec7ee614f23bd17998b7b86d",
    "sbo": "f95ab76cf494a7aa8fbc7571c12f0a2ae90e950cec7ee614f23bd17998b7b86d",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/earring.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/earring.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/ears.png": {
    "copy": "eeb89e4fa935a3cdc7ac6e2bd8d6dfc95688d94413b7c4e85c80f710d5155910",
    "sbo": "eeb89e4fa935a3cdc7ac6e2bd8d6dfc95688d94413b7c4e85c80f710d5155910",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/ears.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/ears.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/eyes.png": {
    "copy": "2d0e4db7d7d952e7da9ce5506327033fb8a8dc15a0c09bd61933a83909c7a624",
    "sbo": "2d0e4db7d7d952e7da9ce5506327033fb8a8dc15a0c09bd61933a83909c7a624",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/eyes.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/eyes.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/face.png": {
    "copy": "1581a5668f27758a58281b7f1d08d185265a9591213ff970ac36d613de918407",
    "sbo": "1581a5668f27758a58281b7f1d08d185265a9591213ff970ac36d613de918407",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/face.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/face.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/full_outfit.png": {
    "copy": "74b1f9c6c8f5ceffd11a8f2f008a8ec8f9b9cb05e4107a8e2f6d4f42c2975936",
    "sbo": "74b1f9c6c8f5ceffd11a8f2f008a8ec8f9b9cb05e4107a8e2f6d4f42c2975936",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/full_outfit.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/full_outfit.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/glasses.png": {
    "copy": "2a6a98c0249d4fc29656f10ce2acaba4d3c6e24384adc87ab4f7d124cadd92af",
    "sbo": "2a6a98c0249d4fc29656f10ce2acaba4d3c6e24384adc87ab4f7d124cadd92af",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/glasses.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/glasses.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/gloves.png": {
    "copy": "7b88a08283131a93d7ba62d6077adce4db3ab7e6981fa781034acd29d2bfbc3e",
    "sbo": "7b88a08283131a93d7ba62d6077adce4db3ab7e6981fa781034acd29d2bfbc3e",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/gloves.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/gloves.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/glow.png": {
    "copy": "c10699de655a3cb1e9b848f19c3667885a325b34a5311682fb924de3b959b640",
    "sbo": "c10699de655a3cb1e9b848f19c3667885a325b34a5311682fb924de3b959b640",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/glow.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/glow.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/hair.png": {
    "copy": "9c8497b21aafdbe88de2cfcfc687043e55c8d9edbe99b356c09fbba463d97f2d",
    "sbo": "9c8497b21aafdbe88de2cfcfc687043e55c8d9edbe99b356c09fbba463d97f2d",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/hair.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/hair.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/hair_accessory.png": {
    "copy": "e99c65804fd7884249df8c87f64923fc699977e46e6b2d9e72794b9086009484",
    "sbo": "e99c65804fd7884249df8c87f64923fc699977e46e6b2d9e72794b9086009484",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/hair_accessory.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/hair_accessory.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/harness.png": {
    "copy": "b29ac203b87d96456482a6b5085c24aed6e198e92a618084ce5a1b18c098dccf",
    "sbo": "b29ac203b87d96456482a6b5085c24aed6e198e92a618084ce5a1b18c098dccf",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/harness.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/harness.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/head.png": {
-   "copy": "bc54c2a6c4dff6cff45fb37278010faf0f5479ac224923c0d797d426c86b3fb3",
-   "sbo": "bc54c2a6c4dff6cff45fb37278010faf0f5479ac224923c0d797d426c86b3fb3",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/head.png"
+   "copy": "e68a614fc72117a73fbafe81a2c45ac899fe1db55af8d2b0916ae10460c9bdbe",
+   "sbo": "e68a614fc72117a73fbafe81a2c45ac899fe1db55af8d2b0916ae10460c9bdbe",
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/head.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/headwear.png": {
    "copy": "14e9a8003288bad871da5c4f3638e00c32c3375991106fde40f319292578a2ab",
    "sbo": "14e9a8003288bad871da5c4f3638e00c32c3375991106fde40f319292578a2ab",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/headwear.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/headwear.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/hips.png": {
    "copy": "56321209fca4807341eee70ae85c781b70cb18f185c833d9e648a3afc3176c75",
    "sbo": "56321209fca4807341eee70ae85c781b70cb18f185c833d9e648a3afc3176c75",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/hips.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/hips.png"
+  },
+  "mod/StellarCloset/Scripts/closet/ui/icons/intimate.png": {
+   "copy": "a46a1f68432e434c88842e8cdb72ddfd75a20597d968069226748346605881a4",
+   "sbo": "a46a1f68432e434c88842e8cdb72ddfd75a20597d968069226748346605881a4",
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/intimate.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/jacket.png": {
    "copy": "eeafc6ab52ce64eea21721da764703e991aad5836ed79db2386a6965fb4b9aa4",
    "sbo": "eeafc6ab52ce64eea21721da764703e991aad5836ed79db2386a6965fb4b9aa4",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/jacket.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/jacket.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/jewel.png": {
    "copy": "77a06ea42ed269ad05671fabd9bdda2723e5b16feec2374eaa3d77981e1f808a",
    "sbo": "77a06ea42ed269ad05671fabd9bdda2723e5b16feec2374eaa3d77981e1f808a",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/jewel.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/jewel.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/legs.png": {
    "copy": "7f10676275516c31fb0944f82d5c6b394a143bac9dac08ed150f18643e0abad4",
    "sbo": "7f10676275516c31fb0944f82d5c6b394a143bac9dac08ed150f18643e0abad4",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/legs.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/legs.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/legwear.png": {
    "copy": "7758b7d4647b286fc4229146e821fb012fcab23ddd33e36cb90057677484328d",
    "sbo": "7758b7d4647b286fc4229146e821fb012fcab23ddd33e36cb90057677484328d",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/legwear.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/legwear.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/light_cool.png": {
    "copy": "0815c12829cc3701b83c9a89cff653c30402404a52ab4a4efffec957f6585703",
    "sbo": "0815c12829cc3701b83c9a89cff653c30402404a52ab4a4efffec957f6585703",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/light_cool.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/light_cool.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/light_game.png": {
    "copy": "0fde7cee1cdcaa2952bba76d8a2bbed9eae4386d1be030065eb2df09a7e4fdde",
    "sbo": "0fde7cee1cdcaa2952bba76d8a2bbed9eae4386d1be030065eb2df09a7e4fdde",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/light_game.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/light_game.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/light_rim.png": {
    "copy": "d8fed97bc527fb8a2225a4a75b44ae8030006d4403cb65c1be474ca3ea541af4",
    "sbo": "d8fed97bc527fb8a2225a4a75b44ae8030006d4403cb65c1be474ca3ea541af4",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/light_rim.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/light_rim.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/light_studio.png": {
    "copy": "c941b54cb5c19c4dcf3d0de134d99dbdc1d69e25be9f1b09ed79129df7c11238",
    "sbo": "c941b54cb5c19c4dcf3d0de134d99dbdc1d69e25be9f1b09ed79129df7c11238",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/light_studio.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/light_studio.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/light_warm.png": {
    "copy": "276d51e9e870bfca9788d19327421f2fc529b21708d28311d768a348df26fdac",
    "sbo": "276d51e9e870bfca9788d19327421f2fc529b21708d28311d768a348df26fdac",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/light_warm.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/light_warm.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/makeup.png": {
    "copy": "8c39c908aad0b41e4c0148459d9b3e4454a857c863f972afc04991ddd5d0f4cd",
    "sbo": "8c39c908aad0b41e4c0148459d9b3e4454a857c863f972afc04991ddd5d0f4cd",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/makeup.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/makeup.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/mask.png": {
    "copy": "8d23f69ca574e50326de7d167dafc371148ac544da2912b1dff84b34829f4796",
    "sbo": "8d23f69ca574e50326de7d167dafc371148ac544da2912b1dff84b34829f4796",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/mask.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/mask.png"
+  },
+  "mod/StellarCloset/Scripts/closet/ui/icons/mix.png": {
+   "copy": "a7d6fa55636cd0c61bc5f5b15efd9678e72b9fa566a8b5396c0a599ab5cf515d",
+   "sbo": "a7d6fa55636cd0c61bc5f5b15efd9678e72b9fa566a8b5396c0a599ab5cf515d",
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/mix.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/nails.png": {
    "copy": "1373ad8bb5e7faba8a49302cbae5102c36b95cc77669c23c62dd3fe993c75915",
    "sbo": "1373ad8bb5e7faba8a49302cbae5102c36b95cc77669c23c62dd3fe993c75915",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/nails.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/nails.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/necklace.png": {
    "copy": "03d8bf667c28951d650f5ca62aea66456954f4f91be83c411bbb1804eeb2d0c7",
    "sbo": "03d8bf667c28951d650f5ca62aea66456954f4f91be83c411bbb1804eeb2d0c7",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/necklace.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/necklace.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/none.png": {
    "copy": "1c07001e89bddba32b5fbf444147fcfd58b9d0106a35a041729705a6ba47f5ad",
    "sbo": "1c07001e89bddba32b5fbf444147fcfd58b9d0106a35a041729705a6ba47f5ad",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/none.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/none.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/original.png": {
    "copy": "fae005a5baaee4416288aa4236945cae81471b4a5cfc909f0b0ca7d557413637",
    "sbo": "fae005a5baaee4416288aa4236945cae81471b4a5cfc909f0b0ca7d557413637",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/original.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/original.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/piercing.png": {
    "copy": "259aed305c46d6475c6b9e9754d85fc4e4f9e334c0653ee1e55c7f5cbde41493",
    "sbo": "259aed305c46d6475c6b9e9754d85fc4e4f9e334c0653ee1e55c7f5cbde41493",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/piercing.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/piercing.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/ponytail.png": {
    "copy": "5f52f0fc7303af66628f94ede11e09f39854ae0ae816862ff4093eeb6a296fb1",
    "sbo": "5f52f0fc7303af66628f94ede11e09f39854ae0ae816862ff4093eeb6a296fb1",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/ponytail.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/ponytail.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/ponytail_long.png": {
    "copy": "13c0d65faf6eec1cd13eb2e2ee9ed8d137843f7eba46b881898d604db8de432f",
    "sbo": "13c0d65faf6eec1cd13eb2e2ee9ed8d137843f7eba46b881898d604db8de432f",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/ponytail_long.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/ponytail_long.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/ponytail_none.png": {
    "copy": "9730d76639487cf3f10db9e61b995ad9c835ddace69c37e362f044d0b1feb9a8",
    "sbo": "9730d76639487cf3f10db9e61b995ad9c835ddace69c37e362f044d0b1feb9a8",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/ponytail_none.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/ponytail_none.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/ponytail_short.png": {
    "copy": "fb5b0a424dc8c132383f4f6d9885310dcdecab7f26094228287e798aa2a43473",
    "sbo": "fb5b0a424dc8c132383f4f6d9885310dcdecab7f26094228287e798aa2a43473",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/ponytail_short.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/ponytail_short.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/presets.png": {
-   "copy": "f9028d5b81f77cb7814051fd6c75dff8a9a65eff6890eab1422409276eb45595",
-   "sbo": "f9028d5b81f77cb7814051fd6c75dff8a9a65eff6890eab1422409276eb45595",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/presets.png"
+   "copy": "7a71e0d1cecbcee0ff24914ec7a8e65a7a4064a0223111a89ce3b53498d089ca",
+   "sbo": "7a71e0d1cecbcee0ff24914ec7a8e65a7a4064a0223111a89ce3b53498d089ca",
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/presets.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/ring.png": {
    "copy": "b9b2d12470b485675594ff578c4edc554513b1838499b2adadaba5f59672e1a7",
    "sbo": "b9b2d12470b485675594ff578c4edc554513b1838499b2adadaba5f59672e1a7",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/ring.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/ring.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/shine.png": {
    "copy": "e126f7f496f4c12999620df2c5dc701d6078789da90fb6e5f17ec959a211cfd5",
    "sbo": "e126f7f496f4c12999620df2c5dc701d6078789da90fb6e5f17ec959a211cfd5",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/shine.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/shine.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/shoes.png": {
    "copy": "a668c7fcd0730dc2c99c4baaefed31ed582a208c5b3330a8c1c4f74af77c48e2",
    "sbo": "a668c7fcd0730dc2c99c4baaefed31ed582a208c5b3330a8c1c4f74af77c48e2",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/shoes.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/shoes.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/skin_suit.png": {
    "copy": "cbb8aae38600fbd9c6b5794aa994a0b49b7e5e53c364ccf5ca3bdbeddcd395d5",
    "sbo": "cbb8aae38600fbd9c6b5794aa994a0b49b7e5e53c364ccf5ca3bdbeddcd395d5",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/skin_suit.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/skin_suit.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/skin_tone.png": {
    "copy": "8644ae857780659664b0cac7fd231dc265d8fc52c7b39f4867adb9e557ab5650",
    "sbo": "8644ae857780659664b0cac7fd231dc265d8fc52c7b39f4867adb9e557ab5650",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/skin_tone.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/skin_tone.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/sleeves.png": {
    "copy": "54108cfd5403c71d76a9221e425659aceb463f37604efe2d6a6b764df778d5b1",
    "sbo": "54108cfd5403c71d76a9221e425659aceb463f37604efe2d6a6b764df778d5b1",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/sleeves.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/sleeves.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/tan_lines.png": {
    "copy": "77c4b1f9f246e2b01a843a278c77f79c056e55f2df2faf1fe1143f084bbe6811",
    "sbo": "77c4b1f9f246e2b01a843a278c77f79c056e55f2df2faf1fe1143f084bbe6811",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/tan_lines.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/tan_lines.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/tattoo.png": {
    "copy": "ccaa7e7e38113c8cbab6f1e6280e30dfdc363d854fe3ddaeca64ebe609759fc4",
    "sbo": "ccaa7e7e38113c8cbab6f1e6280e30dfdc363d854fe3ddaeca64ebe609759fc4",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/tattoo.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/tattoo.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/top.png": {
    "copy": "c83e47bc8932620f02e3572cfd08724fb245638dd783a7f1af853407eeecf7af",
    "sbo": "c83e47bc8932620f02e3572cfd08724fb245638dd783a7f1af853407eeecf7af",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/top.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/top.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/torso.png": {
    "copy": "6da4c06414c89030f0f64a8c1db4554db50f72bf62092ab8b1ce16c9042f2c54",
    "sbo": "6da4c06414c89030f0f64a8c1db4554db50f72bf62092ab8b1ce16c9042f2c54",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/torso.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/torso.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/underwear.png": {
    "copy": "658c897fdda0ab16b9adbd7f9e1b1b2b68a1171f092198f6f3e6c0032b4e0757",
    "sbo": "658c897fdda0ab16b9adbd7f9e1b1b2b68a1171f092198f6f3e6c0032b4e0757",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/underwear.png"
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/underwear.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/icons/weapon.png": {
-   "copy": "b5f250560df8125b77f25723e2e7bf8e241550c1781fd97d3a3fcf4eff8095b0",
-   "sbo": "b5f250560df8125b77f25723e2e7bf8e241550c1781fd97d3a3fcf4eff8095b0",
-   "src": "mod/StellarCoop/Scripts/closet/ui/icons/weapon.png"
+   "copy": "232e9319d542faa322ff5cde338c26252ea86cc1d22bbdeee318a8f6cf7e0258",
+   "sbo": "232e9319d542faa322ff5cde338c26252ea86cc1d22bbdeee318a8f6cf7e0258",
+   "src": "assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/weapon.png"
   },
   "mod/StellarCloset/Scripts/closet/ui/model.lua": {
-   "copy": "aa8fd2b5462abdeba93be813007ed1e0a75cffd56dd0329d339930e1a593a83b",
-   "sbo": "018f3ebdaefc3a65dce6f51cd59bc68221a4bc22d15e82ba63fa30269396349b",
-   "src": "mod/StellarCoop/Scripts/closet/ui/model.lua"
+   "copy": "c39bd6a550b7fddd28578cd86d434db3c87596a7e37d275fe35ce4dccd48ea7d",
+   "sbo": "986abaafac69fa9200f9e502228915fb84453e8717f504962a8d20167627e6ab",
+   "src": "mod/StellarBladeOnline/Scripts/closet/ui/model.lua"
   },
   "mod/StellarCloset/Scripts/closet/ui/probe.lua": {
-   "copy": "8adbe8a017b27636e9f34945d3719af5c31561a07c1a2aeef6f0ba701255708f",
-   "sbo": "38272d71c7c5ce12cce2066ee9bd0dff01cc902e9c1a0ffb02b5666fdf253095",
-   "src": "mod/StellarCoop/Scripts/closet/ui/probe.lua"
+   "copy": "0bb35087b4e946101992453478028af0a9606d107f267080b3addbe5faea8900",
+   "sbo": "f677b5514156010540e1511fc136306e1872d221be2ea9a398b0912dd5c41146",
+   "src": "mod/StellarBladeOnline/Scripts/closet/ui/probe.lua"
+  },
+  "mod/StellarCloset/Scripts/closet/weapon.lua": {
+   "copy": "ddbb9ee360166811237482c68a285ae15d627b05e194b4c6633995db22f36bba",
+   "sbo": "d631ce0c6d5aa748c0b820e5e736ddc0e4d5cd4026a7dbb5c5965afc018e54b7",
+   "src": "mod/StellarBladeOnline/Scripts/closet/weapon.lua"
   },
   "mod/StellarCloset/Scripts/closet/wiring.lua": {
-   "copy": "a3e8142bf59e4543aa11480e0b4253808e5d36499734a9d2e19e38873c90a2af",
-   "sbo": "58f10c54cead095736bd5ce4fd5321363f3f172591b80a9ea4fc0c52cc7981d4",
-   "src": "mod/StellarCoop/Scripts/closet/wiring.lua"
+   "copy": "4884770d86cb07f58a6b42155f8d3085abb890a2b07180f29ef9d818c03423c7",
+   "sbo": "cff15a876effb70e4dfe153a523c597c75eb3e3dfb64feb7f1e5190d360138c0",
+   "src": "mod/StellarBladeOnline/Scripts/closet/wiring.lua"
   },
   "mod/StellarCloset/Scripts/core/actors.lua": {
-   "copy": "9badb7ec0209f156f0590d2874ad8683df3eb4171582eebc52d3aea32c3ca721",
-   "sbo": "0d004e1a52398ce477b6df92bc33e09dd31f72b54490bd26fd9e192691c14699",
-   "src": "mod/StellarCoop/Scripts/core/actors.lua"
+   "copy": "ddf98dd4e121753451444f0382946be7bcd7e59a2f33c417badaef51535ba816",
+   "sbo": "af54377ba5d41ad4d02fab6b3a191aed8ba6c1662864186889a9cd9ebed2a500",
+   "src": "mod/StellarBladeOnline/Scripts/core/actors.lua"
   },
   "mod/StellarCloset/Scripts/core/keep.lua": {
-   "copy": "ea1e4bba3cbab4f1b4cf9a2fcd7d80e18b686285c892581fd234d360bbd92041",
-   "sbo": "405070c1bedf6cc8351618fecd2b60a16e605cc52617b9ebaf30226712f3168f",
-   "src": "mod/StellarCoop/Scripts/core/keep.lua"
+   "copy": "9b4464d7ddc18b11299189ef9f16c7b7e02608733fa12e2a95c57615c80d8a32",
+   "sbo": "878763cb3b412d37c4db2e09d8d7bc43f6c60f264b2b2679db531ebdeea8c8a7",
+   "src": "mod/StellarBladeOnline/Scripts/core/keep.lua"
   },
   "mod/StellarCloset/Scripts/core/keybind.lua": {
-   "copy": "a059b639a5c8e39ac6c0e6e1689da0643552e895e82d4b6d968d7b168c787d36",
-   "sbo": "162915ffdf87db6f4629e28a33c28e566df4ad1a1a280cd8c6589c7ec34ee047",
-   "src": "mod/StellarCoop/Scripts/core/keybind.lua"
+   "copy": "d75167a089380c54dc14b6bb3c169c45b4209e6f72808caeadab6013e096fa70",
+   "sbo": "940d1097347350de5e4b371417d5e4869fe26430d875a70321efdf4f5cd99a2a",
+   "src": "mod/StellarBladeOnline/Scripts/core/keybind.lua"
   },
   "mod/StellarCloset/Scripts/core/line.lua": {
-   "copy": "ce714855df695f1bfe4711e692dd4e54f568580fc4dff70e30b420d13acd3f22",
-   "sbo": "68c06583c3c2bc9be724060c4627fa533539d8e842b489903aca773279796cdc",
-   "src": "mod/StellarCoop/Scripts/core/line.lua"
+   "copy": "256329a3438cab7318be83d2c2fbf659e8326f8475c313baf876c4ccca2a7509",
+   "sbo": "22ba411d4579487e4f98ea352860a31a87a20a4f0fb01a18b1ba50246110829d",
+   "src": "mod/StellarBladeOnline/Scripts/core/line.lua"
   },
   "mod/StellarCloset/Scripts/core/link.lua": {
-   "copy": "11e861967ecef40a05621b1a8f70c37259835a4688ba0d492bce66b34f68d0d1",
-   "sbo": "1b18ae3cee758177f1e96ab58b0975bf3b5f3f5a9f82e37d9aefc49b2fa579a1",
-   "src": "mod/StellarCoop/Scripts/core/link.lua"
+   "copy": "87bf7ecdb35b65f0a4abcde11b698b21fa598f05d21234b801db0869dcfd23c0",
+   "sbo": "a248f42930b36d5bc54f8977dd83095a049fe970dd79f0767b648e9b4cf3e306",
+   "src": "mod/StellarBladeOnline/Scripts/core/link.lua"
   },
   "mod/StellarCloset/Scripts/core/pak_gate.lua": {
-   "copy": "c0fd2f55cc8b3e5bde7b987fb7707ed351f9d890fd0d85f1f6d0598098c80dab",
-   "sbo": "2c2340e346424bb5d67c96d611e46dc2cbee8984717604fc394951d8881b7ca5",
-   "src": "mod/StellarCoop/Scripts/core/pak_gate.lua"
+   "copy": "9f319be16d3cded9b7efc34f6a8367be1bb628a1035f40efcaf4eefdb8b70768",
+   "sbo": "66574d9e0db20f5c7d11a47e62d7824acd387e293d12f7ede3f5998868cf4597",
+   "src": "mod/StellarBladeOnline/Scripts/core/pak_gate.lua"
   },
   "mod/StellarCloset/Scripts/core/player.lua": {
-   "copy": "56283bc9433800bead37470f57ec8db67a64f766c3a3f8a60db985f89517ac07",
-   "sbo": "eaccd5cfd04e02e75dfc33d96d5a0d517ef2528377c184f9b1f893d75daf2f90",
-   "src": "mod/StellarCoop/Scripts/core/player.lua"
+   "copy": "5d11a6fcdcd71f062b36ccc572e14fecde283c2acb83f960650c9f9c4102345f",
+   "sbo": "ea80b3de2f06bffd8859135d3f01da56113edbdaa093bbe541d331ea9a0ec8e9",
+   "src": "mod/StellarBladeOnline/Scripts/core/player.lua"
   },
   "mod/StellarCloset/Scripts/core/settings_file.lua": {
-   "copy": "5bfbbdfb727cb42087550b4b59250a8cb76ee2867d02c82fcd8bce56a3a83b8a",
-   "sbo": "5b5660ff283d6f965de53f3568f864b39c96010e9d6d81fb8a93aa1144f98e5f",
-   "src": "mod/StellarCoop/Scripts/core/settings_file.lua"
+   "copy": "cb5375e1fe8d699c3e670a2747d4c34d0a3a03b1ed0345e4fdde63efbafdd070",
+   "sbo": "ae207858f5e5807676d4124c40420e09e4e74f20ef9adac579bcd19745752166",
+   "src": "mod/StellarBladeOnline/Scripts/core/settings_file.lua"
   },
   "mod/StellarCloset/Scripts/core/unreal.lua": {
-   "copy": "c332282026198c7c5cb861e4ac21ed5a46989c0be36612a34c8af7137504cbf1",
-   "sbo": "667e8346536c2599b24f3e7603840d954215ae44aef8d1266593d7289e368a5e",
-   "src": "mod/StellarCoop/Scripts/core/unreal.lua"
+   "copy": "64174138f161166e4df4dc289867c6e64993f1b5cfc504be6521f51894a67414",
+   "sbo": "483eddffaef2fca71145e4def51c089a71df036d52014b85e1da2f0f8d68b2b7",
+   "src": "mod/StellarBladeOnline/Scripts/core/unreal.lua"
   },
   "mod/StellarCloset/Scripts/core/where.lua": {
-   "copy": "16bd35c31a4a16c39040de101b950bbde8eeb7605115df776f23f1406c448ccb",
-   "sbo": "2d7c5a1de4c11d87d4242c31fffb2ee81715a7f29d00a3e252d5ca190f4fd95c",
-   "src": "mod/StellarCoop/Scripts/core/where.lua"
+   "copy": "dbc939cc41c06b15173acfb1d320439d2824e28f21113cc26caf336536dcfad3",
+   "sbo": "4fc44fd1918e5d2bc7895b9e75906711a4927a0bec7019e1f5c8a702a11efb7b",
+   "src": "mod/StellarBladeOnline/Scripts/core/where.lua"
   },
   "mod/StellarCloset/Scripts/ui/kit/friend_picker.lua": {
-   "copy": "aa91be6ababca2dd256eba69e38cd88ddf5bd5ed2ef2fc35229eac3e8034c9f6",
-   "sbo": "d7653fb7a862c78edef509fc5c57856ec7a2a8d13bc3b7d11b5cf1d66de17c95",
-   "src": "mod/StellarCoop/Scripts/ui/kit/friend_picker.lua"
+   "copy": "853db5e5f096cda5b0961f69de50bb3eba89b0e91a9869632da1b1c8b115bd2d",
+   "sbo": "3c8b1dd8639cf574376277b44bc1e904de402b193f1ca8650fe1ae7a1b837658",
+   "src": "mod/StellarBladeOnline/Scripts/ui/kit/friend_picker.lua"
   },
   "mod/StellarCloset/Scripts/ui/kit/model.lua": {
-   "copy": "950f7f7c6d8d7f28989685c65671735a50c95076f1178ae29e19e53a61c625d6",
-   "sbo": "be14509ffabf7bd8caf92693aeb323603d862e0a156cdf9e05879a35493f3976",
-   "src": "mod/StellarCoop/Scripts/ui/kit/model.lua"
+   "copy": "c904b92dd47c61713f6f0bf9dc6f01cb4892769cc4884d7d2a9ced214bb91d37",
+   "sbo": "5c0276f6231c3cbf4836a3d0676d9c10b20303992006add4c4bcdd4963cfe977",
+   "src": "mod/StellarBladeOnline/Scripts/ui/kit/model.lua"
   },
   "mod/StellarCloset/Scripts/ui/kit/notice.lua": {
-   "copy": "36c9cf43b1d18f26b57c461ec5da2f8b6d12ad0457ad202ad5039c6c69aead83",
-   "sbo": "2ecd3be95d5c0f413554b847cef0fd67207f622586ec0432546ea462707770fa",
-   "src": "mod/StellarCoop/Scripts/ui/kit/notice.lua"
+   "copy": "f041c749e3468686f64742792c72a58fd5013cc524490b3b53687649171fc032",
+   "sbo": "4c4f5226e0429ef1bea524dbf589d39f6114ec9b93f96f4e29dd89510b39687e",
+   "src": "mod/StellarBladeOnline/Scripts/ui/kit/notice.lua"
   },
   "mod/StellarCloset/Scripts/ui/kit/online_model.lua": {
-   "copy": "a05db2065b4cb700268d1b8a7ab23b55321fffac9a530f82bd5139814e402bfd",
-   "sbo": "777857c93ee531f6c24e3ac474943f8efb4120830f904e6742f56b734fd93361",
-   "src": "mod/StellarCoop/Scripts/ui/kit/online_model.lua"
+   "copy": "b903d69997b6155a3caa49531a9ec2984fd41cba048e1984729ebfaef995c270",
+   "sbo": "b7ff40b0511fb4f33c08fdd52bdc99aab437dfccc004514ca8919c0e20a8d724",
+   "src": "mod/StellarBladeOnline/Scripts/ui/kit/online_model.lua"
   },
   "mod/StellarCloset/Scripts/ui/kit/online_page.lua": {
-   "copy": "4ac83fbe81923b47f47d7bb67cf167281ace3b506488899cc361ebc674dd811f",
-   "sbo": "8483bb0f7a3c925a4fbac4de864e74f06764c07b6d235378a037736120d6a46e",
-   "src": "mod/StellarCoop/Scripts/ui/kit/online_page.lua"
+   "copy": "18a3ae6cb0c99413e7c0283ce09039757858f57563066a6b4745c89093dc22bf",
+   "sbo": "db418d5e6f25a89f3cbc4e9ae406e2b3aeb5a91ac74b778a9cc04047c0742cc3",
+   "src": "mod/StellarBladeOnline/Scripts/ui/kit/online_page.lua"
   },
   "mod/StellarCloset/Scripts/ui/kit/parts.lua": {
-   "copy": "cbf134d17892d51c2ef96cff6e23109432041b979391c47957e917db6f4e8ac5",
-   "sbo": "72fcaaa3081b63b550b9259d257516fa963e557273f57f437b1e4fb6a12153f0",
-   "src": "mod/StellarCoop/Scripts/ui/kit/parts.lua"
+   "copy": "19d4ad73fd89f84cd4d47e2b16454995f992da4948dcd40403afec23be54126b",
+   "sbo": "23094e6a99b95e0e886fea696cbca7884540d6cf327ac108205fc80b33789fd5",
+   "src": "mod/StellarBladeOnline/Scripts/ui/kit/parts.lua"
   },
   "mod/StellarCloset/Scripts/ui/text.lua": {
-   "copy": "f3e5d6d03852263cfbb209ab44d2bc4942ce768515eb58125b4ade8b4cc877d3",
-   "sbo": "41a17cfbcf3950f4569f85b65eeba57c2cecc79b8f299195aad3389f150961a2",
-   "src": "mod/StellarCoop/Scripts/ui/text.lua"
+   "copy": "d9bf9160e7a5898db6472181d06820fd6db60e8090a4fe2461c418b3ce6d21d9",
+   "sbo": "3f2eec61ef594d7afc3014e34b2f6989b0a801ab430392af80874c31c4b04ed9",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/ar.lua": {
-   "copy": "a88d94a2189bdad97aa1278cc1db1da373dae77ddf228c5fea7662be9a36f673",
-   "sbo": "0f972ac9bbe6c53f015e555003a5e676e02eb011585712217cb76de660b8ef29",
-   "src": "mod/StellarCoop/Scripts/ui/text/ar.lua"
+   "copy": "03a50e0d9215c0fb317391899ff800ed515657a67047b0d01f05cca247f72cc5",
+   "sbo": "8ffe6706fc100404451a88002866216dcd4d5d8c20b9535bc87c9a0c3ee5f1e9",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/ar.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/culture.lua": {
-   "copy": "dacce721e0b1ace5ca236424edc6d7a18dade7a71e11961730a0e56c85fca520",
-   "sbo": "ab007c609f24f5dc1f6d837373fc1c7a70bf0d7cfa09e687ff092f49877d2409",
-   "src": "mod/StellarCoop/Scripts/ui/text/culture.lua"
+   "copy": "4353cc9d15c17c9750817302635160b0fe8b954177f0d82d47b27b154c7bc49b",
+   "sbo": "22138d751394b751153fd4ed6d48a5ed81750d8d50aa1f446889c792c077b5bd",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/culture.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/da.lua": {
-   "copy": "35e868ddac55524736b999df3c8deb96e8843c120a1924c21107c5b175ec7d46",
-   "sbo": "7223dd5cd3e2bd00f00029f393704165827cb1f3ff13d59fe54ce33f35986832",
-   "src": "mod/StellarCoop/Scripts/ui/text/da.lua"
+   "copy": "3c62822d8055e3bac5d7fd61c5b76aa7b9f2be8cbe604e6337bb3f510b62a8ed",
+   "sbo": "2dad4bc87d40081980cbcbd3ce86db8e226b78bbd5212963a441d26dd0477a52",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/da.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/de.lua": {
-   "copy": "591f0170339e04fba5f538e71503d0fadcf06fa3b6d2b749e148bed175eadc28",
-   "sbo": "f30c4d449ca47ac07c79976ff8fbdd2ce5f74b90326c3548a008bf280f3cc28e",
-   "src": "mod/StellarCoop/Scripts/ui/text/de.lua"
+   "copy": "4ebd102f7b99d77bccc1f137f9db31812685c2f697d840889d97ac3145016e7a",
+   "sbo": "e82a8323bd990b635d8f1c7dd30d4bf1a0e55cbfe3efc4feeb9242acc14ec611",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/de.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/en.lua": {
-   "copy": "ebe0d8aa5237f7b49e876cb003053ba3f91a147e9328b3df211755d198db950f",
-   "sbo": "394e273e2372dff40d0e49fdb47dbd9919c54da89bbc9f19bbaf1e9e5e868d61",
-   "src": "mod/StellarCoop/Scripts/ui/text/en.lua"
+   "copy": "b4b3a91bc70e473d2d52b0b74ef0979958509e3b1b3589c09173f451eb4f4402",
+   "sbo": "398819b6417abc3d3ce8f37c869f1a32365571c82b814b25507ed7e6c40ffadb",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/en.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/es-MX.lua": {
-   "copy": "284220751eec837540dfbc9c40a88950d9e9d87bf0d7eeb894d5927d967139cd",
-   "sbo": "8196c8d1370fc8c53282c005c996748955fa3e490396e68fafc2392309641534",
-   "src": "mod/StellarCoop/Scripts/ui/text/es-MX.lua"
+   "copy": "49020ddf5b399cfb428a33d87cb103c745e1344965062dcc7390e5c3f6a894a8",
+   "sbo": "560e254538853a5807f06df0ac1deb8edf3a8da7dae097c503878a94f95eb44d",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/es-MX.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/es.lua": {
-   "copy": "8376d9d46a707f33748185b3f2f6b0594acc8e2c09c46076727d520d01f4e6c4",
-   "sbo": "7b55594fd70d423728395962e4a0c83104b8bb60b57e78a90c6fbacf1e6bd98e",
-   "src": "mod/StellarCoop/Scripts/ui/text/es.lua"
+   "copy": "2e02346a5417f7a196d6f01a20dc3263c3c9f495048357c676c2a85eda42f533",
+   "sbo": "9b72faa0ccbde731c9254b28e55b30389aa98e6e749424771ca6af9d70e5cc4d",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/es.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/fi.lua": {
-   "copy": "2aea907f7de734e3f4aa8e763268afe30c7ddc5ea203082ee086857ed95e7c46",
-   "sbo": "83f38d59f1ca4407d270565a23d45340288468d8c6901552c3e6066ac8b54a43",
-   "src": "mod/StellarCoop/Scripts/ui/text/fi.lua"
+   "copy": "6452e9de3e3d4f21f552fd4d20f577bf0015ac73485d7752780a14012557b42a",
+   "sbo": "3d9117c2e090c167f619ad817d37765f35d8e96de64d3c260509cbe5728aa07e",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/fi.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/fr.lua": {
-   "copy": "e1090c0e5768e51c23d34d402c9ae2e1c29d04e74da1086f6bbe7f43f8dd2b7c",
-   "sbo": "67995e55faf007c6e4f32b5626b1522c95705b254cfa8b86e844a6883e83cc45",
-   "src": "mod/StellarCoop/Scripts/ui/text/fr.lua"
+   "copy": "b9bcc2d0738124eca66048b0ee5b864be3f5a391528e643de676c589c0135af4",
+   "sbo": "7e8db6a38abd5c60d4c3aabd7dcd84856ae5714de1c0fe4f19b73f6cf0d0d55d",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/fr.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/guide.lua": {
-   "copy": "949bbc5a04656387eb4498ab21ed72f7a446b786edee6304d7ccf7ab018e0a4b",
-   "sbo": "3f1d48d58163756e259e043420f2b647bc74b52b1ac768a56df92c85dc5d8fa1",
-   "src": "mod/StellarCoop/Scripts/ui/text/guide.lua"
+   "copy": "bf2c89ece3731e47ecc6d9a5d26a1b33cca5664b777bfbe316943f369a47a569",
+   "sbo": "a6818cafd597e92f2489d8163fa0197d374e145fc6ff25584b75300d6e888052",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/guide.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/it.lua": {
-   "copy": "8cfa3f6183b907aa315d50bea0fefd4e8ee26fd5b7bce7577746d5462c0ce05a",
-   "sbo": "8f70e1aad717667b313af172ed045d358c9ce437128ddcfe761168eb0d1b687e",
-   "src": "mod/StellarCoop/Scripts/ui/text/it.lua"
+   "copy": "06a400a209cf3719f5a2c3d8a08a565a952c3b3288ac3542b1cff89c75833810",
+   "sbo": "f56e9b5b542cc78f03d9cf39136fe8874ffc0b2b39da9ca2b115936c6ec4087b",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/it.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/ja.lua": {
-   "copy": "ead45d3dcb81f3127376c1ee53d6b22f7ce67c32e618ab84507d8c5223bb0976",
-   "sbo": "58f08f45c16f10fd8199d77085e92f1de8e844fac13aaeb00a57821d4469e02b",
-   "src": "mod/StellarCoop/Scripts/ui/text/ja.lua"
+   "copy": "bdef7a13a73fc77fd9d83fca9b6b307b2802ac35833351387a9a4cc5c4f1199c",
+   "sbo": "b63b490434b05d20f2d5c497ecf461601d9d98bd3d5077b8cc468e05452de30d",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/ja.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/ko.lua": {
-   "copy": "50567cdba4067cc0cce8e3120efd5b207fc26e57edf9e5c352e5120537e2f9e6",
-   "sbo": "2aec8f15e2aab9c37b21752f426532d959e491f60481ad607be02846c8e77f29",
-   "src": "mod/StellarCoop/Scripts/ui/text/ko.lua"
+   "copy": "e819e0212ede15dd0b866178ee4ee3030af00a1b770e04218b2572cb4a7cce6a",
+   "sbo": "554f527baad30b2e600448df4e21f9a739726f0448a3efca95e3deabaf0f5248",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/ko.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/nl.lua": {
-   "copy": "ecd71da95d64c6dfbc691fd6a011b6d536cd6e60e24f9632a35d86082d4c0b49",
-   "sbo": "22477827b95ea2752290b98ef8ae866c5f50bce585d73e89802ecb7b58fc496b",
-   "src": "mod/StellarCoop/Scripts/ui/text/nl.lua"
+   "copy": "24d9647ffe03e3d080e8b909c25ed6f479f059b843df3b968c7315a1bacbefcc",
+   "sbo": "9a33a50e9cf430e3d3aaa029054167c943bd797a0df10a37ce413dca624d74a3",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/nl.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/no.lua": {
-   "copy": "5bb77237a0b520fcf52c3c2169d0219b0ec40419700f62716fa871d0addfa411",
-   "sbo": "191150ac418364e250361c90879f48e2d90ad48f5024c991a1ed97003f1b5212",
-   "src": "mod/StellarCoop/Scripts/ui/text/no.lua"
+   "copy": "e899cbcdc92909d4098cab296c47368e05b545066d0cb961e0a8327157f9457b",
+   "sbo": "f5f16a3e09e839f452cfcd2c58074aa61012a91363d87ae168c1c58c29f50951",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/no.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/pl.lua": {
-   "copy": "8cb9ccfab5cff16fcadc3b86ced36068ab515fca0874d06a655457d24d0f02ac",
-   "sbo": "8b0ae95fbaf1a99d05dc3fdabb553194bf8a723b0e796c5dc5f4bfea8b357f62",
-   "src": "mod/StellarCoop/Scripts/ui/text/pl.lua"
+   "copy": "4dc0f5e0337358b673776db214743c2a586ff358a4fba0dd98bcf8b527c3606a",
+   "sbo": "0573c072e30e7a797dc2809b0b229672e870bae8ef758ccd26cfbb9446aae71f",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/pl.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/pt-BR.lua": {
-   "copy": "482227add47ac8d074746dc2e63f1e0958fe1d5790cdf5561407790d72a26bd7",
-   "sbo": "5e6172a87bd51e2b3052c993cb6879c9a1d032911f1700079a355d778d5322da",
-   "src": "mod/StellarCoop/Scripts/ui/text/pt-BR.lua"
+   "copy": "c9c80a9bcd3ff06ef7e8c346fedff2d363e5ddc06ab548e223edb694bf93000e",
+   "sbo": "f823114f4206162d1e55e6a9054424fe1b39c76da52f4bb4701fd5b797c634c3",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/pt-BR.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/pt.lua": {
-   "copy": "f8d49f74709e60540bfeb39624d36262e19ec6315932dd97c92b198371620b33",
-   "sbo": "c1aed81a102a1dedd3139094478b6d4991f64bd7176fd7668acbbdfcb14e362f",
-   "src": "mod/StellarCoop/Scripts/ui/text/pt.lua"
+   "copy": "aaa414e4b17405666c08262d807527f522803abf7e198aad4020eec72dc9c705",
+   "sbo": "d2307264c25109e7d3b45d61ae49bf120e9e966e271c3bb2d1ebff22e48d441d",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/pt.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/ru.lua": {
-   "copy": "9e48ebf0090af6640c59736d5bd7a920409b1efa2e001996b9e580a26a2d4b69",
-   "sbo": "4a1b4fcc75112993ca90a514b05e4f14fc95ada3098fb51f31802fc4be405f33",
-   "src": "mod/StellarCoop/Scripts/ui/text/ru.lua"
+   "copy": "93b69b865e5d19668c55114c50d02ad95e9e0673aed98bdd3cc2ddeb609cb557",
+   "sbo": "6376cae57aac322466124b5b0c4997305cd851cd64393401210389da370e84f7",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/ru.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/sv.lua": {
-   "copy": "8b3baa9019cd02ae10c453dfd8ae5ebd33d6ac52bb2391396e68c029286e3a29",
-   "sbo": "46855924f2390947198aad3a3680d9f6da6709ecd5394d09d304e984d3abd5f0",
-   "src": "mod/StellarCoop/Scripts/ui/text/sv.lua"
+   "copy": "cf8004d6734f5fd86e2a9f2105126594e91109ba9f9d055e30da5b4017d02e40",
+   "sbo": "26259578d7c7f9fda7fc908f2a59afd18df52ff7326444153e1b8f9411edbdf0",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/sv.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/th.lua": {
-   "copy": "beccb7da3e6357391ec74d067055a202849a617ff72cae118b938b798c0948cf",
-   "sbo": "de36e7247c2eca6d36200f49ed2a8703269ba2b836c2bc51528bbdea35c00654",
-   "src": "mod/StellarCoop/Scripts/ui/text/th.lua"
+   "copy": "34ded3b282ce1cc0114fa822a46d1759afb771f589bf194f366f5bed9d41b5f7",
+   "sbo": "b1b44e77fbf493a9f9ce44b7070188c60084addcc22b68fcdcc8255365f08409",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/th.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/tr.lua": {
-   "copy": "c10f84f63e096646d551af5a47b505e611bd01434cc16d96755a46cad19501e4",
-   "sbo": "2188b8a1b0caa2d52fa9c0964bcdd728c392187d3db2c0218d1c90accfeae713",
-   "src": "mod/StellarCoop/Scripts/ui/text/tr.lua"
+   "copy": "284ae30d4ef210a91ab3e933f2c656613c0038180784fc25e4615003c24e8d3a",
+   "sbo": "91af6a577e945016837267d60a3720cad86daf977e7b1b751fea94c9911cb176",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/tr.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/zh-Hans.lua": {
-   "copy": "6a194cca190cbade67ad9bf63b217ac3904a05dd4c7cced175a06aa20886adfc",
-   "sbo": "60917865edb8108125824c0e7e757c7cdc25aef1591b01fd5fb7d2612aa26d5d",
-   "src": "mod/StellarCoop/Scripts/ui/text/zh-Hans.lua"
+   "copy": "bedcd520f6ee3541f91e1139ab54d718209fb22b23a945c5e391cf383143ea81",
+   "sbo": "4a6fe2445acc7108a3feeb9f473d065a1bb1056d1a373a3b9ae7bd7f1d3cc903",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/zh-Hans.lua"
   },
   "mod/StellarCloset/Scripts/ui/text/zh-Hant.lua": {
-   "copy": "5c48f76d539becf042da93c507ab0d5dfc72bbb5ac97fd5a34d5a6efc034288e",
-   "sbo": "66a0f60dabd5364a049186e56672ca21d779ebdd33148ac794f4fbbb7748e50b",
-   "src": "mod/StellarCoop/Scripts/ui/text/zh-Hant.lua"
+   "copy": "4f6701d6e10c71c24744fa740a74bd465d22c097e4e1bd0133306f1e61f7569a",
+   "sbo": "1332716889d0d5f6eff10583a1bb86819df6c7074b50deaf1c16f7ffa882d380",
+   "src": "mod/StellarBladeOnline/Scripts/ui/text/zh-Hant.lua"
   },
   "native/src/closet/equip_hold.h": {
-   "copy": "97db0251c6c78bc77f178eb8309549f22cfc2c017269f54db7a70793d2c98d46",
-   "sbo": "51c647f22ae8d9c1e60315d6a4fba5854ffb9db979a9b8ec21f52313cb810487",
+   "copy": "e48a8b21b86c5da91ef2589280af113afb367b94f0478245af62205bb20ba193",
+   "sbo": "45e966d972d41278bd0b2b1eda972e5d97f1b92ff266af8530c93c06b65f053b",
    "src": "native/src/closet/equip_hold.h"
   },
   "native/src/closet/equip_hold_game.inc": {
-   "copy": "1e44dae60dc03f29f73c953ed066ac67574feb5092912a01e419b28f73720644",
-   "sbo": "c920d2a098be011f99d6e52e5041dacf209921b386ae766bec823a0593a75972",
+   "copy": "19720110dbeecf81bc92ab24867554e4eb624ac83e0c565bd4bef56bcc5fd49c",
+   "sbo": "24f02a06b19f61b20d57349b810cf653f721d54562a0ae00cd635dc98de56b58",
    "src": "native/src/closet/equip_hold_game.inc"
   },
   "native/src/closet/keys.h": {
-   "copy": "1772a96b3f4790f3f226b5cb9e9271703e725eb9ae74a2e9ec8255b5b1022b1c",
-   "sbo": "aa93d0b3c3de343c71f5bf11c58c5de5bee8005e7b83786b62ee9ff31504c299",
+   "copy": "f73458d46aa01db3704e54dbb4c01a87ac7d98cda174aa86aca65e6c028b052c",
+   "sbo": "329fee944069fbaab02c934efd080a3b4efd2958a064e98a0d1578b717c5569e",
    "src": "native/src/closet/keys.h"
   },
   "native/src/closet/packs.h": {
-   "copy": "cf14189da03f0d1c27c01341e304bb5748bb7b2f2e4dc2fbb9fa1ca6be54d5cf",
-   "sbo": "9da8b1dc90d7de234effe9c0c3728c32f6b3fd667805d6b7ec29257ca8058343",
+   "copy": "0294ee4ce8ad7cc14a08b6d92449cc666b46713a888ed233e05dab2507b93064",
+   "sbo": "8807aa813f612f6abcda45e8dbd6a5b79ac43df1720eae5a55007f4ac6083949",
    "src": "native/src/closet/packs.h"
   },
   "native/src/closet/pause_open.h": {
-   "copy": "458adac15eee9f83e09990508e377197dc4c3ea2c67fe09a81d106cb52a6fcba",
-   "sbo": "6dc87ecf671ed9c3f30ac0e8b751ea93b50124eb9d89f521441a45968f4cf369",
+   "copy": "8ad14ff1ceb9f04b6878afb14b40b844f04593d8fd8c09a6638c427a30240216",
+   "sbo": "8ebd9f48a27ce5a886f73f9d6d6c167dd90ae02fd5966b429354d0c8b1fe0f8d",
    "src": "native/src/closet/pause_open.h"
   },
   "native/src/closet/pause_open_game.inc": {
-   "copy": "e7ab7e63344300370db903b33bb4a1fc5e6fd8ce0f3a926b0aa283e9c9a6a380",
-   "sbo": "d23b4fa925775fbc6d7bcf9c96a97197a6b08cacfa68382dacd1df60923ca019",
+   "copy": "d07082ecd321f26f01885332c170eb084f0aa76e714dbb9d44e8d620b69ad58a",
+   "sbo": "3ec1e94da9b82beee19be2b17711098a6128fdbecfe7d9f63e58ec034102edcb",
    "src": "native/src/closet/pause_open_game.inc"
   },
   "native/src/closet/sb_equip.h": {
-   "copy": "e49df4e91296e9bf6b5f99557e20ea9ceeb09a83f111a3903e4f996bf3378e0f",
-   "sbo": "ad64527d021ac329e1305b11755e87fae1e7e9b4b38e46833beca15dd8896538",
+   "copy": "44fe4aa0b182177482781606ad901325db71ed627242c3857cb1f518cf5d00a5",
+   "sbo": "20f319e1da1cc1f38f25f19f068d20452994bfca8e8bd666ad7c8555ba813d2f",
    "src": "native/src/closet/sb_equip.h"
   },
   "native/src/closet/sb_equip_game.inc": {
-   "copy": "1308ad7fdcca38768c1c7fc0b887335c1db1a157a2dcd48a3b89297bf81b0dfc",
-   "sbo": "e1f715b42df9fc9c7eb323cbd1752231ca4ffb7706c72f6d3e750e92c6526d05",
+   "copy": "36acaa70304f6dead65e0e680ae7dde379c958e821a9f33d90f0860a176b8f98",
+   "sbo": "62def00494abac6297ac2be67ba2a2b0baf9e1d5af18288ac3b463a076d1119e",
    "src": "native/src/closet/sb_equip_game.inc"
   },
   "native/src/closet/wheel_game.inc": {
-   "copy": "54a7815cee02a65952dd25d80085eedb884194d220ab2edb98d5542ffec320d7",
-   "sbo": "5a642fc2a3772b80b58da4fde48c962aaf69a0a9bb4448d0b01309638571e4f3",
+   "copy": "272c197898153c95a3a8e1dba9f419084272a72f99ba2751f4e44ec07725ab3d",
+   "sbo": "009065451bd6e4ad1a24cf76e285b0ddc8e03dc466f6371f3284739fbaea333e",
    "src": "native/src/closet/wheel_game.inc"
   },
   "native/src/game/memory.h": {
-   "copy": "8c1aac5173812f8672076321582c70b5ac9a7cb07a3b9cfe5e657136d5d5fd4c",
-   "sbo": "3e3d2363c5b476d3c9dcbaabbce73eb90b8d0c754a86d63cffea0a154af05041",
+   "copy": "de466a96b90a9932654874beb3fde37e9a28a5941cc778b1a41499825918c76c",
+   "sbo": "8b1a80a0055e6d7e45943c8d7d27c8d979e40531f547499dc7c500fe05b24ca3",
    "src": "native/src/game/memory.h"
   },
   "native/src/link/pak_list.h": {
-   "copy": "e54e9e6533f8dca3ef77cd685cf54c9a5c3018cc90e1643782d282bdd46045cf",
-   "sbo": "e971d08c70de7656dbf2ce1514c200a97bb17514bc3fa43e515bbb5543dc786c",
+   "copy": "7a36ec81a92e92685d927df280f46753248a1ba233f1c5c97ea6dbd29567c53b",
+   "sbo": "e8e1645c21c0b6fa0f43bc9d68e6f7e800f9d485587918f940f76bd3d17d11a6",
    "src": "native/src/link/pak_list.h"
   },
   "native/src/ui/pad.h": {
-   "copy": "9a9a514eb4dd6f6431288b0ee126c480acddeb61a915aa414270ace3467a6801",
-   "sbo": "22108ad9011b1f175a879f79eb76adb70463e19d8f62891887982d555f72079c",
+   "copy": "51b0385036bb253d140798d9805c9b3c0e1499cbd5ed87999cbad89d63626116",
+   "sbo": "ac9695c9195f941f69bdc2aae93c04bfb5dd7a7fda6be3a690ebaca65fb2668a",
    "src": "native/src/ui/pad.h"
   },
   "native/src/ui/pad_game.inc": {
-   "copy": "f32e3a5445b806c9de8a62167d762a4a294b655756e090af569d6cda32fe3611",
-   "sbo": "dc50110a87c1b6e5bc70703dae0a9d2bddbdb4a560f2fd69ca8241e4537499ab",
+   "copy": "510bad5c5d4fe44b83334af8d55b512e65ccfc96f4e30824359fa4a7b24c3b57",
+   "sbo": "5cc4190e8a76a410be661a7f0a6bf95b3efe1a065fd5ea5d3f542ecedf15cf97",
    "src": "native/src/ui/pad_game.inc"
   },
   "native/src/ui/pad_worker.inc": {
-   "copy": "d3e5d635f90cacc38161e3134b0b7ee35c3cbff82ad55c66d0dd3c62b409f680",
-   "sbo": "96c5c49499e911ed9a5ea2b63af0bb15aef6c9757c89975f0fb70640b42c2e01",
+   "copy": "f3dd2fd7fe767ba7b839cd6800415508a9d333f562b5c7810f1ccdeba17aa1b3",
+   "sbo": "c94805433a8a4e2dbbda501bc69600352da0ea966593bc326e9960936cfd724e",
    "src": "native/src/ui/pad_worker.inc"
   },
   "native/src/ui/pause_tab.h": {
-   "copy": "0680dbe77e6bd9ab2976a788859f829a0f22f77ece4e20b902296c89dabcd561",
-   "sbo": "e2b1ae0db10121a5ff1d95dc304af1b76b6180414143cd31b8813027ac3ef7e2",
+   "copy": "d9f92421f0baa2bdfcc45df52f7d67ad02e8d98949b0abdb5fbd1416591768be",
+   "sbo": "ad6569d22720a0a562587dc416982b8bf71c7bb28ffb5c9ae405948b21b45ec0",
    "src": "native/src/ui/pause_tab.h"
   },
   "native/src/ui/pause_tab_game.inc": {
-   "copy": "8782137191752352bce6cf6c3bd624e84e7df02b2b469df54d673b9050f0957f",
-   "sbo": "43c16faec12d1c275a8999165d23b18a74bb03d89e58897de9683444f440395e",
+   "copy": "0ca65761d26f0d5fba5e065c3d5dedc680202b04576b0d78b0712dc76e9551ab",
+   "sbo": "dcfe24415ed4f5faa56f910d9c12fcc9456ccf1aaa9fe8cf1cc5d52cabc3d2ce",
    "src": "native/src/ui/pause_tab_game.inc"
   },
   "tests/lua/closet/cache/index_test.lua": {
-   "copy": "64d007251e38b6874b9dda554dc4f670ee4ee7eb45e79da46226dac94f1f2b39",
-   "sbo": "19b4289ddeb420eaeb20519f8c6025c96680091e975df28da3b1d57e4686147d",
+   "copy": "f2f1b52ea036d228d46f26260997b4ddbc04f366b48bc9dab20cb374db57bc63",
+   "sbo": "9a23403b9eeb4a59bdcb64788ee7c994ea0e761d6536433b8bbca062108c4135",
    "src": "tests/lua/closet/cache/index_test.lua"
   },
   "tests/lua/closet/closet_test.lua": {
-   "copy": "54831a94df0b23385c50c37881f1a726deac4418bdab666b8a404b1132eda150",
-   "sbo": "95a9d89d3dd4833353718742c78c3460578bebcd981eb85e67c0fdc683093349",
+   "copy": "82d306d5e10e778e6d88e0c77ec0437b81ff7657b34f07eb14405dc88880ecca",
+   "sbo": "ab5a7ee76f74c018b6461af1788441643f5f4073624b118c078827e4dc058d28",
    "src": "tests/lua/closet/closet_test.lua"
   },
   "tests/lua/closet/cns_import_test.lua": {
-   "copy": "0a778888788f9a3d9d880289781d71d4c661746b07460501ea3c5667a3c5a043",
-   "sbo": "6f13efbf35f02af8f6f3d1c359e338144888cff77a9a82bb9c06b3f4e67d9459",
+   "copy": "6a0501379990bf697e4dce31a58a135df711476556fa25abb4b64a83efff8b11",
+   "sbo": "0bf1a64cc98ca16ccf9de5eb790205ba6cf4955c522035e0adde71bfc0a77261",
    "src": "tests/lua/closet/cns_import_test.lua"
   },
   "tests/lua/closet/colour_test.lua": {
-   "copy": "67082ddfdf0d3156862c4a7eb8842ba9931b3c1a6042994b4779749ee90c3b39",
-   "sbo": "8eca5fd2ad5056f1c9f5697f8357410b7f9f544feb628731653472e354e3b1f6",
+   "copy": "39a435826b2c6c6572391b024607cd0b2fe2c5592368053a74abde52a507000e",
+   "sbo": "03d93af13201b5124e36f94de322512430d460d1b796bfc448df917401988c73",
    "src": "tests/lua/closet/colour_test.lua"
   },
+  "tests/lua/closet/compat_test.lua": {
+   "copy": "1c192d313fa72d7fc0fac69567ea8bfdc1c9c1c9e9a0596518da96a284ab9141",
+   "sbo": "7e423bcb773c072b9c41acb5198c64d06d7ced24c4402ccbefed7c766238f3a6",
+   "src": "tests/lua/closet/compat_test.lua"
+  },
   "tests/lua/closet/comrade_world_test.lua": {
-   "copy": "eb39c16041009b397323e22d4fd437106cc26341df5bbc2416575132b2398230",
-   "sbo": "58510dc6c166ca0d61e2abf916ce26d2c1570383ff25727095dce215f4f948aa",
+   "copy": "79b92033ccb39f98de8e8014598e0d76ee95be44d3132c7a8943b2fb970a9e2e",
+   "sbo": "ca93de106ba401b86179b5527db3bd0d3f538750df92b8b20a2933b62bc15dc3",
    "src": "tests/lua/closet/comrade_world_test.lua"
   },
   "tests/lua/closet/dress_test.lua": {
-   "copy": "008752cfd2a0820e7425d0acf4394915740f14e3b733605303aee891ce2f10df",
-   "sbo": "6f415a9dee0798ea9cadf3881d1869b19b333d9c1c1118c52e4b88ddadccaf9b",
+   "copy": "9a0b96f1bb51c8d9f35bdbb81194997ce6aff9f82e8833e1f8ca083215d3f570",
+   "sbo": "8ac9cb72d1a0323a821261dda8ea6492a75366dd715bb7f68740b657046e28cf",
    "src": "tests/lua/closet/dress_test.lua"
   },
   "tests/lua/closet/equip/buttons_test.lua": {
-   "copy": "7669dba15df97218fd13f03b5ac7e49ad21f163cec1d6f7c5427ed8bcf362192",
-   "sbo": "3bc58aceedc0d2760e6c5f8279970c8c21a47a554717714b5117920551971b9b",
+   "copy": "6e10d0ac6be3a350da3a870abe717c58024fc670f02081d574a31c3b81da3daf",
+   "sbo": "fc4ce1a80cd3291e17f27c4fe7533186b88faaea8bb567d0ebd3862bd8b570b6",
    "src": "tests/lua/closet/equip/buttons_test.lua"
   },
   "tests/lua/closet/equip/camera_test.lua": {
-   "copy": "d82ea1f83b149a3b579babdda42e1e64080420dd44100d808c2df139ada39f7d",
-   "sbo": "23b09c97c3ee1500a84dcd776686dbe22232389d9688002a812c1ad44e3e49cd",
+   "copy": "8a75231fd383e1723f4789e240bf374c080f134f8482428b9476fd33c40f3a06",
+   "sbo": "e5cf7aca0c772e836b1eddc8c0bd8a66b0b245dc8e5f67031f257546cb8d18e3",
    "src": "tests/lua/closet/equip/camera_test.lua"
   },
   "tests/lua/closet/equip/fakes.lua": {
-   "copy": "557768a312099507849da6059de79ce7f4123dfa9b1e9547e3d1d4075e930a80",
-   "sbo": "ed871f46bc32c475ab87727cf737a60d4c4d003c7eaa0288b50d328f1e6459d7",
+   "copy": "09a21b246711d90750e4e1d9d3f1e2f13006582d34856250948a0cb6e52e61ed",
+   "sbo": "1cf512c2fbd428d93453f3378433b12c41d23e398cc5151a3de90b060dba1e1f",
    "src": "tests/lua/closet/equip/fakes.lua"
   },
   "tests/lua/closet/equip/frame_guide_test.lua": {
-   "copy": "cb41f0552b25a7b7aa87ca2e4a80d25d943e038bcb816fa2348edcbfd77bc917",
-   "sbo": "cd4a92490329125213ed96e2d5fbc5af890e073765761d298046c58f31b96ac9",
+   "copy": "642b5a0b3e900ed78aba92d26fe26126fc3d0041cf26ee7becde3914c612766d",
+   "sbo": "2ca98b606142e62884fb925c6cc729584cd4d9df18406d1b0c82faf3f50cd309",
    "src": "tests/lua/closet/equip/frame_guide_test.lua"
   },
   "tests/lua/closet/equip/hints_test.lua": {
-   "copy": "46df891afc13f4983c1620472e5adb4a28ce687364889f7b42b28bee2eebcc16",
-   "sbo": "9a16987f91867ea6158ad773a8b0f542991610ed24e2803bf57e13437c857747",
+   "copy": "89ac4d2344da9190f4c4b0352e5c0f37d2b6c0319c8670ae7964f2a295d79cca",
+   "sbo": "ed4cbda11370caa2df9a3f0cf4c9b885992d9f51b505a85603563887f07bc69c",
    "src": "tests/lua/closet/equip/hints_test.lua"
   },
   "tests/lua/closet/equip/icons_test.lua": {
-   "copy": "ad48efbf377502cf6f1872c4d36a97645ada5340d15c78ba28d397299866786a",
-   "sbo": "4dbc1ac29eb204028c3431dfb03b0da8665d293d1f099f66d6bd698ce1fad388",
+   "copy": "364621143107d83ccc6783f773247f324b44b1bb5820c2b637ddcbd8ed92c44f",
+   "sbo": "5ad8f1d7bf054a9d85114239a55eebb0c806923e8b372a86617616ccb60466cf",
    "src": "tests/lua/closet/equip/icons_test.lua"
   },
   "tests/lua/closet/equip/layout_test.lua": {
-   "copy": "7e42ce2647d0af1a6c59c5ed500935ae53650b7723054dae0edf44225c31ec63",
-   "sbo": "fed2e48b508d7878cf1c0182c209737bc610e8cbe9403c11cd3fb17ff756c3bc",
+   "copy": "601edd4347d9abd261c4d3f2b0af35d35c1b80e298661967e1cd3be3ef3c753b",
+   "sbo": "ec4df7948d99f1dc264b19d4d15e48b4361982b81ff6aae7e88de844d2ad6cd3",
    "src": "tests/lua/closet/equip/layout_test.lua"
   },
   "tests/lua/closet/equip/list_test.lua": {
-   "copy": "835b63839b561f5b9bc18c2f9654b4c75f6438c07a78c308314595d8852c3ae8",
-   "sbo": "90c45ea9229280e8c8bd66fec35412f8ceb84cf4916003363f5360db738efb1b",
+   "copy": "37afe9dd00e25b94cbd8fe2b57d1a0b075bf0e9e631093df9d8c1d86203aeb53",
+   "sbo": "a7fbf5e3b1c540d6cc44f320b4a024ef08653ae360e14ec344e7922d120c8df6",
    "src": "tests/lua/closet/equip/list_test.lua"
   },
+  "tests/lua/closet/equip/mirror_test.lua": {
+   "copy": "dcbddbf8b544652aae1e9e6fed2eb953f700f6d96ae38107cfa094767c75e021",
+   "sbo": "ca8212913304fb5a2284ba5242503aa131050f84773ccb7ba6fb1ff5321bbfd8",
+   "src": "tests/lua/closet/equip/mirror_test.lua"
+  },
   "tests/lua/closet/equip/page_model_test.lua": {
-   "copy": "96f34a64e6b004ec42cca17afdd6ce79971603e8192a2849d6e1c61e0575e92b",
-   "sbo": "531bfccde27593a1daa378ac7c162bd7f0514e78020201cb39372b22732c7ef1",
+   "copy": "c389250dd3f0bbea5f786072d25a580ca5e03bbbd9a398fc30b36014416e9f4d",
+   "sbo": "f5014cb4569eba6c55cab385f71bec4326d65b69129ab706972232f71fae159c",
    "src": "tests/lua/closet/equip/page_model_test.lua"
   },
   "tests/lua/closet/equip/page_test.lua": {
-   "copy": "d3e8f5c9bbed3a50e16dd94d4ae5593854ed8a50c65b412d64586ee443d3c902",
-   "sbo": "2e70c6a92f8dec666e68d2f2022d0e19ec84b871554ec9cad407b185c6197972",
+   "copy": "15a44d8ed69892932c7b309995d307f96a8da445bfb4b28ee95d4156c9e2243d",
+   "sbo": "c66fce195a3f73db443decac774f24fd36b3bb473c1c195c01392cb5bb240169",
    "src": "tests/lua/closet/equip/page_test.lua"
   },
   "tests/lua/closet/equip/region_list_test.lua": {
-   "copy": "03118e37ef71073f77b666c152cb3d48ec4e63b72300c71a8271df068ba66140",
-   "sbo": "1b725c7bc0999f0c0d994ceaca0934a7eb8884daf5f42b4fb8e09d4f09253fba",
+   "copy": "8505933137c6c5186d19384e84a30a3c9f9a860b02781095cf1cbf6154675e17",
+   "sbo": "8b3efd0029f425f3a2f18b460c5faef60735d6d7657258e447856aee4cdda8a5",
    "src": "tests/lua/closet/equip/region_list_test.lua"
   },
   "tests/lua/closet/equip/rows_test.lua": {
-   "copy": "486705b28206b3b00132b84580b93d470954502ed1a22402bfc85b8f4714a4af",
-   "sbo": "217a1ae8b0ec5429fc4201eaebfd19995986487229fa31660932f95ddc2c53c7",
+   "copy": "ae7a8bc44f8ba46819d6e64b6935a6de5f0d0619e144788f423cf42be201cabe",
+   "sbo": "e13b6a5fb3df3a243760455e8f5f3b8fd61f2e1df248b7c5cabeeb47035119ec",
    "src": "tests/lua/closet/equip/rows_test.lua"
   },
   "tests/lua/closet/equip/salon_test.lua": {
-   "copy": "5b8336f0212eb273e437245ef408594ba1bccb5bb1442e5d38393c9511791468",
-   "sbo": "7ef01de10033ce1763b19ac4235fbab832ad6cc290c280eab48b6a819f53d390",
+   "copy": "0e7a10354777627f46de2b503421bfb7ab09381ef389425a7f41104600bd2eff",
+   "sbo": "34c04cf27ff2249c7de34dd0fe192ac38a8e14ba9ad1c129690d3265a6a19af6",
    "src": "tests/lua/closet/equip/salon_test.lua"
   },
   "tests/lua/closet/equip/sb_tile_test.lua": {
-   "copy": "ef4d1eea1e9d940741243456b5c975597877991bf984a5cbcaaf3953c3fa17e7",
-   "sbo": "e6595aa6c5e0249f31b4fed6c0c1e90243cc4da29c932f035cac987a967f6f3a",
+   "copy": "9ef0a1ae348c051582147fc9e00597481adf352d8853b002d9a06d2e1e787669",
+   "sbo": "6bc344517951268308a335ab82b477ffa60a1d791e4feba2c9f696c92ecc815b",
    "src": "tests/lua/closet/equip/sb_tile_test.lua"
   },
+  "tests/lua/closet/equip/search_test.lua": {
+   "copy": "1c588ff9328a4392e4369fde5384d53176f4b1ae70c6444c2b36bed93e0597ba",
+   "sbo": "ffdb23069cc5f94e659b8a29489c2115461f0bdae76afd048ce4186b7f8c9e02",
+   "src": "tests/lua/closet/equip/search_test.lua"
+  },
   "tests/lua/closet/equip/studio_test.lua": {
-   "copy": "907e385b9a9e9e5fa31acba3d91c0310f9ab137a208087c38076e53dbbb775af",
-   "sbo": "03c3d4255e2e1d1145e9ea932a6681fa4bc8bbc91cc46190f017e1b63c46d8b7",
+   "copy": "fca1a245bf973a0b5a81136aee48ffcbe4721c5859cae071b5adf8f7dcd40a57",
+   "sbo": "a90d7b30c73c06746cc87f8a1770efaa4e1af904258e10761c6065cc67921d91",
    "src": "tests/lua/closet/equip/studio_test.lua"
   },
+  "tests/lua/closet/equip/turntable_test.lua": {
+   "copy": "e8aa3a80bd4d7fb4bfe974dcd98fbfe0a9c36f7765ae7c4aec2d49473d79a681",
+   "sbo": "a7118367143bcc1428bd6b8b4d528e99b5a60af41fb1d5987d93a50276b9f0bb",
+   "src": "tests/lua/closet/equip/turntable_test.lua"
+  },
   "tests/lua/closet/fits_test.lua": {
-   "copy": "7b8978fd083b4dd7b7e8433b28dc9dc2e39215d6c219aa5b6d76139c358993ca",
-   "sbo": "bfda9a3d66f99c7e4c5ff59e7ecc72c442265c2d9d49c0611478fc4cc70e7571",
+   "copy": "6207688d34bb8ef7a49cfd2b5729d1f274590b8ab38b21426c03fe14330114f4",
+   "sbo": "260da530dafc7cabf020109cf5d689f4a97940404f1bc9ba12eb6586a621abdd",
    "src": "tests/lua/closet/fits_test.lua"
   },
   "tests/lua/closet/head/made_test.lua": {
-   "copy": "96b5592e4d34e7450c9ef5d6f0cce10b9b56e9a932b661c4f380e443b425635e",
-   "sbo": "10dfc906a32a462f6af2dbae750b7b9c1a436fb7ac3cbeec0b5621c74338369b",
+   "copy": "fb9f741d85a5fbb06f9a5cca477886e4d58a1fc9bf6174dcb2c67de1cd924de3",
+   "sbo": "243f7cdbea1fa9f883f9359e24006e494439871e8221a371e1c4fc97ef9ff90a",
    "src": "tests/lua/closet/head/made_test.lua"
   },
   "tests/lua/closet/head/parts_test.lua": {
-   "copy": "1b31679f38d489496da0bf3c6caa966ae025819b9eed9299e3c88945ce98fe22",
-   "sbo": "548321b714c5d26b4de979b4cf086cb845d52012627485e4a54a30a2b5679139",
+   "copy": "e9bc0a71db09635e5b66a460758d558e3983a3113d247d652b42c2de6612af35",
+   "sbo": "15ad99b402afca8c5451c987d23385a7a7dc880c9a16ca8696960d77f735c423",
    "src": "tests/lua/closet/head/parts_test.lua"
   },
   "tests/lua/closet/head/stock_test.lua": {
-   "copy": "d3ac1196e8295ad5a3b40a461e5a738dfe66136e6041b4823a341d496c3e5eb7",
-   "sbo": "c9e3f34e22b199cdabff4ce76f3c77873d4aaf92dd809ee87c75aad948bc4b3b",
+   "copy": "db5cef6562259308f9bdee7e3f3801e9e4b2ef6f4fa41ca7fe48c686c8d4c1b1",
+   "sbo": "621f3af5de50ca4bd2f9424bd081dbbebc50dc1ad0708e7d1861ebe6753e1ed1",
    "src": "tests/lua/closet/head/stock_test.lua"
   },
   "tests/lua/closet/head/wear_test.lua": {
-   "copy": "49a5bafeaa72b0218adb639ce8b620a949fc2440bab65e580ae8997994f0c2dc",
-   "sbo": "fa8a21da201b2e6000a896265bb0c16759bd99e877c5d78cea88e4395dde12f5",
+   "copy": "f2f6b819335e00a920542fdecf0e6fb0a105b78e4f1e0d2b3cde6a3cd7178388",
+   "sbo": "3df14c6d553eb4d626bb426065a80fda44678de3f4e14b508c67da590b77db68",
    "src": "tests/lua/closet/head/wear_test.lua"
   },
   "tests/lua/closet/helpers.lua": {
-   "copy": "bafcc4dcf489fd800f683f7d50287e6fe469f12ded69715640e2c116e31072e6",
-   "sbo": "f957b946af90c8ddf19e70240ce10e4adf2a2367b44bbc3d1fa4eddb49fb29bb",
+   "copy": "2aa72a28b839f1faa61a042dd70114284ff5d3084ab4a70c45bf68ddd76d8f23",
+   "sbo": "0d5179af34a5203f217b0ce51327ab74db583f1c37cb05d96e49066d774553ad",
    "src": "tests/lua/closet/helpers.lua"
   },
   "tests/lua/closet/json_test.lua": {
-   "copy": "512179215e37003f3cadc68c42d425cc9ca0626d05afe1dba4c438a7c57ed8b6",
-   "sbo": "03cd559ead49766b6cc8449ba895dd19ac74f2f68de3e05e5cbd4fb4745afe5a",
+   "copy": "ad53cd1239309b57d2f4b5b8c2c86d438f50c080e881f8c2dce9334cc4152df1",
+   "sbo": "5d77b54f739292f24e948db05d712ab4abcb4eecb47728376c5946617edb6239",
    "src": "tests/lua/closet/json_test.lua"
   },
   "tests/lua/closet/model_test.lua": {
-   "copy": "2d8820f088de79c08b31e5794b20338bdec6a4c18e9f3e23b1eb52fe8141d140",
-   "sbo": "18e603a921bd118278e527d3804f05132245d7da2186550eb38fb72556a9c8af",
+   "copy": "ee379c22b91702bbbf4ca0ed1141ab2faadfa2fe0b1f44dc1d4e8775bda6f418",
+   "sbo": "3bca5760908af3df52b5192f7c9b266cbcd7eed23d9dcbd115059b8723d545d9",
    "src": "tests/lua/closet/model_test.lua"
   },
   "tests/lua/closet/native_test.lua": {
-   "copy": "ad29d4044099a8f6ef5e3afa5c6e5b26c5898494ad4f352e762b0a76053140bd",
-   "sbo": "e3cd6b37a291c389c7f3dd3ad1a5dff9128fcd2c71f7ffb8d095564f60b1b248",
+   "copy": "88bb3987556d317f9125eddf00c22871741eda734f86e6a017f9e259a3ccda07",
+   "sbo": "8bcaacc64be7234f1882813d024fefac6a9cae0c5f72f8dd84a41fe15fb3f3d0",
    "src": "tests/lua/closet/native_test.lua"
   },
   "tests/lua/closet/options_test.lua": {
-   "copy": "456c438b558b60a48d84db8938a49df0a22f03af788009f87f430d832dca5878",
-   "sbo": "f4de1ff35a4fdf6d4639a2cc6b22d43bf9e9ee0cab6e8b600e9dc8879ade59f0",
+   "copy": "2f6d3667457a343c008f077133979f8520011e9850f8be0f6145ee9fc5648d5d",
+   "sbo": "49607fc588df043c1c0ad5ec07e38a52072c95f7d3e315d695a82627418cad25",
    "src": "tests/lua/closet/options_test.lua"
   },
   "tests/lua/closet/pace_test.lua": {
-   "copy": "8a48b474df0161488ceeddccf15e1263537e2f80f546b8a48c1b34a9024bfd93",
-   "sbo": "479c48ea278f1c3c17a01b2b6bbe9de973e780242644fed2c0a182d8c794252e",
+   "copy": "638b7190164f716024d6af23d8f0a697ba8edb94a08882bb488c097d1a615e21",
+   "sbo": "c0ecdc9626cb12d7c6c6406253b13fae5772c7723ae22bd13b37cbfa03736755",
    "src": "tests/lua/closet/pace_test.lua"
   },
   "tests/lua/closet/packs_test.lua": {
-   "copy": "5b8fd79d6da82873a99b733361b9ad7e9152120b78e2b0776c76e1a6a1ad865d",
-   "sbo": "8cf30b231e7dd26ab6b7ee6617461887d8446889d04c75bc53316df8287ffceb",
+   "copy": "d7a67d60f680f7a8584d8a25bd7e57f8bd3790b6a603b8c0d322815a74192ed7",
+   "sbo": "7fde6f71d30d8cd26751c62e6fe5890f59f4bbbe1fd7917b72e871507888394e",
    "src": "tests/lua/closet/packs_test.lua"
   },
   "tests/lua/closet/pin_test.lua": {
-   "copy": "eca2807669156d09b3dd023021d87a61127ac0a0229bad149114d930857b4dd9",
-   "sbo": "da304a3fe2ef1df5be0ba65cf444d236fb569dda70d23bb3e315b29467696ac6",
+   "copy": "9d3178e963774047c6a2a185db8c3c7b644638feff6cc58871d26244b19b1df9",
+   "sbo": "ec3218013b99ab84cd28765d8351f6c91dbb71367450dc4b8eba10f58979a033",
    "src": "tests/lua/closet/pin_test.lua"
   },
   "tests/lua/closet/presets_test.lua": {
-   "copy": "7d612b1ca8bd85504a96056a16a2e7f6acd1943e5ed01b0c36a3df53116986c9",
-   "sbo": "d08a87b61151a1fbeb3c7c559f4250d0dfcad0a876f27ece0063a1c54c49dc72",
+   "copy": "19abd82a9ff5e061034eaf1c72aaeed03f6596ac6509a835bb4c55adc717d114",
+   "sbo": "b36310206dce8810cc005e3dcae4f03722642354f4e553d71adbc50de1386a41",
    "src": "tests/lua/closet/presets_test.lua"
   },
   "tests/lua/closet/probe_test.lua": {
-   "copy": "f48caa01f94f2133f8793cfe335781f3af43bf714e0304d06e08a2137fed629f",
-   "sbo": "09f7a2e7bd78d90ecaf4566676a2c2ec0dd0ea1e2e844dd619fddb42ea8f89f7",
+   "copy": "c456becf2396afe50b18a9a34ffc93bcf0a94e55e991c56eba0daca348f31d65",
+   "sbo": "cf635b54228bb276f96d54a7be1125d57d638ba2fd7b419674530a748c1b399c",
    "src": "tests/lua/closet/probe_test.lua"
   },
   "tests/lua/closet/reads_test.lua": {
-   "copy": "5807f59d4f427396dd3d71d3c42382213a03933af1142ee64983ab2bce7ca250",
-   "sbo": "9220239649cec40df860180ef0e1168de216fa6a8b5ac59128dd18b535761679",
+   "copy": "e4894f729686db11a87e6e22b478185805c93c792f3e686ea835d885d431bcdd",
+   "sbo": "8aa40398a9fe9e903bd987713246786406ed0cce571da1bd4d3d0092dcc3815b",
    "src": "tests/lua/closet/reads_test.lua"
   },
   "tests/lua/closet/run.lua": {
-   "copy": "1f51b53561cf2a83126eae82ca6f97d2d7bee82bdfc0826497232e6d2e0b4dad",
-   "sbo": "7f2861ac5b9e70e008161003b7e09854d73a9a4691f0f3b9384b929c0b087d44",
+   "copy": "ec32945a5a9320ad3535a03dfe8036f47a6718c16069d666d8d3debe19f77b8d",
+   "sbo": "773c60b6e770fde0967162a6293c10332b5e40c47228ca0599194d78bb3b2fce",
    "src": "tests/lua/closet/run.lua"
   },
+  "tests/lua/closet/selftest_test.lua": {
+   "copy": "985174867bd26fe720e0a6c8bba1fadbca8b88c33711d4aaae13efa5eae3a2b3",
+   "sbo": "f35dbb0df5c6b7fa819e697c2448fea2bc2e8c9d35783907daaa3be804935c9f",
+   "src": "tests/lua/closet/selftest_test.lua"
+  },
   "tests/lua/closet/shape_test.lua": {
-   "copy": "93389a334951667579c3df3379c9fcc2d8c3de4db58239c6a522c01511e08250",
-   "sbo": "4cfe0a884bbe3a09b557fefa66732a009743433cbeba0a1d39e18b323f9b6289",
+   "copy": "2175a41d966d9f5a84f1c1df60d8dc89c5d9465a6cc768c7ab5efe92d28ffc4b",
+   "sbo": "166e5c8939bbeb806656f39f09a0267f60cc5c6a1fe68f23dbdecbb4d5c421d9",
    "src": "tests/lua/closet/shape_test.lua"
   },
   "tests/lua/closet/slots_test.lua": {
-   "copy": "2a51f51e484ebac5abb56fac7d7a5ce80fcc7958e4bb7e5308c42b05499766b3",
-   "sbo": "55bd75c05771d3c54267c46b6f94a241c4803c973c49be595454af21718e2c1a",
+   "copy": "6f5dbcaddf7514a716a435ad9f6feec466fc4a1f8b2eb8622e44299042b9e8c5",
+   "sbo": "aeb1e9087fff437993cb9e79a1a684e1da9eae678b16f405760ce771c8135c7f",
    "src": "tests/lua/closet/slots_test.lua"
   },
   "tests/lua/closet/suits_test.lua": {
-   "copy": "2dd808bc1717a1d5604ea447b1a8d773681212d48076b5049d7dea5ae6e694cd",
-   "sbo": "f29c49b462e5b481adf764f78af9f51964d1a2e85f4803749f1dc2c6ba0e7f39",
+   "copy": "30f006fc25a4fcb10b9c669d5545f8addfc0365834dcc787f77a66d10b09b73a",
+   "sbo": "2c4bf84c700d9c9edf28b09fd51941d95cc6d29c4578def563d84c6d53405ab1",
    "src": "tests/lua/closet/suits_test.lua"
   },
   "tests/lua/closet/thumbs_test.lua": {
-   "copy": "f59f9059d1a9df3d68273400da6e0cf305e0fa120f29ea2ef64d9fee0abd18a8",
-   "sbo": "98a2ef721d08504ccb52abfb0890f29c127737af67ed4d005f1e452b1762ca1f",
+   "copy": "f3ca38c6eca295687ced918ed4b7de14213f37f38b8dd88a0875517df7a8c95a",
+   "sbo": "129debfc236635d7f11e04828ab8f866664751f3c1116cc4b05ca1251ca47259",
    "src": "tests/lua/closet/thumbs_test.lua"
   },
   "tests/lua/closet/timer_test.lua": {
-   "copy": "ce6f772b65280fb0136437bc610f2e3f382abf6fe158a5b4ae8e021ca1019b5a",
-   "sbo": "27d3b683a3855c36663025611c4cfec25d06376cc67870026e2c18f806d524ca",
+   "copy": "2e2794fde2d5fcbc94c1818d3200461cd8bcaf2b204e266d4ba5a8d16f40eeda",
+   "sbo": "0474f836e6f57da549647031a5ee84e60fceed44055f5ef5d243831aa08af88c",
    "src": "tests/lua/closet/timer_test.lua"
   },
   "tests/lua/closet/tints_test.lua": {
-   "copy": "1b707796fbe4ca45828fdb6135a7aa3375bebca29dafddb95fe01ee1c92a465f",
-   "sbo": "7bab68aa605497b754d02ccd47fb28d586bf534c468437b1532ef8afcf574d3f",
+   "copy": "29dfaf62a39d5b278e57edbc4c2dcd777a19a0eb8786dd3b94b9667898568766",
+   "sbo": "77a7e078ea43173960896dc16bbdb83aac75a9b6561814cea971db1417f2ddb5",
    "src": "tests/lua/closet/tints_test.lua"
   },
+  "tests/lua/closet/tone_test.lua": {
+   "copy": "44bb477b0d01ed85092e5bdcd1577f70b7da34be6140b05485c46df0864999b5",
+   "sbo": "8ba664aa39eb4e49fed52a019601b3ae3bace3e1fa6dd77934971c7084da92f9",
+   "src": "tests/lua/closet/tone_test.lua"
+  },
+  "tests/lua/closet/weapon_test.lua": {
+   "copy": "41154a735bbe29df8451df0c29413248e7b61271c331e2f5452e98636992371f",
+   "sbo": "5859269df3a67f530634a5c9622195dc3e20066ab601d305666d9622c6cff6ed",
+   "src": "tests/lua/closet/weapon_test.lua"
+  },
   "tests/lua/closet/wiring_test.lua": {
-   "copy": "d9b489deb755886add49a754eb97323b8b5eed74694e12a351bf5fb3be850ab6",
-   "sbo": "eec2fe5f95c43f12d39b9339b40ffc2c3c5cf63b4a0926ca4eefcf3e479ef7ac",
+   "copy": "11e271db0945c8b93f5e9bcddda7d77f709a937de53a65441ed9412a93a58858",
+   "sbo": "00c0915607df3923b2a3a15b5a3a55f6438ea5633108067ef2ca78cd374bc8f7",
    "src": "tests/lua/closet/wiring_test.lua"
   },
   "tests/lua/support/main/loader.lua": {
-   "copy": "9bea02320bbbed165ab708b4d904848fb1e8168bb507a56c4ee17f7d205a2232",
-   "sbo": "0b6a5852a4123a03cab0bb8e4a1c64fd9fed9b38fec5137f64acc7b422aab0ba",
-   "src": "mod/StellarCoop/Scripts/main/loader.lua"
+   "copy": "8e440e8073697d88b7be8afc14cc3a77c1a7b2c6b50e7e69542bc538eeb5c791",
+   "sbo": "8baa2e5443fd40ff698d7726284e63477123d22b3f024a4bf0c392592797b2a1",
+   "src": "mod/StellarBladeOnline/Scripts/main/loader.lua"
   },
   "tests/native/closet/equip_hold_test.cpp": {
-   "copy": "b9473957a8d19bcc6c91a5e46f5ead00383ad1e34e48008ef016ba10ea0eb7b4",
-   "sbo": "5b1af2f069439aa98a9d0854c3f4de57ae4e6c69da3c01c7eded2869d5ab78e5",
+   "copy": "a54850014465eda55f718e17a4bd9006ee99913c79766be9ff507d2cd576f370",
+   "sbo": "c4780e7590d56a0dff5a34c38c5cd188ea0ffd123d1dd01d911770b50d653227",
    "src": "tests/native/closet/equip_hold_test.cpp"
   },
   "tests/native/closet/keys_test.cpp": {
-   "copy": "bd548e3c8d97edc681735ff885cfe48e261274ed03816563159b9a7a093df594",
-   "sbo": "df72e99e562a5c1ec14b06c6b9a1790ff3cb8b82e71900c5b39bcd647bc85cee",
+   "copy": "6d8b449875c90830e404a15b5d2df25334da4516591e98964601c28b954d04bc",
+   "sbo": "593e0f0bd11875f1efbe61971cb620812cd18153b329b88e15b46c3aa542f960",
    "src": "tests/native/closet/keys_test.cpp"
   },
   "tests/native/closet/packs_test.cpp": {
-   "copy": "c9a60bb9988bf79e420097e8fd6f8dafb14a844aa1cf96c34cd221477d468678",
-   "sbo": "d390d5b5cf13c9702f734eeb80c8cc661411ac73f54f15af3210543adfac1c48",
+   "copy": "a5fa1a999bdbcbaf8a3ebe3309eea31b2e446eb024c35798c298035474f0509b",
+   "sbo": "0efa79ac18a1325eb522fc8d5361f9cdf5d147bd0db547ed6d714e4279a8c7cd",
    "src": "tests/native/closet/packs_test.cpp"
   },
   "tests/native/closet/pause_open_test.cpp": {
-   "copy": "d29cf4f5b87734c44c0b3ec1705205639ade232b02e98431c525e6008075dd38",
-   "sbo": "3792df9eab27579b6a53e54dd280bda3b56b203d7adcc83d8df5eba56f6d5a64",
+   "copy": "f974279fa8a9bf1704ddd84643f8941b1ec64e5e6e05c3971574789af7c7d4b7",
+   "sbo": "75e1de2cb811c459d4d27aad81752a9db4f7b87509f9e43a6262600cb8e19be8",
    "src": "tests/native/closet/pause_open_test.cpp"
   },
   "tests/native/closet/sb_equip_test.cpp": {
-   "copy": "f3f07cad1b806e532e18ee7cc8ee20761fdd508a309b84ff311104b6e1a628d2",
-   "sbo": "83c3dc409df4549bb825fc44f1c179bcc800b8ad8417b0f65e1a0651e2aefdf6",
+   "copy": "fca831cd9c689cb1ed9179a4f898e3f01968eae3d32930441acb1b86ce4b18f0",
+   "sbo": "44d4c38d51111e6f81d1e1a2825b15c092f712fa627cb3a323109c2d093023bc",
    "src": "tests/native/closet/sb_equip_test.cpp"
   },
   "tests/native/ui/pad_test.cpp": {
-   "copy": "2e7fe4e9db776093164c3c5d46954cb2d68ff57f6f3108b935b78e9453f1ccaa",
-   "sbo": "1fd5d889a7052e4444f9a8cf0a57a384b392274b956a1cb82e7eb6d237647237",
+   "copy": "a36c7c7564f7036ec971ba69f1b48b54daa9c7b6f96e1df58a08beb295cdb2b8",
+   "sbo": "33bfde7fd0e87ab2611544f839e933bab12481121039c2fcd8d225cb3f8ee127",
    "src": "tests/native/ui/pad_test.cpp"
   },
   "tests/native/ui/pause_tab_test.cpp": {
-   "copy": "06237466f3bf85f33548f7e36d54e32127581cda2abf3cc4f24ca0f81b955203",
-   "sbo": "8e8dde3b4c20fa83fbe9f7d5b51d63f44186d790a24c14f94b27bb84ba540c50",
+   "copy": "5bed066187360d7df0e8f406df3444695ecaad7b9c271d1a72a5f12a036c93bd",
+   "sbo": "3e8b96489260edc30789389aab021bca59ed011e7c166b5f28910acd4a8564f3",
    "src": "tests/native/ui/pause_tab_test.cpp"
   }
  },
  "png": [
   "mod/StellarCloset/Scripts/closet/ui/icons/arms.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/band.png",
+  "mod/StellarCloset/Scripts/closet/ui/icons/base.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/belt.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/body.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/bottoms.png",
@@ -1195,6 +1431,7 @@
   "mod/StellarCloset/Scripts/closet/ui/icons/head.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/headwear.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/hips.png",
+  "mod/StellarCloset/Scripts/closet/ui/icons/intimate.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/jacket.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/jewel.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/legs.png",
@@ -1206,6 +1443,7 @@
   "mod/StellarCloset/Scripts/closet/ui/icons/light_warm.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/makeup.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/mask.png",
+  "mod/StellarCloset/Scripts/closet/ui/icons/mix.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/nails.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/necklace.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/none.png",
@@ -1229,5 +1467,5 @@
   "mod/StellarCloset/Scripts/closet/ui/icons/underwear.png",
   "mod/StellarCloset/Scripts/closet/ui/icons/weapon.png"
  ],
- "sbo_commit": "abca1975"
+ "sbo_commit": "51995e9f"
 }

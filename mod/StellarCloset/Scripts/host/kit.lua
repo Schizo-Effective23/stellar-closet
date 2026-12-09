@@ -2,10 +2,10 @@
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
--- The parts of SBO's UI kit the closet calls (M.kit): paused, language, pointer and sound. Also the theme the
--- Equipment page's controller takes. Stellar Closet has no kit root of its own, so: pointer() reads the mouse with
--- the player controller (SBO's kit needs its root up), sound() plays with the player controller as world context
--- (SBO's uses its root). ready, off, holding, refocus and screen answer fixed values (no root, never up: closet
+-- The parts of SBO's UI kit the closet calls (M.kit): paused, language, pointer and sound; azerty for the host's keys.
+-- Also the theme the Equipment page's controller takes. Stellar Closet has no kit root of its own, so: pointer() reads
+-- the mouse with the player controller (SBO's kit needs its root up), sound() plays with the player controller as world
+-- context (SBO's uses its root). ready, off, holding, refocus and screen answer fixed values (no root, never up: closet
 -- probe then answers that the UI is not up).
 local U=require('core.unreal')
 local Kit={}
@@ -29,8 +29,9 @@ local STATICS='/Script/Engine.Default__GameplayStatics'
 local LANGUAGE='/Script/Engine.Default__KismetInternationalizationLibrary'
 local LAYOUT='/Script/UMG.Default__WidgetLayoutLibrary'
 
--- o: {log=}. slow() (the host's 250 ms pass) looks one sound up a call until all are tried: a path not in memory
--- costs StaticFindObject 4 to 35 ms, so never in a frame of its own.
+-- o: {log=, uidev=function returning SB's input device byte or nil (M.uidev)}. slow() (the host's 250 ms pass) looks
+-- one sound up a call until all are tried: a path not in memory costs StaticFindObject 4 to 35 ms, so never in a frame
+-- of its own.
 function Kit.new(o)
     local log=o.log or function() end
     local self={}
@@ -56,6 +57,15 @@ function Kit.new(o)
         local ok,culture=pcall(function() return U.text(U.find(LANGUAGE):GetCurrentLanguage()) end)
         if ok and culture then culture_seen=culture end
         return culture_seen
+    end
+    -- AZERTY or not (host/input.lua's Z or W): SB's last keyboard answer (its device byte reads 1 for a QWERTY
+    -- keyboard, 2 for an AZERTY one), else the game's language (French players type on AZERTY keyboards).
+    local keyboard=nil
+    function self.azerty()
+        local d=o.uidev and o.uidev()
+        if d==1 or d==2 then keyboard=d==2 end
+        if keyboard~=nil then return keyboard end
+        return (self.language() or ''):lower():find('^fr')~=nil
     end
     -- The mouse in the viewport's layout units (GetMousePositionOnViewport), x and y, or nil; a refused read is said
     -- once.

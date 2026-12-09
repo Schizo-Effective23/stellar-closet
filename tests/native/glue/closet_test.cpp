@@ -10,14 +10,14 @@
 
 #include <cassert>
 
-using namespace coop::pose;
+using namespace sbo::pose;
 
 namespace {
 // The fake image, enough for the highest address the parts use (SB's input device byte, 0x14707b56a).
 constexpr size_t kFakeSize = 0x7100000;
 uintptr_t fake = 0;
 template <class T> void poke(uint64_t address, T value) {
-  std::memcpy(reinterpret_cast<void *>(fake + (address - coop::game::kImageBase)), &value, sizeof value);
+  std::memcpy(reinterpret_cast<void *>(fake + (address - sbo::game::kImageBase)), &value, sizeof value);
 }
 
 // closet_uidev: 0 before the first read and after its fault, 1 + the device byte after closet_tick read it.
@@ -33,64 +33,66 @@ void uidev_answers() {
   game_pinned = false;
 }
 
-// coop_pad hands on the pad's events, 0 when there is none.
+// sbo_pad hands on the pad's events, 0 when there is none.
 void pad_events() {
-  assert(coop_pad(nullptr) == 0);
-  pad.post(coop::Pad::kSelect);
-  assert(coop_pad(nullptr) == coop::Pad::kSelect);
-  assert(coop_pad(nullptr) == 0);
-  pad.post(coop::Pad::kChat); // Event 15, LB + D-pad Left: handed on, the Lua host ignores it.
-  assert(coop_pad(nullptr) == 15);
+  assert(sbo_pad(nullptr) == 0);
+  pad.post(sbo::Pad::kSelect);
+  assert(sbo_pad(nullptr) == sbo::Pad::kSelect);
+  assert(sbo_pad(nullptr) == 0);
+  pad.post(sbo::Pad::kChat); // Event 15, LB + D-pad Left: handed on, the Lua host ignores it.
+  assert(sbo_pad(nullptr) == 15);
+  pad.post(sbo::Pad::kSubRight); // Event 17, RT pulled: Mix and Match's next subcategory.
+  assert(sbo_pad(nullptr) == 17);
 }
 
 // The reads out of front (the test's console is not SB's window): at rest, nothing held, no press.
 void reads_out_of_front() {
   assert(!game_in_front());
-  assert(coop_levels(nullptr) == 1 + 32);      // The right stick's x at rest.
-  assert(coop_levels(nullptr) == 1 + 65 + 32); // Its y.
-  assert(coop_levels(nullptr) == 1 + 130);     // The left trigger, 0 at rest.
+  assert(sbo_levels(nullptr) == 1 + 32);      // The right stick's x at rest.
+  assert(sbo_levels(nullptr) == 1 + 65 + 32); // Its y.
+  assert(sbo_levels(nullptr) == 1 + 130);     // The left trigger, 0 at rest.
   for (int i = 0; i < 3; ++i)
-    coop_levels(nullptr); // Back to the right stick's x.
-  assert(coop_levels(nullptr) == 1 + 32);
-  assert(coop_padbits(nullptr) == 1);
-  assert(coop_keys(nullptr) == 1);
-  assert(coop_nav(nullptr) == 1);
-  assert(coop_navpress(nullptr) == 1);
-  assert(coop_clicks(nullptr) == 1);
-  assert(coop_navdrop(nullptr) == 1);
-  assert(coop_wheel(nullptr) == 65);
-  assert(coop_held(nullptr) == 2); // Out of front.
+    sbo_levels(nullptr); // Back to the right stick's x.
+  assert(sbo_levels(nullptr) == 1 + 32);
+  assert(sbo_padbits(nullptr) == 1);
+  assert(sbo_keys(nullptr) == 1);
+  assert(sbo_nav(nullptr) == 1);
+  assert(sbo_navpress(nullptr) == 1);
+  assert(sbo_clicks(nullptr) == 1);
+  assert(sbo_navdrop(nullptr) == 1);
+  assert(sbo_wheel(nullptr) == 65);
+  assert(sbo_held(nullptr) == 2); // Out of front.
   pad_slate = true;                // The game's own events too: nothing is read out of front.
-  assert(coop_held(nullptr) == 2);
+  assert(sbo_held(nullptr) == 2);
   pad_slate = false;
 }
 
 // The equip hold's exports: off before the pin; on the pinned build, the first call swaps both slot 14s (and slot 9 for
 // the stick hold and the list close) from SB's functions to the hooks. Each answers set.
 void equip_holds() {
-  using coop::equip_hold::kEquipTick;
-  using coop::equip_hold::kSlots;
-  assert(coop_equip_hold_all(nullptr) == 2);
-  assert(coop_equip_top_on(nullptr) == 2);
-  assert(coop_equip_top_read(nullptr) == 1);
-  assert(coop_equip_sticks_on(nullptr) == 2);
-  assert(coop_equip_list_close(nullptr) == 2);
-  const auto slot = [](uint64_t at) { return *reinterpret_cast<uint64_t *>(fake + (at - coop::game::kImageBase)); };
+  using sbo::equip_hold::kEquipTick;
+  using sbo::equip_hold::kSlots;
+  assert(sbo_equip_hold_all(nullptr) == 2);
+  assert(sbo_equip_top_on(nullptr) == 2);
+  assert(sbo_equip_top_read(nullptr) == 1);
+  assert(sbo_equip_sticks_on(nullptr) == 2);
+  assert(sbo_equip_list_close(nullptr) == 2);
+  const auto slot = [](uint64_t at) { return *reinterpret_cast<uint64_t *>(fake + (at - sbo::game::kImageBase)); };
   for (const auto &s : kSlots)
-    poke<uint64_t>(s.slot, fake + (s.input - coop::game::kImageBase));
-  poke<uint64_t>(kEquipTick.slot, fake + (kEquipTick.input - coop::game::kImageBase));
+    poke<uint64_t>(s.slot, fake + (s.input - sbo::game::kImageBase));
+  poke<uint64_t>(kEquipTick.slot, fake + (kEquipTick.input - sbo::game::kImageBase));
   game_pinned = true;
-  assert(coop_equip_hold_all(nullptr) == 1);
+  assert(sbo_equip_hold_all(nullptr) == 1);
   assert(slot(kSlots[0].slot) == equip_hold_hook(0) && slot(kSlots[1].slot) == equip_hold_hook(1));
-  assert(coop_equip_hold_camera(nullptr) == 1 && coop_equip_hold_pick(nullptr) == 1);
-  assert(coop_equip_hold_off(nullptr) == 1);
-  assert(coop_equip_top_on(nullptr) == 1);
-  assert(coop_equip_top_read(nullptr) == 2);
-  assert(coop_equip_top_off(nullptr) == 1);
-  assert(coop_equip_sticks_on(nullptr) == 1);
+  assert(sbo_equip_hold_camera(nullptr) == 1 && sbo_equip_hold_pick(nullptr) == 1);
+  assert(sbo_equip_hold_off(nullptr) == 1);
+  assert(sbo_equip_top_on(nullptr) == 1);
+  assert(sbo_equip_top_read(nullptr) == 2);
+  assert(sbo_equip_top_off(nullptr) == 1);
+  assert(sbo_equip_sticks_on(nullptr) == 1);
   assert(slot(kEquipTick.slot) == reinterpret_cast<uintptr_t>(&equip_sticks_tick));
-  assert(coop_equip_sticks_off(nullptr) == 1);
-  assert(coop_equip_list_close(nullptr) == 1);
+  assert(sbo_equip_sticks_off(nullptr) == 1);
+  assert(sbo_equip_list_close(nullptr) == 1);
   closet_tick(nullptr); // No fault: the hooks stay.
   assert(slot(kSlots[0].slot) == equip_hold_hook(0));
   game_pinned = false;
@@ -99,14 +101,14 @@ void equip_holds() {
 // The pause menu and SB equip exports: off before the pin; on the pinned build with no client (zeroed image), no pause
 // menu open, nothing changed, and the text "none" (no EVE).
 void pause_and_sb() {
-  assert(coop_pause_page(nullptr) == 13);
-  assert(coop_pause_open_equip(nullptr) == 4);
-  assert(coop_closet_sb(nullptr) == 0);
+  assert(sbo_pause_page(nullptr) == 13);
+  assert(sbo_pause_open_equip(nullptr) == 4);
+  assert(sbo_closet_sb(nullptr) == 0);
   game_pinned = true;
-  assert(coop_pause_page(nullptr) == 12);
-  assert(coop_pause_open_equip(nullptr) == 3);
+  assert(sbo_pause_page(nullptr) == 12);
+  assert(sbo_pause_open_equip(nullptr) == 3);
   std::string text;
-  for (int c; (c = coop_closet_sb(nullptr)) > 1 && text.size() < 200;)
+  for (int c; (c = sbo_closet_sb(nullptr)) > 1 && text.size() < 200;)
     text += char(c - 1);
   assert(text == "none"); // No world: no EVE actor.
   game_pinned = false;
@@ -136,9 +138,9 @@ void remove_tree(const std::wstring &dir) {
 }
 
 // The pack walk on a fake Content\Paks: packs under ~mods only, 8 folders deep at most, a pack with a non-ASCII path
-// copied as coop-cns-pack-1.json, the copies a previous start left past it deleted, the list written; the file cap.
+// copied as sbo-cns-pack-1.json, the copies a previous start left past it deleted, the list written; the file cap.
 void pack_walks() {
-  static_assert(kWalkDepth == 8 && kWalkMost == 4096);
+  static_assert(kWalkDepth == 8 && kWalkMost == 32768);
   wchar_t tmp[MAX_PATH];
   GetTempPathW(MAX_PATH, tmp);
   const std::wstring root = std::wstring(tmp) + L"closet_pack_test", paks = root + L"\\paks", mod = root + L"\\mod\\";
@@ -149,23 +151,23 @@ void pack_walks() {
   put(paks + L"\\~mods\\x\\é.dekcns.json", "{2}");
   put(paks + L"\\~mods\\d2\\d3\\d4\\d5\\d6\\d7\\d8\\deep8.dekcns.json", "{8}");
   put(paks + L"\\~mods\\d2\\d3\\d4\\d5\\d6\\d7\\d8\\d9\\deep9.dekcns.json", "{9}");
-  put(mod + L"coop-cns-pack-1.json", "old");
-  put(mod + L"coop-cns-pack-2.json", "old");
-  put(mod + L"coop-cns-pack-3.json", "old");
+  put(mod + L"sbo-cns-pack-1.json", "old");
+  put(mod + L"sbo-cns-pack-2.json", "old");
+  put(mod + L"sbo-cns-pack-3.json", "old");
   assert(pack_walk(paks, mod) == 3);
   bool exists = false;
-  const std::string list = read_file(mod + L"coop-cns-packs.txt", exists, 1 << 16);
+  const std::string list = read_file(mod + L"sbo-cns-packs.txt", exists, 1 << 16);
   assert(exists);
   assert(list.find(" ~mods\\One.DekCNS.json\n") != std::string::npos);
-  assert(list.find(" ~mods\\x\\\xc3\xa9.dekcns.json\tcoop-cns-pack-1.json\n") != std::string::npos);
+  assert(list.find(" ~mods\\x\\\xc3\xa9.dekcns.json\tsbo-cns-pack-1.json\n") != std::string::npos);
   assert(list.find("deep8.dekcns.json\n") != std::string::npos);
   assert(list.find("deep9") == std::string::npos && list.find("one.dekcns") == std::string::npos);
-  assert(read_file(mod + L"coop-cns-pack-1.json", exists, 64) == "{2}" && exists);
-  read_file(mod + L"coop-cns-pack-2.json", exists, 64);
+  assert(read_file(mod + L"sbo-cns-pack-1.json", exists, 64) == "{2}" && exists);
+  read_file(mod + L"sbo-cns-pack-2.json", exists, 64);
   assert(!exists);
-  read_file(mod + L"coop-cns-pack-3.json", exists, 64);
+  read_file(mod + L"sbo-cns-pack-3.json", exists, 64);
   assert(!exists);
-  std::vector<coop::closet::PackFile> files;
+  std::vector<sbo::closet::PackFile> files;
   list_files(paks, "", files, 0, kWalkDepth, 2);
   assert(files.size() == 2);
   remove_tree(root);

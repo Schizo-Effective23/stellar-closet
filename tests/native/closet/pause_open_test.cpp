@@ -1,7 +1,7 @@
-// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/pause_open_test.cpp (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/pause_open_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
-// SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+// SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 // The pause menu's open on its Equipment page (closet/pause_open.h), checked on the build machine (no Windows): the
 // answer codes Lua reads, the plan for each state of the game and the pinned addresses of build 26123051.
 #include "closet/pause_open.h"
@@ -9,10 +9,10 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace coop::pause_open;
+using namespace sbo::pause_open;
 
 int main() {
-  // The codes coop_pause_open_equip hands Lua as its result count (closet/native.lua's M.pause_open_equip).
+  // The codes sbo_pause_open_equip hands Lua as its result count (closet/native.lua's M.pause_open_equip).
   static_assert(int(Open::opened) == 1 && int(Open::shown) == 2 && int(Open::locked) == 3 && int(Open::off) == 4);
   // plan(logic, entry, current, lock, playing, pending, pending tab). No pause menu entry, the client playing, no
   // request waiting: SB's request is asked for.

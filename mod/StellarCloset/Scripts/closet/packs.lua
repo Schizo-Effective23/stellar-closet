@@ -1,13 +1,13 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/packs.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/packs.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Stellar Closet's pack catalogue: every installed *.dekcns.json pack read into one table of outfits by UniqueFitID.
--- The DLL lists the packs at game start in coop-cns-packs.txt (native closet/packs.h pack_list): a "<size> <time>
+-- The DLL lists the packs at game start in sbo-cns-packs.txt (native closet/packs.h pack_list): a "<size> <time>
 -- <path from Content\Paks>" line each. Each pack is read in place with closet/cns_import.lua and never changed. Lua's
 -- io.open takes the ANSI code page while the list is UTF-8, so for a path with a byte outside ASCII the DLL writes a
 -- copy of the pack beside the list and ends the line with a tab and the copy's name: that pack is read from the copy.
--- Packs.new{paks = SB\Content\Paks (core/pak_gate.lua paks_of) or nil, list = full path of coop-cns-packs.txt,
+-- Packs.new{paks = SB\Content\Paks (core/pak_gate.lua paks_of) or nil, list = full path of sbo-cns-packs.txt,
 --     read = function(path, limit) -> text | nil, message (core/link.lua Link.files.read), log = function(line),
 --     index = closet/cache/index.lua's index or nil (each pack's outfits across game sessions),
 --     size = function(path) -> bytes | nil (the load check; nil: no such file), clock = function() -> s}
@@ -39,6 +39,17 @@
 -- seek, no read): a pack gone leaves the catalogue, a pack of another size is read again.
 -- shortcut: the DLL lists packs only at game start, so a pack added in play shows after a restart; a native re-list
 -- (a new closet export, registered in the shared glue/) would add it at the next save load.
+-- A pack read in place also reads its sidecar beside it (<stem>.closet.json, the stem closet/fits.lua's pack_name
+-- strips: closet/cns_import.lua's CnsImport.sidecar), whose lines are said like the pack's. No sidecar: no line. A pack
+-- read from the DLL's copy reads none there. A pack with none beside it (or read from a copy) reads the closet's own,
+-- env.compat's <same file name> (Scripts/closet/compat: the compatibility sidecars Stellar Closet ships for packs it
+-- did not make, Ruling 16 of the mix and match plan), its lines named closet/compat/<file name>. One beside the pack
+-- wins.
+-- A pack's stamp is its size and time, then +<bytes> of the sidecar it reads (beside it, else closet/compat's), so a
+-- changed sidecar reads the pack again (game check 6 Dec 2026: an OnlyOn added in closet/compat came from the index
+-- without it). With no env.size the stamp is the pack's alone.
+-- shortcut: a sidecar edit that keeps its size keeps the stamp (Lua has no file time), so it is read after closet
+-- rescan; raise FORMAT for such a closet/compat change.
 local CnsImport = require('closet.cns_import')
 local Json = require('closet.json')
 
@@ -49,20 +60,22 @@ Packs.MAX_BYTES = 1 << 20 -- the DLL's kMaxCnsBytes (link/pak_list.h): a longer 
 -- parsed again in passes of 16 to 51 ms): the format of what a pack's read gives (closet/json.lua's values,
 -- closet/cns_import.lua's items, this file's {items, why}), the version closet/wiring.lua keys the index by. Raise it
 -- with any change of that output: every pack is then parsed again once.
-Packs.FORMAT = 2 -- 2: closet/cns_import.lua's piece_slot reads the words outside brackets first
+Packs.FORMAT = 6 -- 2: closet/cns_import.lua's piece_slot reads the words outside brackets first; 3: items carry
+-- their sidecar's Closet; 4: the closet's own sidecars (closet/compat), a Closet's Variant, Variants, MorphAlias and
+-- OnlyOn; 5: a Closet's Primary and Expect (the compat sidecars carry both); 6: a Closet's Base
 -- Measured in game ('packs' passes of 16-67 ms for about 3 s after an install): every pack file to
 -- parse starts a step (113 KB took 8.6 ms), so no step parses two. A step goes on with packs kept or in the index
 -- while under its budget.
 
 -- The list's lines CnsImport.should_read accepts, as {path=, size=, time=, copy=}, sorted by path. Other lines are
--- dropped. copy: the name of the DLL's copy beside the list (coop-cns-pack-<n>.json), or nil; another name is no copy.
+-- dropped. copy: the name of the DLL's copy beside the list (sbo-cns-pack-<n>.json), or nil; another name is no copy.
 function Packs.entries(text)
     local out = {}
     for line in (text or ''):gmatch('[^\r\n]+') do
         local size, time, path, copy = line:match('^(%d+) (%d+) ([^\t]+)\t?(.*)$')
         if path and CnsImport.should_read(path) then
             out[#out + 1] = {path = path, size = tonumber(size), time = tonumber(time),
-                copy = copy:match('^coop%-cns%-pack%-%d+%.json$')}
+                copy = copy:match('^sbo%-cns%-pack%-%d+%.json$')}
         end
     end
     table.sort(out, function(a, b) return a.path < b.path end)
@@ -72,7 +85,7 @@ end
 -- A read's report as one line (the log, closet rescan).
 function Packs.line(report)
     if report.why == 'no pack list' then
-        return 'closet packs: no pack list (coop-cns-packs.txt: an older DLL or no start yet)'
+        return 'closet packs: no pack list (sbo-cns-packs.txt: an older DLL or no start yet)'
     elseif report.why then
         return 'closet packs: ' .. report.why
     end
@@ -106,7 +119,30 @@ function Packs.new(env)
             say(stamp .. ' ' .. entry.path, entry.path .. ': ' .. why)
             return {rec = {stamp = stamp, items = {}, why = why, unread = not text or nil}}
         end
-        return {text = text, decode = Json.steps(text)}
+        -- Its sidecar (a failed open: none, no line): {side = text, side_path = from Content\Paks or closet/compat}.
+        local side_path, ends = entry.path:gsub('%.?[Dd][Ee][Kk][Cc][Nn][Ss]%.[Jj][Ss][Oo][Nn]$', '.closet.json')
+        if ends == 0 then return {text = text, decode = Json.steps(text)} end -- Another ending: never the pack itself.
+        local side = not entry.copy and env.read(env.paks .. '\\' .. side_path, Packs.MAX_BYTES + 1)
+        -- None beside it: the closet's own for that file name (Ruling 16 of the mix and match plan).
+        local name = side_path:match('([^\\/]*)$')
+        if not side and env.compat then
+            side, side_path = env.read(env.compat .. '\\' .. name, Packs.MAX_BYTES + 1), 'closet/compat/' .. name
+        end
+        return {text = text, decode = Json.steps(text), side = side or nil, side_path = side_path}
+    end
+
+    -- A listed pack's stamp (once a read, after the load check's size): the sidecar read_pack would read, by size.
+    local function stamp_of(e)
+        if e.stamp then return e.stamp end
+        local stamp = e.size .. ':' .. e.time
+        local side_path, ends = e.path:gsub('%.?[Dd][Ee][Kk][Cc][Nn][Ss]%.[Jj][Ss][Oo][Nn]$', '.closet.json')
+        if ends > 0 and env.size then
+            local side = not e.copy and env.size(env.paks .. '\\' .. side_path)
+            if not side and env.compat then side = env.size(env.compat .. '\\' .. side_path:match('([^\\/]*)$')) end
+            if side then stamp = stamp .. '+' .. side end
+        end
+        e.stamp = stamp
+        return stamp
     end
 
     local clock = env.clock or os.clock
@@ -131,6 +167,12 @@ function Packs.new(env)
             local out = CnsImport.parse(p.text, entry.path)
             if t then p.ms = (clock() - t) * 1000 end -- The parse's own step: its time for the read's log line.
             p.text = nil
+            if p.side then
+                for _, line in ipairs(CnsImport.sidecar(p.side, p.side_path, out.items)) do
+                    say(stamp .. ' ' .. line, line)
+                end
+                p.side = nil
+            end
             for _, line in ipairs(out.errors) do say(stamp .. ' ' .. line, line) end
             p.rec = {stamp = stamp, items = out.items, why = #out.items == 0 and out.errors[1] or nil}
             if wait and p.long and env.index then return false end
@@ -186,7 +228,7 @@ function Packs.new(env)
     -- Whether a pack is to be read and parsed: not kept from the last read with its stamp, not in the index with it.
     local function to_parse(e)
         if job.fresh then return true end
-        local stamp = e.size .. ':' .. e.time
+        local stamp = stamp_of(e)
         local known = cache[e.path]
         if known and known.stamp == stamp then return false end
         return not (env.index and env.index.has and env.index.has(e.path, stamp))
@@ -200,7 +242,7 @@ function Packs.new(env)
     -- One listed pack into the catalogue: true, or false while its parse goes on (job.parse, at the next step; left: s
     -- of this step's budget left).
     local function one(entry, left)
-        local stamp = entry.size .. ':' .. entry.time
+        local stamp = stamp_of(entry)
         local report, known = job.report, cache[entry.path]
         if known and known.stamp == stamp and not job.fresh then
             report.reused = report.reused + 1

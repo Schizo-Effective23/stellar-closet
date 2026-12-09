@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/pin.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/pin.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The hairpin band on her ponytail (closet/dress.lua's o.pin). EVE's ACC_HairPin component (the black band and sword
 -- clip) is attached to CharacterMesh0 at socket SC_HairACC. A pack body mesh with no socket of that name leaves it at
 -- the body's origin (Schizo, 27 Nov 2026: the band is gone under a pack suit, back with closet off). After the
@@ -12,7 +12,7 @@
 -- FUN_14203bb10 -> FUN_14203bca0, by the component's FName "ACC_HairPin"). A socket, bone or transform that does not
 -- read leaves the pin as it is, said once.
 -- shortcut: a Lua reload while the pin sits on the bone forgets its own place: it is taken as zero (identity) on the
--- socket, said once. Read it with probe 10 and keep it in coop-closet.txt if her own place is not zero.
+-- socket, said once. Read it with probe 10 and keep it in sbo-closet.txt if her own place is not zero.
 --
 -- The game's parts (SB-Win64-Shipping.exe, build 26123051, read 27 Nov 2026):
 --   USceneComponent.DoesSocketExist(InSocketName): native entry 0x14664b910 (name 0x146648b28), exec 0x14490b540

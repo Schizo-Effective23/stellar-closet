@@ -1,13 +1,13 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/ui/kit/model.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/kit/model.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
--- The co-op menu's model (UI-DESIGN 4.1 and its Options table), no engine call: the main page's rows by session state,
--- the co-op line's (a camp phone booth's page: the main page's session rows, Co-op menu and Hang up),
--- the Options tree (every co-op setting as a toggle, a choice, a range or a key; Reset all keys too), a cursor that
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
+-- The SBO menu's model (UI-DESIGN 4.1 and its Options table), no engine call: the main page's rows by session state,
+-- the coop line's (a camp phone booth's page: the main page's session rows, SBO menu and Hang up),
+-- the Options tree (every coop setting as a toggle, a choice, a range or a key; Reset all keys too), a cursor that
 -- skips section headers and wraps, Leave, Remove and Reset all keys only on a second Select of that row within 3 s
 -- (Host a session too on the pause menu's Online page),
--- values read as the mod reads coop-settings.txt (link.parse_settings) and each change as the one value to write there
+-- values read as the mod reads sbo-settings.txt (link.parse_settings) and each change as the one value to write there
 -- (settings_file.set). Rows and values are ids; ui_text gives their words.
 local SF=require('core.settings_file')
 local K=require('core.keybind')
@@ -16,8 +16,9 @@ local M={}
 -- ctx: {mode=link.mode() ('none', 'host', 'guest', nil before Steam), chat=the chat box can open (a session, the SBO
 -- lobby too), code=our join code while we host with one (link.code), stranger=a player we let in who is not our Steam
 -- friend ({id=, name=}, link.stranger), values=the settings' values (M.read), for a row shown by another one's value,
--- members=the online session's other players past the handshake (link.members()'s), for their mute rows,
--- pages=the modules' TEST TOOLS pages (see below) whose title in these words is not nil, words=the player's words}.
+-- members=the Coop session's other players past the handshake (link.members()'s), for their mute rows,
+-- modes=the modules' MODES pages and pages=their TEST TOOLS pages (see below), each listed while its title in these
+-- words is not nil, words=the player's words}.
 -- A module's page: {title=function(words) -> its name or nil (off: not listed), rows=function(words) -> its rows, made
 -- anew at each draw from the module's state: {id= (unique on the page: the cursor follows it), label=, value= ('' for
 -- a button), head=true (a heading: grey, the cursor skips it), select=function() -> ok, note (Enter, Space, A, a left
@@ -25,7 +26,7 @@ local M={}
 -- console's English refusal, under the rows.
 -- confirm: the row runs on a second Select within 3 s.
 local function none(c) return c.mode=='none' end
--- The rows that need the game world: the co-op menu closes before it runs them (ui/kit/menu.lua's away). The pause
+-- The rows that need the game world: the SBO menu closes before it runs them (ui/kit/menu.lua's away). The pause
 -- menu's Online page keeps its own shorter list (ui/kit/online_page.lua's AWAY): it hosts and invites in place.
 M.AWAY={host=true,invite=true,find=true,join_code=true,chat=true,guide=true}
 M.MAIN={
@@ -38,17 +39,19 @@ M.MAIN={
     {id='find',show=none}, -- Find a session: the Sessions screen (online/session/ui/sessions.lua).
     {id='join_code',show=none},
     {id='chat',show=function(c) return c.chat end},
+    {head='modes'},
+    {pages='modes'}, -- One row a module page (ctx.modes): Select opens it, Back comes back to its row.
     {head='settings'},
     {id='options'},
     {head='tools'},
-    {pages=true}, -- One row a module page (ctx.pages): Select opens it, Back comes back to its row.
+    {pages='pages'}, -- The same for ctx.pages.
     {head='help'},
     {id='guide'}, -- The first-launch guide (ui/kit/guide.lua); its word is ui/text/guide.lua's.
     {id='report'},
     {id='close'},
 }
 local function main_row(id) for _,row in ipairs(M.MAIN) do if row.id==id then return row end end end
--- The co-op line: the main page's own session rows (the same tables: the same show and confirm), then Co-op menu (the
+-- The coop line: the main page's own session rows (the same tables: the same show and confirm), then SBO menu (the
 -- main page) and Hang up (closed).
 M.LINE={{head='line'},main_row('host'),main_row('invite'),main_row('copy'),main_row('find'),main_row('join_code'),
     main_row('remove'),main_row('leave'),{id='menu'},{id='hangup'}}
@@ -97,23 +100,23 @@ M.OPTIONS={
     -- Yours as the guest, at once: the travel to the camp nearest the host (online/group/travel.lua), offered (ask),
     -- started by itself (always) or neither (off).
     {key='follow_host',values={'ask','always','off'},default='ask'},
-    toggle('shared_world','on'), -- At once: main.lua asks coop world on or off.
-    toggle('shared_story','on'), -- At once: main.lua asks coop scenes on or off.
+    toggle('shared_world','on'), -- At once: main.lua asks sbo world on or off.
+    toggle('shared_story','on'), -- At once: main.lua asks sbo scenes on or off.
     toggle('hide_popups','on'), -- At once: main.lua's switch_pass asks the native part popups on or off.
     {head='modes'},
     toggle('scoreattack','on'), -- At each round's start: online/modes/scoreattack/game.lua reads it.
     toggle('fishing','on'), -- At each go line: online/modes/fishing reads it.
-    toggle('race_match','on'), -- At once: coop race match shows it (online/modes/race/commands.lua).
+    toggle('race_match','on'), -- At once: sbo race match shows it (online/modes/race/commands.lua).
     toggle('photohunt','on'), -- At each go line: online/modes/photohunt reads it.
     {head='saves'},
     {key='auto_coop_save',values={'ask','always','off'},default='ask'}, -- At the next title.
-    toggle('shared_quests','on'), -- At once: main.lua asks coop quests on or off.
+    toggle('shared_quests','on'), -- At once: main.lua asks sbo quests on or off.
     {head='combat'},
-    toggle('shared_enemies','on'), -- At once: main.lua asks coop fight on or off.
-    -- The host's for both games: at once while shared enemies wait or run (main.lua asks coop fight pilot off or on),
+    toggle('shared_enemies','on'), -- At once: main.lua asks sbo fight on or off.
+    -- The host's for both games: at once while shared enemies wait or run (main.lua asks sbo fight pilot off or on),
     -- else from their next start.
     toggle('same_place','on'),
-    -- The host's for every game: at once while shared enemies wait or run (coop fight stagger), else from their next
+    -- The host's for every game: at once while shared enemies wait or run (sbo fight stagger), else from their next
     -- start.
     toggle('hit_reactions','on'),toggle('stagger_resist','on'),
     -- The host's values for both games, and our own kill credit: each from the next start of shared enemies. aggro:
@@ -125,7 +128,8 @@ M.OPTIONS={
     -- press counts on a shared boss (first: the first one on any screen; host: the host's only).
     toggle('same_spawns','on'),range('enemy_extra',0,3,1,0),toggle('bosses','on'),
     {key='boss_finish',values={'first','host'},default='first'},
-    range('enemy_hp_scale',1,4,0.05,1.35),range('enemy_balance_scale',1,4,0.05,1.15),range('boss_hp_scale',1,4,0.05,2),
+    range('enemy_hp_scale',1,4,0.05,1.35),range('enemy_balance_scale',1,4,0.05,1.15),
+    range('enemy_damage_scale',1,2,0.05,1.0),range('boss_hp_scale',1,4,0.05,2),
     {key='kill_credit',values={'together','fought'},default='together'},
     {head='display'},
     {key='status_overlay',values={'off','compact','detailed'},default='compact'}, -- At once: the HUD reads it each 250 ms.
@@ -134,7 +138,7 @@ M.OPTIONS={
     toggle('daynight','on'), -- At once: world/daynight/daynight.lua reads it every 250 ms.
     toggle('weather','on'), -- At once: world/weather/weather.lua reads it every 250 ms (in solo only).
     -- At once: world/daynight/daynight.lua sends it with each cycle ask. It never removes the night or the weather, so
-    -- it counts in an online session too.
+    -- it counts in a Coop session too.
     range('daynight_dark',0,100,10,50),
     {head='chat'},
     toggle('chat','on'),
@@ -173,7 +177,8 @@ function M.shown(w,row,v)
     if row.key=='photo_freeze_max' then
         return n==0 and w.no_limit or (n%60==0 and w.minutes:format(n//60) or w.seconds:format(n))
     end
-    if row.key=='enemy_hp_scale' or row.key=='enemy_balance_scale' or row.key=='boss_hp_scale' then -- 1.35: 135 %.
+    if row.key=='enemy_hp_scale' or row.key=='enemy_balance_scale' or row.key=='boss_hp_scale'
+            or row.key=='enemy_damage_scale' then -- 1.35: 135 %.
         return w.percent:format(math.floor(n*100+0.5))
     end
     return row.key=='ui_scale' and w.percent:format(n) or v
@@ -227,7 +232,7 @@ function M.rebind(values,key,text)
     return 'set',key,new.name
 end
 -- start: the page it opens on, 'main' (the default) or 'line'. confirm: a set of row ids that also run on a second
--- Select within 3 s on this model only (the pause menu's Online page gives {host=true}); nil for the co-op menu.
+-- Select within 3 s on this model only (the pause menu's Online page gives {host=true}); nil for the SBO menu.
 function M.new(start,confirm)
     local self,page,id,index,asked={},start or 'main',nil,1,nil -- asked: {id=, at=} the first Select of a confirm row.
     local mod=nil -- The module page open (page 'module').
@@ -237,7 +242,7 @@ function M.new(start,confirm)
     function self.page() return page end
     function self.module() return mod end -- The module page open, or nil.
     -- The page's rows shown in this state, headers included. A header with no row under it is left out. Options ends
-    -- with one mute row per other player of the online session, under Chat: {id='mute', member=her SteamID, name=,
+    -- with one mute row per other player of the Coop session, under Chat: {id='mute', member=her SteamID, name=,
     -- muted=}, the same table for her each call (the menu finds the cursor's row by identity).
     local mutes,pages={},{}
     function self.rows(ctx)
@@ -246,9 +251,9 @@ function M.new(start,confirm)
         for _,row in ipairs(page=='main' and M.MAIN or page=='line' and M.LINE or M.OPTIONS) do
             if row.head and rows[#rows] and rows[#rows].head then rows[#rows]=nil end
             if row.pages then
-                for n,p in ipairs(ctx.pages or {}) do
+                for n,p in ipairs(ctx[row.pages] or {}) do
                     local r=pages[p] or {id='page',page=p}
-                    r.n,pages[p]=n,r
+                    r.n,pages[p]=row.pages..n,r
                     rows[#rows+1]=r
                 end
             elseif not row.show or row.show(ctx) then rows[#rows+1]=row end
@@ -311,7 +316,7 @@ function M.new(start,confirm)
     -- whether she is muted now (the caller mutes or unmutes her); 'confirm_leave',
     -- 'confirm_remove', 'confirm_reset_keys' or, with confirm's host, 'confirm_host' (the row runs on a second Select
     -- of it within 3 s); 'options' or
-    -- 'main' (the page changed: Co-op menu gives 'main'); 'rebind', key; or a setting's next value, as change(). nil
+    -- 'main' (the page changed: SBO menu gives 'main'); 'rebind', key; or a setting's next value, as change(). nil
     -- when a first Select on Leave or Remove is pending (under 3 s old) and that row went (the session ended, the
     -- player left): the press was meant for it, not for its place.
     -- On a module page: 'run' and its row (the caller runs its select). On a module page's row of the main page:

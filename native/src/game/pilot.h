@@ -10,7 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace coop::pilot {
+namespace sbo::pilot {
 
 // ---- Show paths from the FNamePool (RE7) ----
 
@@ -68,4 +68,4 @@ constexpr uint64_t kWorldAt = 0x1470373d0, kNamePool = 0x147003ac0;
 // player's index, as SB finds its own EVE.
 constexpr size_t kActorManager = 0xc8, kActorArray = 0x28, kActorCount = 0x30, kLocalIndex = 0x3c;
 
-} // namespace coop::pilot
+} // namespace sbo::pilot

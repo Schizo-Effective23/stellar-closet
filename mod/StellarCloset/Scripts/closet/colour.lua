@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/colour.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/colour.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Copies online/partner/puppet.lua's dynamic instance code (tint: CreateDynamicMaterialInstance with the slot's own
 -- material and FName('None'), then SetVectorParameterValue with {R,G,B,A}, in a pcall; plain: SetMaterial with the
 -- material from before; value_name's FNames made once).
@@ -25,10 +25,10 @@
 -- set, each parameter's value read once before its first write. A slot no set role reaches any more gets its values
 -- and its material from before back.
 -- Nothing while the dress is paused (Tachy Mode) or stopped (an outside fight): the body wears another look.
--- The palette is kept in coop-closet-colour.txt (link.store) as words, one a role with a colour
+-- The palette is kept in sbo-closet-colour.txt (link.store) as words, one a role with a colour
 -- (primary=on:0.515,0.007,0.021 glow=off:0.888,0.888,0.888), apart from the look. It is read once at new: it survives a
 -- restart. A word of the swatch file before (primary=crimson) reads as that swatch's colour, on. off() (Reset Stellar
--- Closet, closet colour off) turns every role off, forgets the colours and clears the file. stop() (coop off)
+-- Closet, closet colour off) turns every role off, forgets the colours and clears the file. stop() (sbo off)
 -- forgets the instances: the dress's off gave the body its own materials back and removed the added components.
 -- A slot whose pack colour control is set away from the pack's colour (o.options.owns, closet/options.lua) belongs to
 -- the options layer: the palette never paints it; a record of the palette's there is forgotten, its material and
@@ -62,7 +62,7 @@ local U=require('core.unreal')
 local Slots=require('closet.slots')
 local Pace=require('closet.pace')
 local Colour={}
-Colour.FILE='coop-closet-colour.txt'
+Colour.FILE='sbo-closet-colour.txt'
 Colour.ROLES={'primary','secondary','accent','glow'} -- The Colour tab's rows, in order.
 Colour.USE='Use: closet colour <primary|secondary|accent|glow> <on|off|swatch|<r> <g> <b>> | '..
     'closet colour off (r, g, b: 0-255)'
@@ -96,12 +96,12 @@ Colour.SLOTS={
     secondary={'Legs','Shoes','Gloves','Sleeves','Belt','Garter','ThighStraps','ChestHardware','Armbands','Mask'},
     accent={'Collar','Necklace','NippleL','NippleR','Navel','BraceletL','BraceletR','Rings','ClitPiercing',
         'LabiaPiercing','AnalPlug','AnkletL','AnkletR','HairAccessory','Glasses','EarringL','EarringR','BrowPiercing',
-        'NosePiercing','SeptumPiercing','LipPiercing','TonguePiercing'},
+        'NosePiercing','SeptumPiercing','BridgePiercing','LipPiercing','TonguePiercing'},
     glow={'Dermal'},
     none={'BaseBody','SkinTone','TanLines','SkinShine','TattooFull','TattooChest','TattooStomach','TattooBack',
-        'TattooShoulders','TattooUpperArm','TattooForearm','TattooHand','Fingernails','TattooHips','TattooLowerBack',
-        'TattooButt','PubicHair','Anus','TattooPubic','TattooThigh','TattooCalf','TattooFoot','Toenails','Face','Hair',
-        'Ponytail','Ears','Eyes','Makeup','FaceTattoo','Weapon'},
+        'TattooShoulders','DecalChest','TattooUpperArm','TattooForearm','TattooHand','Fingernails','TattooHips',
+        'TattooLowerBack','TattooButt','DecalButt','PubicHair','Anus','TattooPubic','DecalPubic','TattooThigh',
+        'TattooCalf','TattooFoot','Toenails','Face','Hair','Ponytail','Ears','Eyes','Makeup','FaceTattoo','Weapon'},
 }
 local ROLE,IS_ROLE={},{}
 for role,list in pairs(Colour.SLOTS) do
@@ -559,7 +559,7 @@ function Colour.new(o)
         log('colour: every role off')
         return true,'closet: colours off'
     end
-    -- coop off: the instances forgotten (the dress gave back what wore them); the palette stays for the next look.
+    -- sbo off: the instances forgotten (the dress gave back what wore them); the palette stays for the next look.
     function self.stop() tick_state.slots,seen,drawn,viewed,revised={},nil,nil,nil,nil end
     return self
 end

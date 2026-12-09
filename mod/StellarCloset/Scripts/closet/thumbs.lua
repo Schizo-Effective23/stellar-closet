@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/thumbs.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/thumbs.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Copies fight/gunmode/g0.lua's capture and export (a spawned SceneCapture2D, an RTF_RGBA8 render target,
 -- CaptureScene, then ExportRenderTarget to a PNG, the folder made with mkdir when the export did not make it).
 -- closet thumbs [redo] [<fit>]: a 256x256 picture of every piece of every installed outfit with a fit map
@@ -23,8 +23,8 @@
 -- It logs a line a fit and the count. It waits (looked at once a second) while the SBO menu is open, the game is
 -- paused or shows a screen, EVE is not in the world, in a cutscene or in combat; a run refuses to start then, or while
 -- one runs. The Equipment page's Make preview pictures row (closet/equip/page_model.lua) starts one. The rig goes, its
--- target released, at the end, at coop off (stop) and with its world (a
--- map change). Its path is kept in coop-closet-thumbs.txt (link.store): the next Lua load's first tick removes a rig a
+-- target released, at the end, at sbo off (stop) and with its world (a
+-- map change). Its path is kept in sbo-closet-thumbs.txt (link.store): the next Lua load's first tick removes a rig a
 -- reload left.
 -- o: {log=, folder=M.folder, installed=function(fit id) (dress.installed), store=link.store(Thumbs.FILE),
 -- world=function() M.hud_shown, paused=function() the game paused or showing a screen, menu_open=function(),
@@ -69,7 +69,7 @@ local Debug=require('closet.debug')
 local Thumbs={}
 Thumbs.DIR='closet-thumbs'
 Thumbs.FULL='full' -- The whole outfit's picture: full.png.
-Thumbs.FILE='coop-closet-thumbs.txt'
+Thumbs.FILE='sbo-closet-thumbs.txt'
 Thumbs.SIZE=256 -- px: the hair salon grid slot's icon size (its Image_Icon brush, widget JSON).
 -- Square 256x256 copies under closet-thumbs/framed-alpha (note 32). The folder changed with the blend mode: every
 -- PNG in framed and framed-inset has alpha 0 on every pixel (read from the files after the game check of 8ed5d184:
@@ -562,7 +562,7 @@ function Thumbs.frame_texture(world, tex, dest_dir, dest_name, crop)
     return Thumbs.frame_export(dest_dir,dest_name)
 end
 function Thumbs.framing_off() return frame.off end
--- A square drawn by frame_draw waits for its export; frame_drop lets it go unwritten (coop off).
+-- A square drawn by frame_draw waits for its export; frame_drop lets it go unwritten (sbo off).
 function Thumbs.framing_held() return frame.held~=nil end
 function Thumbs.frame_drop() frame.held=nil end
 
@@ -677,7 +677,7 @@ end
 -- A fit's pictures: {slot, show={[material index]=true}, region} a piece, then full (the pieces it shows by default
 -- and its skin; a Whole fit's full has whole=fit instead: Fits.shows on the loaded mesh's slot count).
 -- A piece's region: SLOT for the slots of the hands and the feet, else TAB of its closet/slots.lua menu, else full.
-local TAB={full='full',head='head',torso='torso',arms='arms',hips='hips',intimate='hips',legs='legs',body='full',
+local TAB={full='full',base='full',head='head',torso='torso',arms='arms',hips='hips',intimate='hips',legs='legs',body='full',
     weapon='full'}
 local SLOT={Gloves='hands',Fingernails='hands',TattooHand='hands',BraceletL='hands',BraceletR='hands',Rings='hands',
     Shoes='feet',Toenails='feet',TattooFoot='feet',AnkletL='feet',AnkletR='feet'}
@@ -963,7 +963,7 @@ function Thumbs.new(o)
         if not ran then drop(p); return nil,why end
         return p
     end
-    -- The framing mode's end without a picture (closet/equip/page.lua), coop off: the warm capture gone.
+    -- The framing mode's end without a picture (closet/equip/page.lua), sbo off: the warm capture gone.
     function self.cool()
         if not warm then return end
         drop(warm)
@@ -1155,13 +1155,13 @@ function Thumbs.new(o)
         end)
         if not ran then finish('stopped: '..tostring(why)) end
     end
-    -- coop off: the run ends, its rig removed; a Make preview not yet written goes with its capture, a warm-up too; a
+    -- sbo off: the run ends, its rig removed; a Make preview not yet written goes with its capture, a warm-up too; a
     -- written square's answer not yet given is dropped (its file stays for the next list).
     function self.stop()
         if run then finish('stopped') end
         self.cool()
         if answering then
-            log('closet thumbs: '..answering.fit..' preview written, its answer dropped at coop off')
+            log('closet thumbs: '..answering.fit..' preview written, its answer dropped at sbo off')
             answering=nil
         end
         if pending then

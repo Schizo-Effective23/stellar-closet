@@ -5,9 +5,10 @@
 -- The keys, the mouse buttons and the pad for the pause menu's Equipment page (closet/equip/page.lua,
 -- M.closet_equip), SBO's binds with every branch for SBO's other screens cut. While the page shows
 -- (M.closet_equip.shown, read off the game thread), on the game thread: the arrows as up, down, left and right, Space
--- and Enter as select, G as fav, Esc as back, F as refresh in the Hair Salon or on a region page with a sort, a left or
--- right click to its click. W, A, S, D, Z and Q never go to it (they may be SB's keys there). The studio camera's keys
--- (J, L, I, K, U, O, C, Backspace, V, Shift+U, Shift+O, P, Page Up, Page Down, N) go to it only while it shows. A key
+-- and Enter as select (enter while its search box types), G as fav, Esc as back, F as refresh in the Hair Salon or on
+-- a region page with a sort, Z (W on AZERTY) as sub_left, / as search, a left or right click to its click. W, A, S, D
+-- and Q never go to it otherwise (they may be SB's keys there). The studio camera's keys (J, L, I, K, U, O, C,
+-- Backspace, V, Shift+U, Shift+O, P, Page Up, Page Down, N, X) go to it only while it shows. A key
 -- callback runs on UE4SS's key thread: it only hands the press to the game thread. No key opens anything: players
 -- open the pause menu and pick Equipment. The pad comes through the native part (M.pad_event, each frame).
 return function(M)
@@ -20,18 +21,22 @@ bind('RETURN','ALT',function() ExecuteInGameThread(function() alt_enter_at=os.cl
 bind('RETURN',nil,function()
     ExecuteInGameThread(function()
         if os.clock()-alt_enter_at<0.2 then return end
-        if M.closet_equip.shown() then M.closet_equip.key('select') end
+        if M.closet_equip.shown() then -- Its search box's Enter while it types.
+            M.closet_equip.key(M.closet_equip.typing and M.closet_equip.typing() and 'enter' or 'select')
+        end
     end)
 end)
 -- The navigation keys the Equipment page takes, each with its word there. Its favourite is G, SB's own Favorite key;
 -- F is SB's sort key on the Nano Suit list and stays SB's there. In the Hair Salon F is Colour & options (the same
--- UI_FaceButton_Top action as Y on a pad), on a region page with a sort its Default and Favorites sort.
+-- UI_FaceButton_Top action as Y on a pad), on a region page with a sort its Default and Favorites sort. Z steps Mix and
+-- Match's region back (C steps it on); on an AZERTY keyboard W, the same place. Q and E are SB's own top tabs.
 for _,nav in ipairs({{'UP_ARROW','up'},{'DOWN_ARROW','down'},{'LEFT_ARROW','left'},{'RIGHT_ARROW','right'},
-        {'SPACE','select'},{'G','fav'}}) do
+        {'SPACE','select'},{'G','fav'},{'Z','sub_left',false},{'W','sub_left',true}}) do
     bind(nav[1],nil,function()
+        if not M.closet_equip.shown() or nav[3]~=nil and M.kit.azerty()~=nav[3] then return end
         -- In the Hair Salon the arrows move SB's grid: the bind still runs (UE4SS cannot drop it), so the page walks
         -- the TileView itself (page.key left/right/up/down).
-        if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.key(nav[2]) end) end
+        ExecuteInGameThread(function() M.closet_equip.key(nav[2]) end)
     end)
 end
 bind('F',nil,function()
@@ -43,13 +48,14 @@ end)
 -- The studio camera's keys (closet/equip/camera.lua): J and L turn, U and O zoom, I and K raise, C the camera mode,
 -- Backspace resets; its lights: V the next preset, Shift+U and Shift+O the intensity down and up, Page Up and Page
 -- Down the light higher and lower (the camera mode only); P the hovered custom outfit's preview picture; N Save preset
--- (the top Equipment screen only). Shift+U and Shift+O are bound before the plain U and O: a plain press within 0.2 s
--- after one of them, if UE4SS also calls the plain bind for it, is the same press, dropped.
+-- (the top Equipment screen only); X Mix and Match's Colour key. Shift+U and Shift+O are bound before the plain U and
+-- O: a plain press within 0.2 s after one of them, if UE4SS also calls the plain bind for it, is the same press,
+-- dropped.
 local shifted={} -- U or O to when it was last pressed with Shift (os.clock).
 for _,cam in ipairs({{'U','light_down','SHIFT'},{'O','light_up','SHIFT'},{'J','cam_left'},{'L','cam_right'},
         {'I','cam_up'},{'K','cam_down'},{'U','cam_in'},{'O','cam_out'},{'C','cam_mode'},{'BACKSPACE','cam_reset'},
         {'V','light_next'},{'P','picture'},{'PAGE_UP','light_raise'},{'PAGE_DOWN','light_lower'},
-        {'N','preset_save'}}) do
+        {'N','preset_save'},{'X','colour'}}) do
     bind(cam[1],cam[3],function()
         if not M.closet_equip.shown() then return end
         ExecuteInGameThread(function()
@@ -58,6 +64,12 @@ for _,cam in ipairs({{'U','light_down','SHIFT'},{'O','light_up','SHIFT'},{'J','c
             -- Still shown on the game thread.
             if M.closet_equip.shown() then M.closet_equip.key(cam[2]) end
         end)
+    end)
+end
+-- / on the Equipment page: the Nano Suit search (closet/equip/search.lua); typed into the box while it types.
+if Key.OEM_TWO then
+    bind('OEM_TWO',nil,function()
+        if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.key('search') end) end
     end)
 end
 bind('ESCAPE',nil,function()
@@ -69,12 +81,12 @@ end)
 bind('RIGHT_MOUSE_BUTTON',nil,function()
     if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.click('right') end) end
 end)
--- The native part's pad events by number (StellarCloset.dll's coop_pad, as SBO's). pause_tab (SBO's Online tab) and
+-- The native part's pad events by number (StellarCloset.dll's sbo_pad, as SBO's). pause_tab (SBO's Online tab) and
 -- chat (SBO's LB + D-pad Left) have nothing here; every other word goes to the page's pad, as in SBO. What the page
 -- does not take goes nowhere else: SBO's D-pad Left tap (closet) opens nothing here. SB's own input still gets every
--- press.
+-- press. sub_left and sub_right (LT and RT pulled) are Mix and Match's region's.
 M.PAD={'up','down','left','right','select','back','menu','tab_left','tab_right','bike','refresh','pause_tab','wheel',
-    'closet','chat'}
+    'closet','chat','sub_left','sub_right'}
 function M.pad_event(what)
     if what=='pause_tab' or what=='chat' then return end
     M.closet_equip.pad(what)

@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/ui/kit/notice.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/kit/notice.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Notices on screen: one line of text about 30 cm above your EVE, turned to the camera each frame, each notice for 4 s
 -- in turn. A plain actor of its own, never attached to EVE, so the player actor is never touched. Notices queued with
 -- no EVE in the world (the title screen) are dropped: UE4SS.log already has them. During your own photo mode nothing is
@@ -74,7 +74,7 @@ function Notice.new()
         local camera=value_of(manager:GetCameraLocation())
         label:K2_SetWorldLocationAndRotation(at,{Pitch=0,Yaw=U.yaw_to(at,camera),Roll=0},false,{},true)
     end
-    -- coop off: a line on screen goes now, as the 1 ms loop that would hide it stops; no engine call after this one.
+    -- sbo off: a line on screen goes now, as the 1 ms loop that would hide it stops; no engine call after this one.
     function self.stop()
         if off then return end
         off,queue=true,{}

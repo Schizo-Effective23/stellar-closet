@@ -4,11 +4,11 @@
 // SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
 // Part of glue/closet.cpp, one translation unit with it. The helpers the synced parts (ui/*.inc, closet/*.inc) take
 // from SBO's glue/tick.cpp translation unit. Each block's first comment line names its SBO source. Changed from SBO:
-// the DLL's name in fault_where, blocked always false (Stellar Closet has no coop off), safe_read set to rpm at once,
+// the DLL's name in fault_where, blocked always false (Stellar Closet has no sbo off), safe_read set to rpm at once,
 // and say, which is Stellar Closet's own.
 
 // ---- Copy of SBO's native/src/game/dev_panels.h:37-40, 52-55, 70-82 (the client, its UI manager and the guard; Why without the open tests' whys) ----
-namespace coop::devinfo {
+namespace sbo::devinfo {
 constexpr uint64_t kClientAt = 0x1470373f8; // The client global, read by its getter FUN_141a987d0.
 // The client's UI manager (FUN_141fcaa50 reads it at +0x48), its flow and phase (the client tick FUN_141cd5270
 // compares +0xa00 with 2 and +0xb9c with 0xe before it opens a UI).
@@ -31,9 +31,9 @@ inline Why refuse(const Reads &r, bool opening) {
          : opening && r.phase != kPlaying      ? Why::phase
                                                : Why::none;
 }
-} // namespace coop::devinfo
+} // namespace sbo::devinfo
 
-namespace coop::pose {
+namespace sbo::pose {
 
 // ---- Copy of SBO's native/src/game/partner/engine.h:24-57 (plain reads, the passed-on codes, the build pin) ----
 template <class T> T at(uintptr_t where) {
@@ -76,16 +76,16 @@ namespace {
 
 // ---- Copy of SBO's native/src/glue/tick/pose_game_shared.inc:8-9, 13-27, 96, 104-126 ----
 uintptr_t base = 0;
-// Stellar Closet has no coop off: the synced parts' after-off paths never run.
+// Stellar Closet has no sbo off: the synced parts' after-off paths never run.
 constexpr bool blocked = false;
-// The XInput pads (coop_pad): closet_start loads XInputGetState once, the game thread polls it. pad_seen is the game
+// The XInput pads (sbo_pad): closet_start loads XInputGetState once, the game thread polls it. pad_seen is the game
 // thread's last read: the slots connected as bits, kPadUnread before the first poll, kPadMissing when System32 has no
 // XInput.
 using XInputGetStateFn = DWORD(WINAPI *)(DWORD, XINPUT_STATE *);
 std::atomic<XInputGetStateFn> xinput_get{nullptr};
 constexpr int kPadUnread = -1, kPadMissing = -2;
 std::atomic<int> pad_seen{kPadUnread};
-// Whether coop_pad reads the game's own controller events (pad_game.inc's hooks on Slate's handler) in place of XInput:
+// Whether sbo_pad reads the game's own controller events (pad_game.inc's hooks on Slate's handler) in place of XInput:
 // set once the three slots are ours, cleared before they are given back.
 std::atomic<bool> pad_slate{false};
 // SB's input device as the game thread last read it (pad_game.inc's uidev_tick): -1 before the first read and after
@@ -274,4 +274,4 @@ void say(const std::string &line) {
 }
 
 } // namespace
-} // namespace coop::pose
+} // namespace sbo::pose

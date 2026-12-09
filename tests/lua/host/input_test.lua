@@ -17,9 +17,11 @@ local function setup()
     end
     function ExecuteInGameThread(f) queued[#queued+1]=f end
     local page={shown=false,keys={},clicks={},pads={}}
-    local M={closet_equip={shown=function() return page.shown end,key=function(w) page.keys[#page.keys+1]=w end,
+    local M={kit={azerty=function() return page.azerty==true end},
+        closet_equip={shown=function() return page.shown end,key=function(w) page.keys[#page.keys+1]=w end,
         click=function(b) page.clicks[#page.clicks+1]=b end,pad=function(w) page.pads[#page.pads+1]=w; return true end,
-        in_salon=function() return page.salon end,sorting=function() return page.sorting end}}
+        in_salon=function() return page.salon end,sorting=function() return page.sorting end,
+        typing=function() return page.typing end}}
     dofile('mod/StellarCloset/Scripts/host/input.lua')(M)
     return M,page
 end
@@ -36,7 +38,8 @@ run('input',{
         local WORDS={UP_ARROW='up',DOWN_ARROW='down',LEFT_ARROW='left',RIGHT_ARROW='right',SPACE='select',G='fav',
             RETURN='select',ESCAPE='back',J='cam_left',L='cam_right',I='cam_up',K='cam_down',U='cam_in',O='cam_out',
             C='cam_mode',BACKSPACE='cam_reset',V='light_next',P='picture',PAGE_UP='light_raise',
-            PAGE_DOWN='light_lower',N='preset_save',['SHIFT+U']='light_down',['SHIFT+O']='light_up'}
+            PAGE_DOWN='light_lower',N='preset_save',X='colour',OEM_TWO='search',Z='sub_left',
+            ['SHIFT+U']='light_down',['SHIFT+O']='light_up'}
         for name in pairs(WORDS) do press(name) end
         eq(#page.keys,0,'page hidden: nothing')
         page.shown=true
@@ -76,8 +79,24 @@ run('input',{
         same(page.keys,{'refresh','refresh'})
     end,
     move_keys_stay_the_games=function()
-        setup()
-        for _,k in ipairs({'W','A','S','D','Z','Q','E'}) do eq(binds[k],nil,k..' is not bound') end
+        local _,page=setup()
+        for _,k in ipairs({'A','S','D','Q','E'}) do eq(binds[k],nil,k..' is not bound') end
+        -- Z steps Mix and Match's region back; on AZERTY W does (Z is up there) and Z nothing.
+        page.shown=true
+        press('W') press('Z')
+        same(page.keys,{'sub_left'},'QWERTY: Z only')
+        page.keys,page.azerty={},true
+        press('W') press('Z')
+        same(page.keys,{'sub_left'},'AZERTY: W only')
+        page.shown,page.keys=false,{}
+        press('W') press('Z')
+        same(page.keys,{},'page hidden')
+    end,
+    enter_is_the_search_boxs_while_it_types=function()
+        local _,page=setup()
+        page.shown,page.typing=true,true
+        press('RETURN')
+        same(page.keys,{'enter'})
     end,
     no_opening_shortcut=function()
         setup()
@@ -97,6 +116,7 @@ run('input',{
         local want={}
         for _,w in ipairs(M.PAD) do if w~='pause_tab' and w~='chat' then want[#want+1]=w end end
         same(page.pads,want,'every word but pause_tab and chat')
-        eq(M.PAD[5],'select') eq(M.PAD[12],'pause_tab') eq(M.PAD[15],'chat') eq(#M.PAD,15)
+        eq(M.PAD[5],'select') eq(M.PAD[12],'pause_tab') eq(M.PAD[15],'chat') eq(M.PAD[16],'sub_left')
+        eq(M.PAD[17],'sub_right') eq(#M.PAD,17)
     end,
 })

@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/main/loader.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/main/loader.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The module loader: each module's wiring.lua in main.lua's order, its words merged, its kit groups built.
 local Loader={}
 -- What an off module's exports read as, so a late read of it never raises: every field is a function that does nothing
@@ -66,7 +66,7 @@ function Loader.run(M,list)
             if ok then
                 local words={}
                 for word,handler in pairs(handlers or {}) do
-                    assert(M.commands[word]==nil,'coop '..word..' is defined twice')
+                    assert(M.commands[word]==nil,'sbo '..word..' is defined twice')
                     M.commands[word]=handler
                     words[#words+1]=word
                 end

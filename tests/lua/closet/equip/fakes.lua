@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/fakes.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/fakes.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Copies tests/lua/ui/kit/pause_tab_test.lua's free (a freed widget reads invalid, any other read counts in touched).
 -- Fakes of SB's Equipment page for closet/equip/list.lua and salon.lua: a ListView (ListView_Inven) or TileView
 -- (TileView_ItemList) with GetListItems, GetNumItems, AddItem, RemoveItem, BP_GetSelectedItem, GetIndexForItem and
@@ -98,6 +98,7 @@ function F.view(items)
     end
     function lv:RegenerateAllEntries() call('RegenerateAllEntries') end
     function lv:BP_ScrollItemIntoView(x) call('BP_ScrollItemIntoView'); self.scrolled = x end
+    function lv:SetScrollOffset(x) call('SetScrollOffset'); self.offset = x end
     function lv:NavigateToIndex(i) call('NavigateToIndex'); self.navigated = i end
     function lv:ScrollIndexIntoView(i) call('ScrollIndexIntoView'); self.scroll_index = i end
     function lv:SetSelectedIndex(i) call('SetSelectedIndex'); self.sel = self.items[i + 1] end
@@ -314,6 +315,7 @@ function F.panel(name)
         return false
     end
     function w:IsHovered() return self.hover == true end
+    function w:SetRenderOpacity(v) call('SetRenderOpacity ' .. name .. ' ' .. v); self.opacity = v end
     function w:IsA(c) return c == F.IMAGE and name:find('^Image') ~= nil end
     return w
 end

@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/rows_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/rows_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Our rows for SB's Nano Suit, Hair and Earring lists (closet/equip/rows.lua) over the real model and fits.
 local run = dofile('tests/lua/closet/run.lua')
 package.loaded.UEHelpers = {GetPlayer = function() return nil end}
@@ -51,6 +51,17 @@ local function opts(o)
 end
 
 return run('rows', {
+    -- The Nano Suit search: name or fit id, case folded, plain text; empty keeps all.
+    match_filters_by_name = function()
+        local rows = {{id = 'a', text = 'Alpha Suit', fit = 'c.a'}, {id = 'b', text = 'Beta (100%)', fit = 'c.b'},
+            {id = 'c', fit = 'pack.gamma'}}
+        same(ids(Rows.match(rows, 'ALP')), {'a'})
+        same(ids(Rows.match(rows, '')), {'a', 'b', 'c'})
+        same(ids(Rows.match(rows, nil)), {'a', 'b', 'c'})
+        same(ids(Rows.match(rows, '(100%)')), {'b'}, 'pattern characters are plain')
+        same(ids(Rows.match(rows, 'gamma')), {'c'}, 'by fit id')
+        same(ids(Rows.match(rows, 'zzz')), {})
+    end,
     -- Schizo's decision: no Colour and options row (the hint line's Colour & options hint is the mouse path). No
     -- 'Show:' filter row: the sort is SB's own control (closet/equip/page.lua's Custom and Stock steps).
     no_colour_row = function()

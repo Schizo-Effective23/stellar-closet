@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/icons.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/icons.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The icons of our rows in SB's lists and our tiles in its Hair Salon: an IconAssetPath string per row. A PNG (a
 -- preview picture or a closet glyph) is imported once into a Texture2D and given by its object path in SB's form
 -- Texture2D'<path>'. The ICON pick: both an imported glyph and a preview picture draw as
@@ -149,7 +149,8 @@ function Icons.new(o)
             if g then return g end
         end
         if row.display and row.icon then return "Texture2D'"..row.icon.."'" end
-        local slot=row.slot or row.fit and (Fits.get(row.fit) or {}).Slot
+        -- A keyed tile word (Cape.static) takes its slot's glyph and picture.
+        local slot=row.slot and Fits.base(row.slot) or row.fit and (Fits.get(row.fit) or {}).Slot
         if row.fit then
             if o.folder then
                 -- A game log: most head and face packs name SB's generic item icon as their OutfitImage (a suit
@@ -203,7 +204,7 @@ function Icons.new(o)
             local g=self.glyph(row.glyph)
             if g then return g end
         end
-        local slot=row.slot or row.fit and (Fits.get(row.fit) or {}).Slot
+        local slot=row.slot and Fits.base(row.slot) or row.fit and (Fits.get(row.fit) or {}).Slot
         return self.glyph(Icons.GLYPH[slot] or Slots.glyph(slot) or 'full_outfit')
     end
     -- The next waiting icon framed (one engine frame at most): its fit, its IconAssetPath and its texture, else nil.

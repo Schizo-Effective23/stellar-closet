@@ -1,14 +1,14 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/tints.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/tints.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The tint parameters of SB's own materials: which vector parameter Global colours write on each material slot of a
 -- stock look (SB's Nano Suit, Lily's costume). The Equipment page's studio (closet/equip/studio.lua) and the world EVE
 -- (Tints.world below) read them. A slot whose material names none is left out of a stock paint (strict).
 -- Tints.world paints the palette (closet/colour.lua's painter) on SB's suit on the world EVE's body while she wears no
 -- closet body: only when the suit, its component or the palette changes. It gives SB's values back before a closet
 -- body goes on (dress unpaint), while the dress is paused or stopped, while a game look (Tachy Mode) is on, at colours
--- off (the palette's empty paint) and at coop off.
+-- off (the palette's empty paint) and at sbo off.
 local U=require('core.unreal')
 local Made=require('closet.head.made')
 local Pace=require('closet.pace')
@@ -294,7 +294,7 @@ function Tints.world(o)
         paint(parts,not painted_on or painted.key~=key)
         painted.c,painted.mesh,painted.key,painted_on=body,path,key,true
     end
-    -- coop off: SB's values back, then nothing kept.
+    -- sbo off: SB's values back, then nothing kept.
     function self.stop() self.unpaint() end
     return self
 end

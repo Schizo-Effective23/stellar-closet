@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/core/where.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/where.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Our EVE's world, the title screen and her place, moved out of online/partner/puppet.lua for every module to read.
 local UE=require('UEHelpers')
 local U=require('core.unreal')
@@ -10,7 +10,7 @@ local her=U.her
 local Where={}
 -- Whether a save is loaded: EVE on any map but the title screen's. The link holds an accepted invite until then.
 -- Second: whether the title screen is shown, a pawn of any class on its map (never during a loading screen, which
--- has no pawn); the native part changes the co-op saves only then. The same read keeps where she stands and her
+-- has no pawn); the native part changes the coop saves only then. The same read keeps where she stands and her
 -- map for the partner HUD (me()).
 local me=nil
 local TITLE='/game/lobby/lobby'

@@ -1,7 +1,7 @@
-// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/sb_equip_test.cpp (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/sb_equip_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
-// SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+// SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 // SB's equipped exterior items (closet/sb_equip.h), checked on the build machine over a fake memory: EVE's FSBActor
 // through the world, the map lookup of FUN_141a87e50 (bucket, chain, empty map), the text Lua reads and the stream of
 // one character a call.
@@ -13,7 +13,7 @@
 #include <map>
 #include <string>
 
-using namespace coop::sb_equip;
+using namespace sbo::sb_equip;
 
 namespace {
 // Bytes by address; a read of any byte not written fails.

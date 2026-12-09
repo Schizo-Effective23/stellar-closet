@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/equip/comrades.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/comrades.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The Comrades of SB's Equipment page (Lily, Adam, the Drone): pure data, no engine call. Each one's list kind on SB's
 -- Equipment page, the CNS CharacterID of its packs, its studio body component and its own files (its closet choice,
 -- its own palette and, for Adam and the Drone, the costumes closet/comrade_world.lua learnt off the studio). EVE is
@@ -23,11 +23,11 @@ local Comrades = {}
 
 Comrades.KINDS = {'lily', 'adam', 'drone'}
 Comrades.lily = {id = 'LILY', slot = 9, button = 5, body = 'Lily_Mesh_Body', name = 'Lily',
-    file = 'coop-closet-lily.txt', colour = 'coop-closet-lily-colour.txt'}
+    file = 'sbo-closet-lily.txt', colour = 'sbo-closet-lily-colour.txt'}
 Comrades.adam = {id = 'ADAM', slot = 10, button = 6, body = 'Adam_Mesh_Body', name = 'Adam',
-    file = 'coop-closet-adam.txt', colour = 'coop-closet-adam-colour.txt', world = 'coop-closet-adam-world.txt'}
+    file = 'sbo-closet-adam.txt', colour = 'sbo-closet-adam-colour.txt', world = 'sbo-closet-adam-world.txt'}
 Comrades.drone = {id = 'DRONE', slot = 8, button = 4, body = 'Drone_Mesh_Body', name = 'Drone',
-    file = 'coop-closet-drone.txt', colour = 'coop-closet-drone-colour.txt', world = 'coop-closet-drone-world.txt'}
+    file = 'sbo-closet-drone.txt', colour = 'sbo-closet-drone-colour.txt', world = 'sbo-closet-drone-world.txt'}
 Comrades.SEEN = {'Drone_02_murge'} -- More studio components logged with the comrades' bodies.
 
 -- Whether kind is a comrade's list kind.

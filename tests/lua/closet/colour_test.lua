@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/colour_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/colour_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The closet's colour layer (closet/colour.lua) over a fake dress and fake components and materials: a role for every
 -- slot of closet/slots.lua, the swatches, a role on and off with its R G B channels, dynamic instances only on the
 -- slots a set role reaches, the
@@ -398,7 +398,8 @@ local tests = {
         eq(Colour.role('Gloves'), 'secondary') eq(Colour.role('Shoes'), 'secondary')
         eq(Colour.role('Belt'), 'secondary')
         eq(Colour.role('Necklace'), 'accent') eq(Colour.role('Rings'), 'accent')
-        eq(Colour.role('BraceletL'), 'accent')
+        eq(Colour.role('BraceletL'), 'accent') eq(Colour.role('BridgePiercing'), nil, 'a head slot takes no role')
+        eq(Colour.role('DecalChest'), nil, 'a decal keeps its colour')
         eq(Colour.role('Dermal'), 'glow')
         eq(Colour.role('BaseBody'), nil, 'her skin has no role') eq(Colour.role('Hair'), nil)
         for _, id in ipairs({'Headwear', 'Mask', 'Glasses', 'HairAccessory', 'EarringL', 'NosePiercing', 'Eyes'}) do
@@ -688,7 +689,7 @@ local tests = {
         local r = rig()
         r.c.set('primary', 'crimson')
         r.c.tick()
-        r.c.stop() -- coop off: the dress gave her look back first.
+        r.c.stop() -- sbo off: the dress gave her look back first.
         r.body.mats[3] = r.top
         r.c.tick()
         eq(r.body.creates, 2, 'coloured again at the next tick')

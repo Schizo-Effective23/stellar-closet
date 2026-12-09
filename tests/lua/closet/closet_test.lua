@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/closet_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/closet_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- closet (closet/commands.lua): alone and with status it answers the dress's status line; another word is
 -- refused with the use line. thumbs [redo] [<fit>] runs closet/thumbs.lua's run. The wear, off and fits words are
 -- checked in dress_test, the colour words in colour_test, the shape words in shape_test.
@@ -18,7 +18,7 @@ local Cmd=require('closet.commands').new({dress={status=function() return 'close
 local USE='Use: closet [status|wear <fit>[:<Slot>,...] ...|off|fits|menu|thumbs [redo] [<fit>]|'..
     'probe <1-11|off>|body <auto|shoes|first|<fit>>|skin <fit> <slot> on|off|colour <role> <on|off|swatch|r g b>|'..
     'colour off|shape <morph> <0-100>|shape off|rescan|option <fit> variant <n>|option <fit> toggle <slot> on|off|'..
-    'preset save [name]|preset wear|overwrite|delete <n>|preset rename <n> [name]|favourite <fit>|debug on|off]'
+    'preset save [name]|preset wear|overwrite|delete <n>|preset rename <n> [name]|favourite <fit>|debug on|off|tone|selftest [<n>|all|<fit>|presets|reload|check|off]]'
 -- debug on|off: closet/debug.lua's diagnostic dumps, off by default.
 local Debug=require('closet.debug')
 assert(Debug.on==false,'the dumps are off by default')

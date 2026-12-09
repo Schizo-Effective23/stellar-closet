@@ -1,9 +1,9 @@
--- Stellar Closet's adapted copy of Stellar Blade Online's mod/StellarCoop/Scripts/main/boot.lua:7-55, 73-115 (MotherSphere, SBO License 1.0 or later).
+-- Stellar Closet's adapted copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/main/boot.lua:7-55, 73-115 (MotherSphere, SBO License 1.0 or later).
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
 -- The native part: StellarCloset.dll's exports as the closet calls them, on M. Changed from SBO's boot.lua: the DLL's
--- name; only the closet's exports; M.wheel_reads built from coop_held alone (SBO also wants coop_stick and coop_fkey,
+-- name; only the closet's exports; M.wheel_reads built from sbo_held alone (SBO also wants sbo_stick and sbo_fkey,
 -- which this DLL does not have); the new closet_start, closet_tick and closet_uidev. The closet's own reads and holds
 -- are closet/native.lua's, as in SBO. Each export is a C function in
 -- Lua's shape that ignores its Lua state (the DLL links no Lua): its answer is how many of its arguments it hands
@@ -46,13 +46,13 @@ function M.uidev()
     if n>=1 then return n-1 end
 end
 -- The XInput pad, read by the native part: UE4SS binds keyboard keys only. Its event (0 for none) is how many of
--- these fifteen arguments it hands back.
+-- these seventeen arguments it hands back.
 M.native_pad=nil
 do
-    local f,pad_why=export('coop_pad')
+    local f,pad_why=export('sbo_pad')
     if f then M.native_pad=f elseif loaded then log('Native pad unavailable: '..tostring(pad_why)) end
 end
-function M.pad() return select('#',M.native_pad(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)) end
+function M.pad() return select('#',M.native_pad(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)) end
 -- M.wheel_reads.held() the D-pad button held (4 arguments: 1 D-pad Left alone, 3 D-pad Right alone, 4 both, 2 not in
 -- front), M.mouse_wheel() the notches since the last call (130 arguments: 65 + the notches).
 M.wheel_reads,M.mouse_wheel=nil,nil
@@ -60,25 +60,25 @@ if loaded then
     local zeros={}
     for i=1,130 do zeros[i]=0 end
     local fns,missing={},{}
-    for _,name in ipairs({'coop_held','coop_wheel'}) do
+    for _,name in ipairs({'sbo_held','sbo_wheel'}) do
         local f,fn_why=export(name)
         if f then fns[name]=f else missing[name]=name..': '..tostring(fn_why) end
     end
-    -- Only coop_held: the closet reads the D-pad Right held (closet/reads.lua dpad_held), never the emote wheel's stick.
-    if missing.coop_held then log('Native D-pad reads unavailable: '..missing.coop_held)
-    else M.wheel_reads={held=function() return select('#',fns.coop_held(0,0,0,0)) end} end
-    if missing.coop_wheel then log('Native mouse wheel unavailable: '..missing.coop_wheel)
-    else function M.mouse_wheel() return select('#',fns.coop_wheel(table.unpack(zeros,1,130)))-65 end end
+    -- Only sbo_held: the closet reads the D-pad Right held (closet/reads.lua dpad_held), never the emote wheel's stick.
+    if missing.sbo_held then log('Native D-pad reads unavailable: '..missing.sbo_held)
+    else M.wheel_reads={held=function() return select('#',fns.sbo_held(0,0,0,0)) end} end
+    if missing.sbo_wheel then log('Native mouse wheel unavailable: '..missing.sbo_wheel)
+    else function M.mouse_wheel() return select('#',fns.sbo_wheel(table.unpack(zeros,1,130)))-65 end end
 end
 -- The open pause menu's tab, out of thirteen arguments: 1 to 10, 'other' (11), 'none' (12: no pause menu open) or
 -- 'off' (13). Without the export: nil and why.
 local TAB={[11]='other',[12]='none',[13]='off'}
-local native_page,page_why=export('coop_pause_page')
+local native_page,page_why=export('sbo_pause_page')
 function M.pause_page()
-    if not native_page then return nil,'the native part has no coop_pause_page ('..tostring(page_why)..')' end
+    if not native_page then return nil,'the native part has no sbo_pause_page ('..tostring(page_why)..')' end
     local n=select('#',native_page(0,0,0,0,0,0,0,0,0,0,0,0,0))
     if n>=1 and n<=10 then return n end
     if TAB[n] then return TAB[n] end
-    return nil,'coop_pause_page answered '..n
+    return nil,'sbo_pause_page answered '..n
 end
 end

@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/commands.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/commands.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- closet: Stellar Closet's console words, on any save (nothing of it is saved). closet/wiring.lua builds it with
 -- new(o) at each Lua load and main/loader.lua merges it into the command table. o: dress (closet/dress.lua's), fits
 -- (closet/fits.lua), probe (closet/ui/probe.lua's), thumbs (closet/thumbs.lua's), colour (closet/colour.lua's), shape
@@ -21,21 +21,24 @@
 --                                                      until the next wear (for trying setups in game)
 --   closet colour <role> <on|off|swatch|r g b>   one role on or off, or on with a named colour or R G B
 --                                                      (0-255) on every worn piece (closet/colour.lua), kept in
---                                                      coop-closet-colour.txt
+--                                                      sbo-closet-colour.txt
 --   closet colour off                            every role back to the packs' own colours
 --   closet shape <morph> <0-100>                 one body shape value in % (steps of 10) on the worn meshes
---                                                      (closet/shape.lua), kept in coop-closet-shape.txt
+--                                                      (closet/shape.lua), kept in sbo-closet-shape.txt
 --   closet shape off                             every body shape value back to 0
 --   closet rescan                                reads every installed pack again (closet/packs.lua)
 --   closet option <fit> variant <n>              the variant a pack outfit wears (closet/options.lua)
 --   closet option <fit> toggle <slot> on|off     shows or hides one piece of a pack outfit in its variant,
---                                                      both kept in coop-closet-options.txt; says when the value
+--                                                      both kept in sbo-closet-options.txt; says when the value
 --                                                      cannot show (a follower, a slot shared with an off toggle)
 --   closet preset save [name]                    EVE's whole closet look as a preset (closet/presets.lua)
 --   closet preset wear|overwrite|delete <n>      wears preset n, gives it the look now or deletes it
 --   closet preset rename <n> [name]              names preset n (no name: "Preset n" again)
 --   closet favourite <fit>                       marks an outfit as a favourite or not, both kept in
---                                                      coop-closet-presets.txt
+--                                                      sbo-closet-presets.txt
+--   closet selftest [<n>|all|<fit>|presets|reload|check|off]  the stress test (closet/selftest.lua), UE4SS.log
+--   closet tone                                  world EVE's and the studio's body and head materials with
+--                                                      their values, in UE4SS.log (closet/tone.lua)
 local Dress=require('closet.dress')
 local Probe=require('closet.ui.probe')
 local Colour=require('closet.colour')
@@ -48,7 +51,7 @@ local Commands={}
 Commands.USE='Use: closet [status|wear <fit>[:<Slot>,...] ...|off|fits|menu|thumbs [redo] [<fit>]|'..
     'probe <1-11|off>|body <auto|shoes|first|<fit>>|skin <fit> <slot> on|off|colour <role> <on|off|swatch|r g b>|'..
     'colour off|shape <morph> <0-100>|shape off|rescan|option <fit> variant <n>|option <fit> toggle <slot> on|off|'..
-    'preset save [name]|preset wear|overwrite|delete <n>|preset rename <n> [name]|favourite <fit>|debug on|off]'
+    'preset save [name]|preset wear|overwrite|delete <n>|preset rename <n> [name]|favourite <fit>|debug on|off|tone|selftest [<n>|all|<fit>|presets|reload|check|off]]'
 function Commands.new(o)
     local self={}
     function self.closet(sub,...)
@@ -138,6 +141,12 @@ function Commands.new(o)
             if (word~='on' and word~='off') or select(2,...)~=nil then return false,Commands.USE end
             require('closet.debug').on=word=='on'
             return true,'closet: diagnostic dumps '..word
+        elseif sub=='tone' then -- closet/tone.lua: the skin as drawn, world and studio.
+            if extra then return false,Commands.USE end
+            return require('closet.tone').report({log=o.log or Dress.log or print})
+        elseif sub=='selftest' then -- closet/selftest.lua: the stress test.
+            if not o.selftest then return false,'closet: no selftest' end
+            return o.selftest.run(...)
         elseif sub=='rescan' then
             if extra then return false,Commands.USE end
             return true,Packs.line(select(2,o.packs.scan(true)))

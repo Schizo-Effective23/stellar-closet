@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/tints_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/tints_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- closet/tints.lua's world paint over a fake world EVE (her Mesh), a fake dress (parts, plan) and a fake colour painter:
 -- SB's suit is painted with its own tint names while no closet body is worn, only again on a new suit or body, and
 -- SB's values come back (an empty paint) before a closet body, in a game look, while the dress is paused and at stop.

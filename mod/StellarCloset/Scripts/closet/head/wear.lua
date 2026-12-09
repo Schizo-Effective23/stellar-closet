@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/head/wear.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/head/wear.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The closet's copy of eve/wear.lua's SBHair swap (November 2026), cut to the closet's hair and ponytail: its own from then on.
 -- Stellar Closet's head part (closet/dress.lua's o.head): the Head tab's Hair and Ponytail fits (closet/fits.lua) worn
 -- on EVE's own head components, display only. Her equipment, saves and the Hair Salon are never read or written.
@@ -27,12 +27,12 @@
 --   Glasses, Headwear, Mask: one component each that the closet makes (closet/head/made.lua): on the head socket, or
 --     master-posed to her body for a piece on the body mesh's skeleton. A new piece in the slot makes a new one and
 --     destroys the last (never two of one slot, no material of the last). It has no game original: taking it off,
---     closet off, coop off and a new EVE destroy it. The line names its mesh, so the next Lua load (restore)
+--     closet off, sbo off and a new EVE destroy it. The line names its mesh, so the next Lua load (restore)
 --     sweeps a leftover by the closet's component tag and that mesh before the dress wears the kept look again.
 --     A Glasses fit with no mesh (closet/head/stock.lua's FACE_NONE, a preset's empty face accessory slot) makes none:
 --     it hides SB's own face accessory, each skinned component of hers that wears a stock Glasses fit's mesh and is
 --     neither one of her named components nor tagged as the closet's, at the wear and again each second (SB makes a
---     new one at each equip). Another choice, give_back, closet off and coop off show them again.
+--     new one at each equip). Another choice, give_back, closet off and sbo off show them again.
 --     shortcut: a Lua reload while one is hidden leaves it hidden until SB equips again or the kept look hides it
 --     again; write them in line() if that shows in game.
 -- Giving a component back puts the game's own mesh, AnimBP class and materials back: none clears the class and the
@@ -41,7 +41,7 @@
 -- its toggles turn off (the options layer's, else its pack's Toggles) hidden after its mesh and materials (cut()).
 -- Every slot shows again for a piece with none off after one with some. A piece with none off after none gets no call.
 -- Before the first change the game's own pieces are read (line(), which the dress writes as field 6 of
--- coop-closet.txt before each wear), so give_back, coop off and the next Lua load (restore) put them back.
+-- sbo-closet.txt before each wear), so give_back, sbo off and the next Lua load (restore) put them back.
 -- Once a second (tick), unless the game is paused or shows one of its screens: a worn component the game changed (the
 -- salon, photo mode, a map load: a new EVE's components) for 2 s takes the game's new look as the one to give back and
 -- gets the closet's piece again. FIGHT: something outside that undoes every re-wear makes the closet leave it until the
@@ -102,6 +102,8 @@ local valid,value_of,each,text,find=U.valid,U.value_of,U.each,U.text,U.find
 local Head={}
 -- An outside fight, copy of closet/dress.lua's Dress.FIGHT: this many re-wears within this many seconds.
 Head.FIGHT={mixes=5,within=15}
+-- Re-wears that may fail in a row (each after its preload's wait) before the closet leaves her head.
+Head.RETRIES=10
 local CLASS,PHYSICS='/Script/Engine.AnimBlueprintGeneratedClass','/Script/Engine.PhysicsAsset'
 local MATERIAL,MID='/Script/Engine.MaterialInterface','/Script/Engine.MaterialInstanceDynamic'
 local SKINNED='/Script/Engine.SkeletalMeshComponent'
@@ -277,7 +279,7 @@ local function give_back(c,n,own)
     return missed
 end
 
--- field 6 of coop-closet.txt (line): EVE's path, then per component '|<name>;<mark>;<mesh>;<anim>;<physics>;
+-- field 6 of sbo-closet.txt (line): EVE's path, then per component '|<name>;<mark>;<mesh>;<anim>;<physics>;
 -- <slot>=<base>,...;<visible 1|0>;<cloth>;<pitch>,<yaw>,<roll>', '' for none: the game's own pieces with a mark, '+'
 -- when the closet wears a piece there, '-' when it hides it, '' when it leaves it. The dress writes it before each
 -- wear and again after a head wear that went on, so the marks are the worn ones.
@@ -380,6 +382,10 @@ function Head.new(o)
     local due,wrong,fights,stopped,applied=0,0,{},false,0
     -- Waiting: the step of the re-wear's preload (o.preload) going on; preloaded: that preload ended.
     local waiting,preloaded=nil,false
+    -- lost: re-wears that failed in a row (a mesh not in after its async wait). Game check of 8 Dec 2026: a failed
+    -- re-wear on a new EVE read her parts afresh (capture), nothing was worn, so no check saw a change again and
+    -- SB's hair stayed. While lost, every listed piece is worn again at each check, up to Head.RETRIES.
+    local lost=0
     local held_at=nil -- The frame (o.frame) of the watchdog's last re-wear (self.held).
     local said={} -- Variant materials that did not load, said once.
     -- Hair parts: o.toggles (closet/options.lua's toggles()), o.read_parts(fit) (closet/head/parts.lua's read), and
@@ -387,6 +393,11 @@ function Head.new(o)
     local toggles=o.toggles or function() return {} end
     local read_parts=o.read_parts
     local own_cut=nil
+    -- o.own_store (or nil): the last cut of SB's own hair that the catalogue named ('<mesh>|<slots>', a store of
+    -- closet/wiring.lua). Measured in game (6 Dec 2026): SB's own hair is in the catalogue after the stock's read, 15 s
+    -- after a first world; until then the same mesh gets the kept cut.
+    local own_store=o.own_store
+    local own_kept=nil -- own_store's line read: {mesh=, off=} or false.
     local unworn={} -- 'fit:slot' -> slot: the choices of list the last wear left off (plan's skipped).
     -- SB's face accessories hidden while a Glasses fit with no mesh is worn (hide_face): path -> component.
     local face_hidden,hide_face={},false
@@ -444,6 +455,11 @@ function Head.new(o)
                     log("head: SB's own look of a component the closet does not wear is read again before each wear")
                 end
                 p.c,p.c_path,p.own=c,path_of(c),read(c,n)
+            elseif p.worn and p.worn.colour_only and not (keep and keep[n])
+                and (path_of(c)~=p.c_path or mesh_of(c)~=p.worn.mesh) then
+                -- Game check of 045fdbf70 (7 Dec 2026): the eyes part calls nothing, so a face SB set under it never
+                -- held its mesh and each wear put it on again (about 95 a second). It is SB's face: read again.
+                p.c,p.c_path,p.own,p.worn=c,path_of(c),read(c,n),nil
             end
         end
         -- SB's face kept from the first read that has one (no closet face on it then), for a Face: None.
@@ -451,16 +467,28 @@ function Head.new(o)
         if f and not f.worn and f.own.mesh then face_own=face_own or f.own.mesh end
     end
 
+    -- The component a choice wears on: its slot's, Mesh_Face for a piece of a head fit (a Peak Form Head piercing).
+    local function component_of(choice)
+        local f=COMPONENT[choice.slot]==nil and fits.get(choice.fit)
+        return COMPONENT[choice.slot] or f and f.Role=='head' and FACE or nil
+    end
     -- What each component should wear for list: {[name]={fit=, slot=, mesh=, anim=, physics=, rotation=, materials=,
     -- cloth=, hide=, eyes={fit=, slots=} (Mesh_Face), colour_only= (Mesh_Face for Eyes alone: no call)}}, or nil and
     -- why; then the choices left unworn: {{fit=, slot=, why=}} (never a false success: the rest is worn).
     local function plan(eve)
         local got,skipped={},{}
         local function skip(choice,why) skipped[#skipped+1]={fit=choice.fit,slot=choice.slot,why=why} end
+        local shown={} -- A head fit's pieces picked (the Peak Form Head's piercings): [fit][piece]=true.
         for _,choice in ipairs(list) do
             local fit=fits.get(choice.fit)
             if not fit then return nil,choice.fit..' is not installed' end
-            if not COMPONENT[choice.slot] then skip(choice,'no head component wears '..choice.slot)
+            if fit.Role=='head' and choice.slot~=fit.Slot then -- A piece of a head: it puts its head on Mesh_Face.
+                shown[choice.fit]=shown[choice.fit] or {}
+                -- Keyed on the piece: a word NosePiercing.ring is its piece, a plain NosePiercing the first in it.
+                local piece=Fits.piece_in(fit,choice.slot)
+                if piece then shown[choice.fit][piece]=true end
+                got[fit.Slot]=got[fit.Slot] or {id=choice.fit,f=fit,choice=choice}
+            elseif not COMPONENT[choice.slot] then skip(choice,'no head component wears '..choice.slot)
             else got[choice.slot]=got[choice.slot] or {id=choice.fit,f=fit,choice=choice} end
         end
         local hair,pony,face,eyes,ear=got.Hair,got.Ponytail,got.Face,got.Eyes,got.EarringL
@@ -503,8 +531,19 @@ function Head.new(o)
             if x then
                 local f=x[1].f
                 if (f.Mesh or '')=='' then return nil,x[1].id..' has no mesh' end
+                local off=parts_off(f,x[1].id,on)
+                if f.Role=='head' then -- Its pieces not picked are cut; a picked one shows.
+                    local cut_out,picked={},shown[x[1].id] or {}
+                    for _,i in ipairs(off) do cut_out[i]=true end
+                    for _,piece in ipairs(f.Pieces or {}) do
+                        for _,i in ipairs(piece.Materials or {}) do cut_out[i]=not picked[piece] or nil end
+                    end
+                    off={}
+                    for i in pairs(cut_out) do off[#off+1]=i end
+                    table.sort(off)
+                end
                 out[x[3]]={fit=x[1].id,slot=x[2],mesh=f.Mesh,anim=f.AnimationBP,physics=f.PhysicsAsset,
-                    materials=f.Materials or {},off=parts_off(f,x[1].id,on)}
+                    materials=f.Materials or {},off=off}
             end
         end
         if eyes then -- Her eyes' slots exist only on her own face mesh (closet/head/stock.lua's EYES).
@@ -847,7 +886,7 @@ function Head.new(o)
         -- A new list starts the fight count again; the dress's mix again with the same list does not. Review of round
         -- 16: it drops the re-wear's preload too (an old step polled, or an ended one that skips the next ask).
         if words(list)~=words(before) or hide_pony~=hid then
-            stopped,fights,wrong,waiting,preloaded=false,{},0,nil,false
+            stopped,fights,wrong,waiting,preloaded,lost=false,{},0,nil,false,0
         end
         if #list==0 and not hide_pony then return self.give_back() end
         local eve=her()
@@ -872,8 +911,8 @@ function Head.new(o)
         if not eve then return nil,'no EVE in the world' end
         local force={}
         for _,choice in ipairs(list) do
-            if choice.fit==fit and COMPONENT[choice.slot] then
-                force[COMPONENT[choice.slot]]=true
+            if choice.fit==fit and component_of(choice) then
+                force[component_of(choice)]=true
                 if choice.slot=='Hair' then force[PONY]=true end
             end
         end
@@ -959,7 +998,7 @@ function Head.new(o)
         end
         local meshes,materials,count=known_assets()
         if count==0 then
-            log('head: restore from coop-closet.txt: no head fit is known (the catalogue is not read): the head is '
+            log('head: restore from sbo-closet.txt: no head fit is known (the catalogue is not read): the head is '
                 ..'left as it is'..(lines[1] and ' ('..table.concat(lines,'; ')..')' or ''))
             return
         end
@@ -983,7 +1022,7 @@ function Head.new(o)
                 lines[#lines+1]=n..': nothing to give back'
             end
         end
-        if lines[1] then log('head: restore from coop-closet.txt: '..table.concat(lines,'; ')) end
+        if lines[1] then log('head: restore from sbo-closet.txt: '..table.concat(lines,'; ')) end
     end
 
     -- {{c=, fit=, mesh=, slots={[index]=<Slot id>}, head=true}} for each shown piece; the Eyes part after its face's,
@@ -1020,6 +1059,13 @@ function Head.new(o)
             local p=parts[n]
             if p and p.worn and (new_eve or not holds(n,p)) then changed[n]=true; which[#which+1]=n end
         end
+        if lost>0 then
+            for _,choice in ipairs(list) do
+                local n=component_of(choice)
+                if n and not changed[n] then changed[n]=true; which[#which+1]=n end
+            end
+            wrong=math.max(wrong,1) -- Asked again at this check.
+        end
         if not next(changed) then wrong,preloaded=0,false; return end
         wrong=wrong+1
         if wrong<2 then return end
@@ -1029,10 +1075,10 @@ function Head.new(o)
         if o.preload and not preloaded then
             local paths={}
             for _,choice in ipairs(list) do
-                local f=changed[COMPONENT[choice.slot]] and fits.get(choice.fit)
+                local f=changed[component_of(choice)] and fits.get(choice.fit)
                 if f and (f.Mesh or '')~='' then paths[#paths+1]=f.Mesh end
             end
-            local asked,step=pcall(o.preload,paths,'closet head again')
+            local asked,step=pcall(o.preload,paths,'closet head again',lost>0)
             if asked and type(step)=='function' then
                 waiting=step
                 log("head: the pieces' meshes asked async first, worn again at a frame after they are in")
@@ -1041,8 +1087,9 @@ function Head.new(o)
         end
         preloaded=false
         wrong=0
-        fights[#fights+1]=now
-        while now-fights[1]>Head.FIGHT.within do table.remove(fights,1) end
+        -- A try again after a failed one is no fight with something outside.
+        if lost==0 then fights[#fights+1]=now end
+        while fights[1] and now-fights[1]>Head.FIGHT.within do table.remove(fights,1) end
         local first=parts[which[1]] -- The first changed piece names the log.
         local c=not new_eve and first and Doro.same(first.c,first.c_path)
         local what=c and mesh_of(c) or 'a new EVE'
@@ -1055,14 +1102,16 @@ function Head.new(o)
         if not new_eve then -- A new EVE: capture reads her own components afresh, the old ones are never called.
             for n in pairs(changed) do
                 local p=parts[n]
-                local cc=Doro.same(p.c,p.c_path)
-                if p.made then Made.destroy(cc); parts[n]=nil -- Made again by dress_up.
+                local cc=p and p.worn and Doro.same(p.c,p.c_path) -- Not worn (lost): her own read already.
+                if not (p and p.worn) then -- Left as read.
+                elseif p.made then Made.destroy(cc); parts[n]=nil -- Made again by dress_up.
                 elseif cc then p.worn.own=p.own; p.own=read(cc,n,p.worn); p.worn=nil
                 else parts[n]=nil end -- Its component is gone: capture reads the new one afresh.
             end
         end
         local ok,why=dress_up(eve,changed)
         if ok then
+            lost=0
             applied=applied+1
             -- Review (78010ada's re-wear: head 6, options 4 and colour 6 in one frame): the paint layers
             -- wait for the frame after it (self.held).
@@ -1070,27 +1119,55 @@ function Head.new(o)
             log('the game changed her head ('..tostring(what)..'): the closet\'s pieces again'
                 ..(held_at and '. The paint layers at the next frame' or ''))
         else
-            log('head: not worn again: '..tostring(why))
+            lost=lost+1
+            if lost>=Head.RETRIES then
+                stopped,lost=true,0
+                log('head: not worn again: '..tostring(why)..': tried '..Head.RETRIES..' times, the closet leaves it '
+                    ..'until the next wear')
+            else
+                log('head: not worn again: '..tostring(why)..': tried again at the next check')
+            end
         end
     end
     -- SB's own hair (no closet hair on SBHair): the parts turned off of the stock hair fit wearing its mesh hidden
     -- as on a closet hair, again when the game showed one again; every part shown again once none is off.
     local function own_parts()
         if parts[HAIR] and parts[HAIR].worn then return end -- put_on keeps a closet hair's.
+        if own_kept==nil then
+            local line=own_store and own_store.load()
+            local mesh,slots=(line or ''):match('^(.-)|([%d,]+)$')
+            own_kept=false
+            if mesh then
+                own_kept={mesh=mesh,off={}}
+                for i in slots:gmatch('%d+') do own_kept.off[#own_kept.off+1]=math.tointeger(tonumber(i)) end
+            end
+        end
         local on=toggles()
-        if not own_cut and next(on)==nil then return end -- No toggle kept, nothing hidden: no engine read.
+        -- No toggle kept, nothing hidden, no kept cut: no engine read.
+        if not own_cut and next(on)==nil and not own_kept then return end
         local eve=her()
         local c=eve and components(eve)[HAIR]
         local m=c and mesh_of(c)
-        local off={}
+        local off,named={},false
         if m then
             for _,id in ipairs(fits.heads and fits.heads('Hair') or {}) do
                 local f=fits.get(id)
                 if f and f.Origin=='original' and f.Mesh==m then
+                    named=true
                     if read_parts then pcall(read_parts,id); f=fits.get(id) or f end
                     off=parts_off(f,id,on)
                     if #off>0 then break end
                 end
+            end
+            if named and own_store then -- The catalogue's word: kept for the next world, or forgotten.
+                local line=#off>0 and m..'|'..table.concat(off,',') or nil
+                local was=own_kept and own_kept.mesh..'|'..table.concat(own_kept.off,',') or nil
+                if line~=was then
+                    if line then own_store.save(line) else own_store.clear() end
+                    own_kept=line and {mesh=m,off=off} or false
+                end
+            elseif not named and own_kept and own_kept.mesh==m then
+                off=own_kept.off
             end
         end
         if #off==0 then

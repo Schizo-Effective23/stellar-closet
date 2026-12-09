@@ -126,7 +126,7 @@ run('host',{
     d_restore_native_tick_tick_order=function()
         with_fake_closet()
         local M=start({closet_tick=function() fake_closet.calls[#fake_closet.calls+1]='native'; return 1 end,
-            coop_pad=function() end})
+            sbo_pad=function() end})
         ok(M.native_pad,'pad loaded')
         g.loops[1]()
         same(fake_closet.calls,{'restore','native','tick'})
@@ -134,7 +134,7 @@ run('host',{
     e_a_raising_call_does_not_stop_the_loop=function()
         with_fake_closet()
         local pads={5,0}
-        start({coop_pad=function(...) return table.unpack({...},1,table.remove(pads,1) or 0) end})
+        start({sbo_pad=function(...) return table.unpack({...},1,table.remove(pads,1) or 0) end})
         fake_closet.raise.restore=true
         g.loops[1]()
         same(fake_closet.calls,{'restore','tick','pad select'},'tick and the pad after a raising restore')

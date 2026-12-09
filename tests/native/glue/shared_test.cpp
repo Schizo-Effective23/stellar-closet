@@ -23,7 +23,7 @@
 #include "glue/shared.inc"
 #pragma clang diagnostic pop
 
-using namespace coop::pose;
+using namespace sbo::pose;
 
 static std::string read_all(const std::wstring &path) {
   std::string text;

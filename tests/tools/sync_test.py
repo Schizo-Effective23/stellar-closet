@@ -20,7 +20,7 @@ FAKE = {
     'mod/StellarBladeOnline/Scripts/closet/wiring.lua':
         b"local A=require('core.actors')\nlocal P=pcall(require,'closet.thumbs')\n"
         b"local T=require 'ui.text'\nlocal H=require('UEHelpers')\nlocal x=require('ui.text.'..code)\n"
-        b"print('[SBO][CL] '..m) package.loadlib(f..'\\\\StellarBladeOnline.dll','x') -- coop closet menu\n",
+        b"print('[SBO][CL] '..m) package.loadlib(f..'\\\\StellarBladeOnline.dll','x') -- coop closet menu, sbo closet wear\n",
     'mod/StellarBladeOnline/Scripts/closet/thumbs.lua': b'return {}\n',
     'mod/StellarBladeOnline/Scripts/closet/ui/icons/a.png': PNG,
     'mod/StellarBladeOnline/Scripts/closet/compat/Pack.closet.json': b'{"Fits": []}\n',
@@ -123,16 +123,22 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn('git lfs pull', out)
 
+    def test_icon_path_rewritten(self):
+        self.put(self.sbo, 'tests/lua/closet/icon_test.lua', ("io.open('" + S.ICONS_SBO + "a.png')\n").encode())
+        self.synced()
+        t = self.get('tests/lua/closet/icon_test.lua').decode()
+        self.assertIn("io.open('mod/StellarCloset/Scripts/closet/ui/icons/a.png')", t)
+
     def test_compat_sidecar_byte_equal(self):
         self.synced()
         self.assertEqual(self.get('mod/StellarCloset/Scripts/closet/compat/Pack.closet.json'), b'{"Fits": []}\n')
 
-    def test_four_rewrites(self):
+    def test_rewrites(self):
         self.synced()
         w = self.get('mod/StellarCloset/Scripts/closet/wiring.lua').decode()
         self.assertIn("print('[StellarCloset] '..m)", w)
         self.assertIn("\\\\StellarCloset.dll'", w)
-        self.assertIn('-- closet menu', w)
+        self.assertIn('-- closet menu, closet wear', w)
         self.assertNotIn('StellarCoop', w.split('\n', 1)[1])
         t = self.get('tests/lua/closet/wiring_test.lua').decode()
         self.assertIn("package.path='mod/StellarCloset/Scripts/?.lua;'", t)

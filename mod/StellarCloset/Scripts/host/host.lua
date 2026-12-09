@@ -40,7 +40,7 @@ end
 M.notice=require('ui.kit.notice').new()
 function M.say(text,en) M.notice.say(text,en) end
 local T=require('ui.text')
-M.kit=require('host.kit').new({log=log})
+M.kit=require('host.kit').new({log=log,uidev=function() return M.uidev and M.uidev() end})
 function M.words() return T.pick(M.kit.language(),nil) end
 function M.tell(build) M.say(build(M.words()),build(T.en)) end
 M.pause_tab=require('host.pause_master').new({log=log})
@@ -48,17 +48,28 @@ M.pause_tab=require('host.pause_master').new({log=log})
 M.menu,M.settings=nil,nil
 M.riding=NOOP
 M.doro,M.gun,M.emote,M.wear={active=NOOP},{out=NOOP},{active=NOOP},{worn=NOOP}
+M.character_stage_body=NOOP -- No characters module: nil, so the closet dresses the studio's Mesh_Body.
+M.off_modules={} -- SBO's loader's modules that failed at start, by name: only the closet here.
 M.hud_shown,M.at_title=false,false -- Set by the 250 ms pass.
 require('host.native')(M)
 local Link=require('core.link')
--- The closet's kept files beside ours (core/link.lua's store). No coop-status.txt here: status() reads nothing, so
+-- The closet's kept files beside ours (core/link.lua's store). No sbo-status.txt here: status() reads nothing, so
 -- closet/thumbs.lua checks cutscenes with the actor's level-sequence read only.
 M.link=folder and {store=Link.new(folder).store,uidev=M.uidev,status=function() return nil end} or nil
 local mods=require('host.standdown').mods_of(folder)
-if folder and mods then
-    local copied,why=require('host.import').run(folder,mods..'\\StellarCoop',Link.files)
+-- Our own coop-closet*.txt to their new names first, so the player's own files win over SBO's.
+local Import=require('host.import')
+if folder then
+    local copied,why=Import.rename(folder,Link.files)
     if copied then
-        log('import: '..(#copied>0 and table.concat(copied,' ')..' copied from StellarCoop' or 'nothing to copy')
+        log('rename: '..(#copied>0 and table.concat(copied,' ')..' copied from the coop- names' or 'nothing to copy')
+            ..'; never again (closet-renamed.txt)')
+    elseif not why:find('renamed before',1,true) then log('rename: '..why) end
+end
+if folder and mods then
+    local copied,why=Import.run(folder,mods..'\\StellarBladeOnline',mods..'\\StellarCoop',Link.files)
+    if copied then
+        log('import: '..(#copied>0 and table.concat(copied,' ')..' copied from SBO' or 'nothing to copy')
             ..'; never again (closet-import.txt)')
     elseif not why:find('imported before',1,true) then log('import: '..why) end
 end
@@ -68,15 +79,19 @@ log('native start: '..tostring(started or start_why))
 local wiring=require('closet.wiring')
 local handlers=M.guarded('closet',wiring.new,M)
 if handlers then M.guarded('closet equip',wiring.build.equip,M,{THEME=require('host.kit').THEME})
-else log('closet: off until the mod reloads (its start failed)') end
+else M.off_modules.closet='its start failed'; log('closet: off until the mod reloads (its start failed)') end
 for _,x in ipairs(wiring.exports) do if M[x]==nil then M[x]=STUB end end
 -- closet [words]: up to six words, on the game thread, logged as OK: or STOP: with the answer.
 local USE=require('closet.commands').USE
 function M.report(ok,message) log((ok and 'OK: ' or 'STOP: ')..tostring(message)) end
 function M.run(a,b,c,d,e,f,g)
     if g~=nil or not handlers then M.report(false,USE); return false,USE end
-    local ran,ok,message=pcall(handlers.closet,a,b,c,d,e,f)
-    if not ran then ok,message=false,ok end
+    -- An error's stack traceback is logged before its STOP line: UE4SS's own errors carry no line of their own.
+    local ran,ok,message=xpcall(handlers.closet,function(x) return {x,debug.traceback(tostring(x),2)} end,a,b,c,d,e,f)
+    if not ran then
+        log(ok[2])
+        ok,message=false,ok[1]
+    end
     M.report(ok,message)
     return ok,message
 end

@@ -1,13 +1,13 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/comrade_world.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/comrade_world.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- A comrade in the world (Lily, Adam, the Drone: closet/equip/comrades.lua's kinds): its closet choice
--- (coop-closet-<kind>.txt, closet/equip/studio.lua's comrade_worn) and its own palette (coop-closet-<kind>-colour.txt)
+-- (sbo-closet-<kind>.txt, closet/equip/studio.lua's comrade_worn) and its own palette (sbo-closet-<kind>-colour.txt)
 -- on the world comrade's body, display only. It is an SBCharacter, never the player, whose MeshInfoList body wears
 -- one of its costumes: for Lily the one SB gives her (SBBlueprintLibrary.GetEquipLilyMeshAssetPath); for Adam and the
 -- Drone (the exe has no such call for them) any costume SB was seen putting on its body component on the Equipment
--- page's studio (learn, from closet/equip/studio.lua; kept in coop-closet-<kind>-world.txt so a new session finds
+-- page's studio (learn, from closet/equip/studio.lua; kept in sbo-closet-<kind>-world.txt so a new session finds
 -- it before the page opens). Its own closet/dress.lua dresses that body (no added parts, no head, no file). SB
 -- dresses it again on an equip and on each spawn: a body that wears another costume than ours drops our state with no
 -- engine call and is dressed again with SB's new costume as its own. A map change frees it: it is found again. The
@@ -130,6 +130,7 @@ function ComradeWorld.new(o)
     -- Rank 6 of the hide-option map: the toggles of the worn fit (closet/options.lua's toggles()[fit], copied) at its
     -- wear or last reshow. A change shows its sections again on the mesh worn, with no wear.
     local shown_toggles=nil
+    local shown_fit=nil -- The worn fit's table at its wear: a variant pick puts a new one in Fits.PACKS.
     local function toggles_of(fit)
         local map=o.toggles and o.toggles()
         return map and map[fit]
@@ -359,7 +360,7 @@ function ComradeWorld.new(o)
                     if said~=want then said=want; log(kind..': world '..want..' not shown: '..tostring(why)) end
                     return
                 end
-                on,said,shown_toggles=want,nil,Dress.copy_toggles(toggles_of(want))
+                on,said,shown_toggles,shown_fit=want,nil,Dress.copy_toggles(toggles_of(want)),o.fits.get(want)
                 log(kind..': world '..want..' on '..Tints.full_name(comp))
                 if not split_said then
                     split_said=true
@@ -372,7 +373,9 @@ function ComradeWorld.new(o)
             -- SB dressed it again: ours dropped with no engine call, worn again over SB's new costume next tick.
             if m and plan and plan.body and m~=plan.body.mesh then new_dress(); return end
             local now=toggles_of(on)
-            if not Dress.same_toggles(now,shown_toggles) and dress.reshow() then shown_toggles=Dress.copy_toggles(now) end
+            if o.fits.get(on)~=shown_fit then
+                if dress.again() then shown_fit,shown_toggles=o.fits.get(on),Dress.copy_toggles(now) end
+            elseif not Dress.same_toggles(now,shown_toggles) and dress.reshow() then shown_toggles=Dress.copy_toggles(now) end
         end
         local parts,key,b1,b2
         if on then
@@ -413,7 +416,7 @@ function ComradeWorld.new(o)
         log(kind..': costume '..p..' seen on the studio, sought in the world')
         seek=nil
     end
-    -- coop off: its palette and SB's own look back while it lives, then nothing kept.
+    -- sbo off: its palette and SB's own look back while it lives, then nothing kept.
     function self.stop()
         if live() then
             unpaint()

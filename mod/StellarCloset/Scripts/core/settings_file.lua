@@ -1,8 +1,8 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/core/settings_file.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/settings_file.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
--- coop-settings.txt edited from the menu (D-UI4): text in, text out, no file access. set() rewrites the value of the
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
+-- sbo-settings.txt edited from the menu (D-UI4): text in, text out, no file access. set() rewrites the value of the
 -- one line the mod reads for a key and keeps every other byte (comments, unknown lines, blank lines, a BOM, CRLF); a
 -- key not in the file goes at the end. get() reads a value as link.parse_settings does: a BOM skipped, CRs dropped,
 -- names in any case, the last line that names the key winning.

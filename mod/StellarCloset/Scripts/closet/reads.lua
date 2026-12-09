@@ -1,11 +1,11 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/reads.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/reads.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The closet's native input reads (closet/native.lua's M.pad_bits, M.pad_levels, M.held_keys, M.nav_held,
 -- M.nav_presses and M.left_clicks, main/boot.lua's M.mouse_wheel and M.wheel_reads.held) as the Equipment page and its
 -- camera call them. Measured in game (equip/frame 11.3 KB a pass on an idle grid): each read pushes up to 1024
--- arguments (coop_keys) or 390 (coop_levels, six times). The frame's Lua thread starts each frame with a small stack,
+-- arguments (sbo_keys) or 390 (sbo_levels, six times). The frame's Lua thread starts each frame with a small stack,
 -- so those pushes grow it again every frame. A kept coroutine once held a stack that stayed grown. The mod may hold no
 -- coroutine (tests/lua/online/partner/puppet_test.lua: UE4SS refuses every call from one), so the reads run on the
 -- frame's own thread. Shortcut: the reads that do not consume (pad bits, held keys, menu keys, D-pad held, levels) are
@@ -16,9 +16,9 @@
 local M={}
 -- Measured in game (88f40fb2: equip/f_rd_in 3.4 KB a pass idle at 0.03 s): with no coroutine each native read grows the
 -- frame's fresh thread. The at-rest keep is 0.1 s now (closet only): a press or a stick move starts up to 0.1 s
--- later. shortcut: StellarCloset.dll's reads push up to 1024 arguments (their exports live in glue/tick.cpp, a shared
--- piece). A read that hands its value back would end this keep. That needs a shared-piece change with MotherSphere's
--- permission.
+-- later. shortcut: StellarCloset.dll's reads push up to 1024 arguments (their exports live in glue/tick.cpp, a
+-- shared piece). A read that hands its value back would end this keep. That needs a shared-piece change with
+-- MotherSphere's permission.
 -- Measured in game (f_reads 0.4 KB a pass idle): s the six pad levels stay kept while all of them read at rest
 -- (closet/native.lua's M.pad_levels makes a table each read). A push is seen within it.
 M.REST=0.1

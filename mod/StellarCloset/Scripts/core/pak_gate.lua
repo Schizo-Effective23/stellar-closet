@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/core/pak_gate.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/pak_gate.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- A pak of ours in SB/Content/Paks, found with no engine call: the Matrix XIII test pak
 -- (world/maps/matrix13/level/travel.lua), the hall lobby pak (online/lobby/sbo.lua) and the zSBO_Xion test pak
 -- (world/maps/sboxion/sboxion.lua). No StaticFindObject: a package
@@ -70,7 +70,7 @@ function PakGate.find(paks,read,name,umaps)
     if not size then return nil,path..' does not read as a .utoc header' end
     return #text..'_'..size
 end
--- SB/Content/Paks from the mod's folder (...\SB\Binaries\Win64\[ue4ss\]Mods\StellarCoop), or nil.
+-- SB/Content/Paks from the mod's folder (...\SB\Binaries\Win64\[ue4ss\]Mods\StellarBladeOnline), or nil.
 function PakGate.paks_of(folder)
     local sb=type(folder)=='string' and folder:match('^(.*)[\\/][Bb]inaries[\\/][Ww]in64[\\/]')
     return sb and sb..'\\Content\\Paks' or nil

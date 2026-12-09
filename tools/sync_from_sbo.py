@@ -7,7 +7,7 @@ One way, SBO to here:
         step with its changed SBO sources: records their new SHA-256. Without it the sync keeps the old one,
         so --check goes on naming the own file.
 
-Every synced text file gets a first line saying whose copy it is, then the four rewrites (REWRITES). LICENSE and
+Every synced text file gets a first line saying whose copy it is, then the rewrites (REWRITES). LICENSE and
 EXCLUDED-PARTIES.md are copied byte for byte. PNGs and the compat .closet.json sidecars are copied as they are.
 Own files are never written.
 """
@@ -73,10 +73,12 @@ ADAPTED = {
 }
 
 REWRITES = [
+    (ICONS_SBO, SCRIPTS_HERE + 'closet/ui/icons/'),  # Where plan() puts the icons: slots_test.lua reads them.
     ('StellarBladeOnline.dll', 'StellarCloset.dll'),
     ('[SBO][CL]', '[StellarCloset]'),
     ('mod/StellarBladeOnline/Scripts/', 'mod/StellarCloset/Scripts/'),
     ('coop closet', 'closet'),
+    ('sbo closet', 'closet'),  # SBO's console word since its rename; ours is closet.
 ]
 
 # require('a.b'), require "a.b", pcall(require,'a.b'). A name ends in a word, so require('ui.text.'..x) is skipped.

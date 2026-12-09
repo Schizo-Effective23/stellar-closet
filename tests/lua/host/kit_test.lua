@@ -38,6 +38,18 @@ local Kit=require('host.kit')
 local function new() local logged={}; return Kit.new({log=function(m) logged[#logged+1]=m end}),logged end
 
 run('kit',{
+    -- SB's keyboard byte (1 QWERTY, 2 AZERTY) wins and stays when it reads 0; with none read, a French game is AZERTY.
+    azerty=function()
+        local dev
+        local k=Kit.new({log=function() end,uidev=function() return dev end})
+        world.culture='en-US'
+        eq(k.azerty(),false,'no byte, English')
+        world.culture='fr-FR'
+        eq(k.azerty(),true,'no byte, French')
+        dev=1 eq(k.azerty(),false,'QWERTY read')
+        dev=2 eq(k.azerty(),true,'AZERTY read')
+        dev=0 eq(k.azerty(),true,'the last keyboard kept')
+    end,
     stubs=function()
         local k=new()
         eq(k.ready(),false) eq(k.off(),true) eq(k.holding(),false) eq(k.refocus(),nil) eq(k.screen(),nil)

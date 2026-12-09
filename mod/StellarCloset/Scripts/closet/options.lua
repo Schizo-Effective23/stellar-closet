@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/options.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/options.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Copies closet/colour.lua's dynamic instance code (instance, put, mine and the paint loop over dress.parts(); the tick
 -- that paints again when dress.applied() or the values change), without its values from before: this layer always
 -- writes the pack value or the kept one.
@@ -29,17 +29,21 @@
 -- again. Once a second (CHECK) the shape keys written are read back (GetMorphTarget, as closet/shape.lua does): a worn
 -- mesh put on again (gun mode's rebuild of her body) empties the curves while applied() stays, so a gone one writes
 -- every shape key again. A shape key counts as gone only when it reads 0 for a value written away from 0: another value
--- is another writer's (the Body tab's shape on the same name, another mod) and is left alone.
+-- is another writer's (another mod) and is left alone. One writer per morph name: a base body of a family (her body's
+-- fit, parts()[1], with a Body) writes each of its shape keys on every non-head part of that family too (Battle
+-- Queen's component follows Peak Form's FB_Breast even if the engine's master-pose merge does not carry morphs), also
+-- under the names its sidecar's MorphAlias gives (closet/fits.lua); that part's own shape key of such a name is left
+-- out. closet/shape.lua leaves every name shaped answers for.
 -- holds(component, slot) says whether a worn pack outfit has a colour control on that slot; owns, whether that
 -- control is set away from the pack's colour: closet/colour.lua's palette leaves an owned slot alone and paints a held
 -- one on the same instance. After each pack scan it says once each kept value
 -- whose outfit, variant or control is gone: that value is ignored and stays in the file (the pack may come back). A
 -- variant whose mesh does not load (dress.loads) is never worn: set_variant refuses it, a kept one is replaced by the
 -- first after the scan (said once, kept in the file).
--- The values are kept in coop-closet-options.txt (link.store) as words split by tabs, '<fit> variant=<n>' and
+-- The values are kept in sbo-closet-options.txt (link.store) as words split by tabs, '<fit> variant=<n>' and
 -- '<fit> <variant> <key>=<value>' (on|off, r,g,b,a with custom: before it for a Custom colour, a number), sorted, each
 -- fit id as Fits.word gives it. They are read once at new. reset(fit) gives one outfit its pack values back, off()
--- (Reset Stellar Closet) every outfit and clears the file. stop() (coop off) drops the changes not shown yet and
+-- (Reset Stellar Closet) every outfit and clears the file. stop() (sbo off) drops the changes not shown yet and
 -- removes the shape keys it set: the dress gave EVE her own look back.
 -- o: {dress=closet/dress.lua's (plan, again, reshow, loads, applied, parts), store=link.store(Options.FILE), log=,
 -- head=closet/head/wear.lua's (rewear, applied, worn), clock= (os.clock)}. A change of a worn head fit (Hair,
@@ -70,7 +74,7 @@ local Fits=require('closet.fits')
 local Colour=require('closet.colour')
 local Pace=require('closet.pace')
 local Options={}
-Options.FILE='coop-closet-options.txt'
+Options.FILE='sbo-closet-options.txt'
 Options.CHECK=1 -- s: how often the shape keys written are read back.
 Options.ZERO=1e-5 -- FUN_14411b400 removes a curve at |Value| <= 1e-05; exec 0x14491efb0 then answers 0.
 Options.USE='Use: closet option <fit> variant <n> | closet option <fit> toggle <slot> on|off'
@@ -314,7 +318,12 @@ function Options.new(o)
     local function texture(path,route)
         local t=textures[path]
         if t==false then return nil end
-        if t and U.valid(t) then return t end
+        -- Crash of 7 Dec 2026 (No base body picked over a pack body; SetTextureParameterValue FUN_14430e910 read a
+        -- freed texture's class): a kept texture the GC freed can pass IsValid, so a kept one is found again by path.
+        if t then
+            local again=U.valid(StaticFindObject(path))
+            if again and again:IsA(U.find(TEXTURE)) then textures[path]=again; return again end
+        end
         local found=route and route.find(path)
         if not found and not route and late[path] then found=found_late(path) end
         local left=not found and gone[path] and 'it is in Dress.GONE'
@@ -683,6 +692,10 @@ function Options.new(o)
         local kept,mine_now,held_now,shaped=r.kept,r.mine,r.held,r.shaped
         local u,worked=0,false
         local hair_fit,hair=stock_hair(parts)
+        local base=parts[1] and Fits.PACKS[parts[1].fit] -- Her body's fit: the base body.
+        local family=base and base.Body -- A body with no family (EVE's, a pack's from before) shares no ShapeKey.
+        local base_keys=family and type(base.Controls)=='table' and type(base.Controls.ShapeKeys)=='table'
+            and base.Controls.ShapeKeys or {}
         for i,part in ipairs(parts) do
             local f=part.c and Fits.PACKS[part.fit]
             local cfg=f and f.Controls
@@ -732,19 +745,33 @@ function Options.new(o)
                         end
                     end
                 end
-                local list=type(cfg.ShapeKeys)=='table' and cfg.ShapeKeys or {}
-                for _,c in ipairs(list) do
+            end
+            -- One writer per morph name: a non-head part of the base body's family (parts[1]'s Body) takes the body's
+            -- ShapeKeys first, each also under its MorphAlias names (Ruling 20 of the mix and match plan); its own
+            -- ShapeKey of a name the body wrote is left out. Its own of a name the body lacks keeps the part pack's
+            -- value, its Min or 0 when the pack gives none (default, Ruling 19).
+            local sources={{fit=part.fit,f=f,list=cfg and type(cfg.ShapeKeys)=='table' and cfg.ShapeKeys or {}}}
+            if family and i>1 and not part.head and f and f.Body==family then
+                table.insert(sources,1,{fit=parts[1].fit,f=base,list=base_keys,alias=base.MorphAlias})
+            end
+            local named={}
+            for _,src in ipairs(ok and sources or {}) do
+                for _,c in ipairs(src.list) do
                     local name=type(c)=='table' and (type(c.ShapeKeyName)=='string' and c.ShapeKeyName~='' and
                         c.ShapeKeyName or type(c.DisplayName)=='string' and c.DisplayName~='' and c.DisplayName)
-                    if name then u=u+1 end
-                    if name and u>r.done then
-                        if worked and Pace.over() then return nil end
-                        worked,r.done=true,u
-                        local value=value_of(part.fit,f.Variant,'shape',list,c)
-                        local key=i..':'..name
-                        local was=st.morphs[key]
-                        shaped[key],r.hits[i]={c=part.c,name=name,v=value},true
-                        if not (was and was.v==value) then morph(part.c,name,value); r.wrote=r.wrote+1 end
+                    local names=name and {name,table.unpack(src.alias and src.alias[name] or {})} or {}
+                    for _,n in ipairs(names) do
+                        if named[n] then n=nil end
+                        if n then u,named[n]=u+1,true end
+                        if n and u>r.done then
+                            if worked and Pace.over() then return nil end
+                            worked,r.done=true,u
+                            local value=value_of(src.fit,src.f.Variant,'shape',src.list,c)
+                            local key=i..':'..n
+                            local was=st.morphs[key]
+                            shaped[key],r.hits[i]={c=part.c,name=n,v=value},true
+                            if not (was and was.v==value) then morph(part.c,n,value); r.wrote=r.wrote+1 end
+                        end
                     end
                 end
             end
@@ -851,7 +878,7 @@ function Options.new(o)
         seen,seen_head,drawn,painted=gen,put,changed,Fits.PACKS
         if wrote>0 then log(('options: %d value(s) written'):format(wrote)) end
     end
-    -- coop off: the changes not shown yet dropped, the shape keys set removed; the values stay for the next look.
+    -- sbo off: the changes not shown yet dropped, the shape keys set removed; the values stay for the next look.
     function self.stop()
         redress,reshow={},{}
         for _,m in pairs(st.morphs) do morph(m.c,m.name,0) end

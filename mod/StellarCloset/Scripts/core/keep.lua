@@ -1,19 +1,24 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/core/keep.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/keep.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- The keep (game/keep.h): the assets SBO uses where the player sees them (a talk, an arrival, a screen), loaded off
 -- the frame by SB's own async loader and held for the game run by the native part's handles, so the collector never
 -- frees them and nothing loads them on the game thread. Modules want their paths when they are made. slow(), once a
--- 250 ms pass right after link.changes(), writes the whole list to coop-keep.txt when it grew (one file: link's
+-- 250 ms pass right after link.changes(), writes the whole list to sbo-keep.txt when it grew (one file: link's
 -- request queue keeps 8), reads the status field keep=<asked> <settled> <in> once, then looks one kept path up a pass
 -- through the soft path (find: core/unreal.lua's object_at, a name-hash find, never a load or a walk) and holds it.
 -- ready(), serves() and get() read no file. Off for the Lua load (wanted() false, ready() true: every module loads as
--- before) without setup(), on keep=fault, on an engine line that says off (coop off too: the native part takes no new
+-- before) without setup(), on keep=fault, on an engine line that says off (sbo off too: the native part takes no new
 -- path after it), or after STALL passes with no progress. Never calls LoadAsset or StaticFindObject.
 -- tests/lua/core/keep_test.lua covers it.
 local U=require('core.unreal')
-local Keep={MAX=128,LONGEST=192,STALL=40} -- game/keep.h's kMaxPaths and kMaxPath; 40 passes are 10 s.
+-- MAX: about 190 paths are asked today; 128 filled up on 2026-12-04 (game/keep.h says why 256).
+local Keep={MAX=256,LONGEST=192,STALL=40} -- game/keep.h's kMaxPaths and kMaxPath; 40 passes are 10 s.
+-- The mount roots a kept path may start with (game/keep.h's kRoots): the game's content, the engine's and SB's
+-- SkyCreator weather plugin (world/weather/rain/rain.lua's Rain.SYSTEM). A new root needs its mount checked in SB's
+-- paks first.
+Keep.ROOTS={'/Game/','/Engine/','/SkyCreatorPlugin/'}
 -- state: 'wait' until every path asked is settled, 'ready', or 'off' for the Lua load. stall: passes with no progress
 -- while waiting; last: the settled count it last saw.
 local o,order,asked,held,missing,told,dirty,state,stall,last
@@ -21,12 +26,14 @@ function Keep.reset()
     o,order,asked,held,missing,told,dirty,state,stall,last=nil,{},{},{},{},{},false,'wait',0,-1
 end
 Keep.reset()
-local function log(line) if o then o.log(line) else print('[StellarCoop] '..line..'\n') end end
--- An object path the native part takes: <dir>/<name>.<name>, or the class <dir>/<name>.<name>_C, under /Game/ or
--- /Engine/, of letters, digits, '_', '/' and '.' (game/keep.h's path_ok).
+local function log(line) if o then o.log(line) else print('[SBO] '..line..'\n') end end
+-- An object path the native part takes: <dir>/<name>.<name>, or the class <dir>/<name>.<name>_C, under one of
+-- Keep.ROOTS, of letters, digits, '_', '/' and '.' (game/keep.h's path_ok).
 function Keep.path_ok(p)
     if type(p)~='string' or #p>Keep.LONGEST or p:find('[^%w_/%.]') then return false end
-    if not (p:find('^/Game/') or p:find('^/Engine/')) then return false end
+    local rooted=false
+    for _,r in ipairs(Keep.ROOTS) do rooted=rooted or p:sub(1,#r)==r end
+    if not rooted then return false end
     local name,object=p:match('/([^/%.]+)%.([^/%.]+)$')
     return name~=nil and (object==name or object==name..'_C')
 end
@@ -46,7 +53,7 @@ function Keep.want(paths)
         end
     end
 end
--- opts: write(text) (coop-keep.txt: ok, why), status() (the pass's status text), log(line), find(path) (the object
+-- opts: write(text) (sbo-keep.txt: ok, why), status() (the pass's status text), log(line), find(path) (the object
 -- in memory and true; nil and nil while it cannot tell yet). Once a Lua load.
 function Keep.setup(opts) o=opts end
 function Keep.wanted(p) return o~=nil and state~='off' and asked[p]==true end
@@ -81,7 +88,7 @@ function Keep.slow()
     if not o or state=='off' then return end
     local text=o.status() or ''
     if text:find('keep=fault',1,true) then return off('the native part faulted') end
-    -- engine=off reason=<why> (glue/tick/status.inc: another build, an engine fault, coop_off after coop off); the
+    -- engine=off reason=<why> (glue/tick/status.inc: another build, an engine fault, sbo_off after sbo off); the
     -- status fields that follow on that line are cut off.
     local why=text:match('engine=off reason=([^\r\n]*)')
     why=why and why:gsub(' [%w_]+=.*','')
@@ -93,7 +100,7 @@ function Keep.slow()
         dirty=not ok
         if not ok and not told.write then
             told.write=true
-            o.log('keep: coop-keep.txt not written ('..tostring(e)..'); tried again each pass')
+            o.log('keep: sbo-keep.txt not written ('..tostring(e)..'); tried again each pass')
         end
     end
     if not (#order==0 or a and a>=#order and s>=a) then

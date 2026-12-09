@@ -1,9 +1,9 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/probe_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/probe_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- closet probe (closet/ui/probe.lua) over a fake kit and fake widgets: the runner (steps frames apart, PASS and
--- FAIL lines, the first FAIL ends a test, parts that die, calls that throw, the timeout, off, a second run, coop off,
+-- FAIL lines, the first FAIL ends a test, parts that die, calls that throw, the timeout, off, a second run, sbo off,
 -- the group added once, input always given back), its console words, and the five tests of the game's parts.
 local run = dofile('tests/lua/closet/run.lua')
 package.loaded.UEHelpers = {GetPlayer = function() return nil end}
@@ -303,7 +303,7 @@ local tests = {
         r.ticks(2)
         ok(has(r, 'probe: END 2 1/1'))
     end,
-    coop_off_stops_the_probe = function()
+    sbo_off_stops_the_probe = function()
         local r = rig({['1'] = {steps = {{frames = 50, name = 'a', run = PASS}}}})
         r.p.run('1')
         r.kit.input(true, 'closet_probe')
@@ -493,7 +493,7 @@ local tests = {
         r.p.run('1')
         r.ticks(2)
         ok(r.kit.holding())
-        r.kit.held = nil -- coop ui reset, or the focus watchdog
+        r.kit.held = nil -- sbo ui reset, or the focus watchdog
         r.ticks(1)
         ok(has(r, 'probe: FAIL 1 input: taken back')) eq(r.p.running(), nil)
     end,

@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/closet/presets.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/presets.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Stellar Closet's presets and favourites (the Equipment page's Presets button and page, G or R3 on an outfit's row,
 -- closet preset and closet favourite).
 -- A preset is a number from 1, a name or none (the menu then shows "Preset n") and a snapshot of everything the closet
@@ -15,7 +15,7 @@
 -- closet choice outside the head) become choices of the closet's stock fit of that ItemTable row (closet/suits.lua's
 -- SB.<row>, a _VarN row as its base suit's variant; closet/head/stock.lua's SB.<row> in Hair, EarringL or Glasses, the
 -- hair's colour as the variant of its VariationIndex). Load shows them through the closet like any choice: SB's save
--- is never written. o.sb answering nil (an older DLL, coop off) leaves them all out, logged once.
+-- is never written. o.sb answering nil (an older DLL, sbo off) leaves them all out, logged once.
 -- An exact snapshot (Schizo, 30 Nov 2026: "the preset should be an exact snapshot of how Eve appeared"):
 --   An earring or face accessory slot SB leaves empty ('10=-', '11=-') becomes closet/head/stock.lua's EARRING_NONE or
 --   FACE_NONE choice: Load hides what SB has there then (closet/head/wear.lua).
@@ -31,7 +31,7 @@
 -- then wears the choices with put (default dress.wear; no choice: dress.off). A fit whose pack is gone is left out
 -- (logged), the rest worn; a preset with none of its fits left is refused. A wear that fails puts every layer back.
 -- A favourite is an outfit's UniqueFitID; fav turns it on or off.
--- Both are kept in coop-closet-presets.txt (link.store, one line) as items split by tabs, sorted: 'v2' (the format),
+-- Both are kept in sbo-closet-presets.txt (link.store, one line) as items split by tabs, sorted: 'v2' (the format),
 -- 'fav <fit>', '<n> name=<name>', '<n> look <Dress.words>' ('<n> look' alone: no closet choice), '<n> o:<fit>
 -- variant=<v>', '<n> o:<fit> <key>=<value>', '<n> c:<colour word>', '<n> s:<morph>=<value>', '<n> sb <SB word>'
 -- and, on a converted older preset only, '<n> keep=<colour|shape|head>' (wear leaves that layer as it is: the older
@@ -40,7 +40,7 @@
 -- choices (never worn as no look). A read of the file that is refused (errno not 2) is tried again at each use; until
 -- it reads nothing is written.
 -- An older file (no 'v2': '<n> <fit> <variant>', '<n> <key>=<value>', '<n> head <fit> <slot> <variant>', '<n>
--- h:<fit> <key>=<value>') is copied whole to coop-closet-presets-v1.txt (o.backup) first, then converted and written
+-- h:<fit> <key>=<value>') is copied whole to sbo-closet-presets-v1.txt (o.backup) first, then converted and written
 -- as v2. A copy that is not written leaves the file as it is (the presets read in memory, logged once).
 -- o: {store=link.store(Presets.FILE), backup=link.store(Presets.BACKUP), options=closet/options.lua's (variant,
 --     set_variant, words, take), dress=closet/dress.lua's (choices, installed, known, wear, off),
@@ -53,8 +53,8 @@ local Slots=require('closet.slots')
 local Dress=require('closet.dress')
 local Stock=require('closet.head.stock')
 local Presets={}
-Presets.FILE='coop-closet-presets.txt'
-Presets.BACKUP='coop-closet-presets-v1.txt'
+Presets.FILE='sbo-closet-presets.txt'
+Presets.BACKUP='sbo-closet-presets-v1.txt'
 Presets.USE='Use: closet preset save [name] | closet preset wear|overwrite|delete <n> | '..
     'closet preset rename <n> [name] | closet favourite <fit>'
 local NONE={words=function() return '' end,take=function() return true end}
@@ -277,7 +277,8 @@ function Presets.new(o)
         local taken,body={},false
         for _,c in ipairs(list) do
             local f=Fits.get(c.fit)
-            for _,slot in ipairs(c.slots or {f and f.Slot or 'FullOutfit'}) do
+            for _,word in ipairs(c.slots or {f and f.Slot or 'FullOutfit'}) do
+                local slot=Fits.base(word) -- A keyed word (Cape.static) takes its slot.
                 taken[slot]=true
                 body=body or Slots.group(slot)~='head'
             end
@@ -386,7 +387,7 @@ function Presets.new(o)
     local function is_head(c)
         local fit=Fits.get(c.fit)
         local list=c.slots or {fit and fit.Slot}
-        for _,slot in ipairs(list) do if Slots.group(slot)~='head' then return false end end
+        for _,slot in ipairs(list) do if Slots.group(Fits.base(slot))~='head' then return false end end
         return #list>0
     end
     -- Preset p's choices that wear puts on: its installed ones (gone(fit) hears of each left out); an older preset with

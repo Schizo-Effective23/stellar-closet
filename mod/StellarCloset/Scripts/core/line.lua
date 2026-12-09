@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarCoop/Scripts/core/line.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/line.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Text helpers moved out of online/session/chat.lua, online/session/join.lua and online/group/travel.lua for every
 -- module to read.
 local Line={}
@@ -51,7 +51,7 @@ end
 -- reach, else between two characters (Chinese, Japanese and Thai put no space between words). The break falls before
 -- a character that takes a column, so a Thai or Arabic mark (no column) stays with the letter before it; between two
 -- characters, never right after a Thai leading vowel (U+0E40 to U+0E44, written before the consonant it follows in
--- speech): the cut moves back before it, unless that would leave the row empty. The co-op saves' question and the
+-- speech): the cut moves back before it, unless that would leave the row empty. The coop saves' question and the
 -- notice line wrap their text with it too.
 local function wrap(text,wide)
     wide=wide or WIDE

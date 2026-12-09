@@ -1,7 +1,7 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/list_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/list_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- Our rows in SB's Nano Suit and Earring lists (closet/equip/list.lua) over fakes of the Equipment page
 -- (tests/lua/closet/equip/fakes.lua): they go after SB's rows once, come back once after a rebuild, are never added
 -- off a list or on the Hair Salon. A freed list is never read. Indices are the engine's (0-based).
@@ -37,6 +37,11 @@ local function ours(lv)
 end
 
 return run('list', {
+    -- A comrade outfit with no pack or author: its pack line is its name; the detail says it once (title only).
+    a_line_that_repeats_the_title_is_empty = function()
+        eq(List.line({text = 'Adam Coat', line = 'Adam Coat'}), '')
+        eq(List.line({text = 'Adam Coat', line = 'Pk / Me'}), 'Pk / Me', 'another line kept')
+    end,
     -- Measured in game (list 0.4 KB a pass idle on the top screen): the master's and SB's ListView's full names
     -- are checked at most once a second.
     full_names_are_checked_once_a_second = function()
@@ -2062,7 +2067,7 @@ return run('list', {
         same(said, {"equip: an entry's kept Images dropped: the entry or an Image is no longer the widget walked"},
             'one line a Lua load')
     end,
-    -- Review of 3c50eee8: the entries' kept Images, grade stars and Hidden stars end with the list (stop: coop off; a
+    -- Review of 3c50eee8: the entries' kept Images, grade stars and Hidden stars end with the list (stop: sbo off; a
     -- new pause menu runs the same forget). A new entry at the address of one freed with the old menu then hides its
     -- own stars, never the widget now at the old star's address. One line a Lua load.
     a_stop_drops_the_entries_kept_images_and_stars = function()
@@ -2177,7 +2182,7 @@ return run('list', {
         eq(l.worn_alias(), 'BS_1', "SB's badge before the aim")
         eq(l.aim('b'), true, "SB's badge changed")
         eq(items[2].Equiped, false, "SB's badge off") eq(b.Equiped, true) eq(l.worn_alias(), nil)
-        eq(p.lv.sel, b, 'the list opens on our row') eq(p.lv.scrolled, b, 'scrolled into view')
+        eq(p.lv.sel, b, 'the list opens on our row') eq(p.lv.offset, 0, 'the 5th row: in view from the top')
         ok(F.count('RegenerateAllEntries') >= 1, 'drawn again')
         ok(table.concat(spy.logs, ' | '):find("lily list opens on the worn b row, SB's BS_1 badge off", 1, true),
             table.concat(spy.logs, ' | '))
@@ -2195,6 +2200,18 @@ return run('list', {
         p.lv.items, p.lv.sel = adam, nil
         eq(l.tick(), 'adam')
         eq(l.aim('b'), false, 'no SB badge on his list') eq(p.lv.sel, p.lv.items[5], 'his list opens on his worn row')
+    end,
+    -- Game check of d2520ba1c: Lily's worn row, the 9th, opened half under the list's bottom edge
+    -- (ScrollItemIntoView). The offset puts it on the last whole row.
+    a_worn_row_past_the_whole_rows_opens_on_the_last_whole_row = function()
+        F.reset()
+        local p = F.page({items = sb(8, 9), focused = 5})
+        local rows = {{id = 'custom:a', text = 'A', fit = 'a'}, {id = 'custom:b', text = 'B', fit = 'b', worn = true}}
+        local l = make(p, {rows = function() return rows end})
+        eq(l.tick(), 'lily')
+        local b = p.lv.items[10]
+        l.aim('b')
+        eq(p.lv.sel, b) eq(p.lv.offset, 9 - List.FULL + 1, 'its index 9 on the 8th whole row')
     end,
     -- Review of 8e457337 (perf): an idle aim (aimed, marked) reads no full name; a fit with no row reads none either.
     an_idle_aim_reads_no_full_name = function()

@@ -1,8 +1,8 @@
-// Stellar Closet's copy of Stellar Blade Online's tests/native/ui/pad_test.cpp (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's tests/native/ui/pad_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
-// SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
-// The pad's events for the co-op menu, checked on the build machine (no Windows, no XInput): edges, the held
+// SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
+// The pad's events for the SBO menu, checked on the build machine (no Windows, no XInput): edges, the held
 // direction's repeats (up and down only), diagonals, the stick's thresholds, the View hold, LB, RB and Y, a disconnect,
 // the ring and the Online tab's event posted into it, the slots asked at each poll and PadKeys (the game's
 // controller events as one read), PadFocus (the focus rule of pad_game.inc's poll_pad); the emote wheel's D-pad Left
@@ -15,10 +15,10 @@
 #include <string>
 #include <vector>
 
-using coop::Pad;
-using coop::PadKeys;
-using coop::PadSlots;
-using coop::PadState;
+using sbo::Pad;
+using sbo::PadKeys;
+using sbo::PadSlots;
+using sbo::PadState;
 
 namespace {
 
@@ -45,10 +45,10 @@ int main() {
   static_assert(Pad::kUp == 1 && Pad::kDown == 2 && Pad::kLeft == 3 && Pad::kRight == 4 && Pad::kSelect == 5 &&
                 Pad::kBack == 6 && Pad::kMenu == 7 && Pad::kTabLeft == 8 && Pad::kTabRight == 9 && Pad::kBike == 10 &&
                 Pad::kRefresh == 11 && Pad::kPauseTab == 12 && Pad::kWheel == 13 && Pad::kCloset == 14 &&
-                Pad::kChat == 15);
-  static_assert(coop::slate::kSlots[0] == coop::slate::kHandlerVtable + 0x88 &&
-                coop::slate::kSlots[1] == coop::slate::kHandlerVtable + 0x90 &&
-                coop::slate::kSlots[2] == coop::slate::kHandlerVtable + 0x98 && coop::slate::kHandlerAt == 0x118);
+                Pad::kChat == 15 && Pad::kSubLeft == 16 && Pad::kSubRight == 17);
+  static_assert(sbo::slate::kSlots[0] == sbo::slate::kHandlerVtable + 0x88 &&
+                sbo::slate::kSlots[1] == sbo::slate::kHandlerVtable + 0x90 &&
+                sbo::slate::kSlots[2] == sbo::slate::kHandlerVtable + 0x98 && sbo::slate::kHandlerAt == 0x118);
 
   { // Edges: one event per press, none while held (before the repeat), none on release.
     Pad pad;
@@ -474,7 +474,7 @@ int main() {
     for (int i = 0; i < PadKeys::kKeys; ++i)
       keys.names[i] = key(PadKeys::Key(i));
     Pad pad;
-    coop::PadFocus focus;
+    sbo::PadFocus focus;
     const auto poll = [&](bool in_front, uint64_t now) {
       if (focus.poll(in_front, pad, keys, now))
         pad.step(keys.state(), now);
@@ -511,7 +511,7 @@ int main() {
       poll(false, t);
     assert(drain(pad).empty());
     // Read with the game in front only; the change itself reads nothing.
-    coop::PadFocus x;
+    sbo::PadFocus x;
     assert(x.poll(true, pad, keys, 5000));
     assert(!x.poll(false, pad, keys, 5016));
     assert(!x.poll(false, pad, keys, 5032));
@@ -523,12 +523,12 @@ int main() {
       for (int i = 0; i < PadKeys::kKeys; ++i)
         k.names[i] = key(PadKeys::Key(i));
       Pad p;
-      coop::PadFocus f;
+      sbo::PadFocus f;
       const auto step = [&](bool front, uint64_t now) {
         if (f.poll(front, p, k, now))
           p.step(k.state(), now);
       };
-      const auto held = [&] { return f.cancels(0) ? 2 : coop::dpad_held(p.held()); };
+      const auto held = [&] { return f.cancels(0) ? 2 : sbo::dpad_held(p.held()); };
       const auto sector = [&] { return f.cancels(1) ? 73 : p.sector(); };
       uint64_t t = 0;
       step(true, t);
@@ -559,23 +559,23 @@ int main() {
     assert(drain(pad) == (V{Pad::kPauseTab, Pad::kSelect}));
     for (int i = 0; i < 9; ++i)
       pad.post(Pad::kPauseTab);
-    assert(drain(pad).size() == coop::kPadRing);
+    assert(drain(pad).size() == sbo::kPadRing);
   }
 
   { // The right stick's sector: 0 inside the dead zone, then 5 degree sectors clockwise from up.
-    assert(coop::stick_sector(0, 0) == 0 && coop::stick_sector(16383, 0) == 0 && coop::stick_sector(0, -16383) == 0);
-    assert(coop::stick_sector(0, 16384) == 1 && coop::stick_sector(0, 32767) == 1);
-    assert(coop::stick_sector(32767, 0) == 19 && coop::stick_sector(0, -32768) == 37);
-    assert(coop::stick_sector(-32768, 0) == 55 && coop::stick_sector(-200, 32767) == 72);
-    assert(coop::stick_sector(32767, 32767) == 10); // 45 degrees: the start of the tenth sector.
-    assert(coop::stick_sector(11585, 11585) == 0);  // 16383.6 long: inside.
-    assert(coop::stick_sector(11586, 11586) == 10); // 16385.1 long: out, at 45 degrees.
+    assert(sbo::stick_sector(0, 0) == 0 && sbo::stick_sector(16383, 0) == 0 && sbo::stick_sector(0, -16383) == 0);
+    assert(sbo::stick_sector(0, 16384) == 1 && sbo::stick_sector(0, 32767) == 1);
+    assert(sbo::stick_sector(32767, 0) == 19 && sbo::stick_sector(0, -32768) == 37);
+    assert(sbo::stick_sector(-32768, 0) == 55 && sbo::stick_sector(-200, 32767) == 72);
+    assert(sbo::stick_sector(32767, 32767) == 10); // 45 degrees: the start of the tenth sector.
+    assert(sbo::stick_sector(11585, 11585) == 0);  // 16383.6 long: inside.
+    assert(sbo::stick_sector(11586, 11586) == 10); // 16385.1 long: out, at 45 degrees.
   }
-  { // The wheels' D-pad hold (coop_held): Left 1, Right 3, both 4 (a wheel then closes with nothing played).
-    assert(coop::dpad_held(0) == 0 && coop::dpad_held(PadState::DPAD_LEFT) == 1);
-    assert(coop::dpad_held(PadState::DPAD_RIGHT) == 3 && coop::dpad_held(PadState::DPAD_UP) == 0);
-    assert(coop::dpad_held(PadState::DPAD_LEFT | PadState::DPAD_RIGHT) == 4);
-    assert(coop::dpad_held(PadState::DPAD_LEFT | PadState::DPAD_RIGHT | PadState::DPAD_UP) == 4);
+  { // The wheels' D-pad hold (sbo_held): Left 1, Right 3, both 4 (a wheel then closes with nothing played).
+    assert(sbo::dpad_held(0) == 0 && sbo::dpad_held(PadState::DPAD_LEFT) == 1);
+    assert(sbo::dpad_held(PadState::DPAD_RIGHT) == 3 && sbo::dpad_held(PadState::DPAD_UP) == 0);
+    assert(sbo::dpad_held(PadState::DPAD_LEFT | PadState::DPAD_RIGHT) == 4);
+    assert(sbo::dpad_held(PadState::DPAD_LEFT | PadState::DPAD_RIGHT | PadState::DPAD_UP) == 4);
   }
   { // D-pad Left held 300 ms: the wheel's event once a hold, after the press's left; a release and a new hold again.
     Pad pad;
@@ -759,7 +759,7 @@ int main() {
     assert(slots.answered() == 0b11 && s.lt == 200 && s.rt == 10);
     Pad pad;
     pad.step(s, 0);
-    assert(drain(pad).empty() && pad.read().lt == 200 && pad.read().rt == 10);
+    assert(drain(pad) == V{Pad::kSubLeft} && pad.read().lt == 200 && pad.read().rt == 10); // LT past its press.
     pad.step(PadState{}, 16);
     assert(pad.read().lt == 0 && pad.read().rx == 0 && !pad.read().connected);
     // From PadKeys: 0 to 1 as 0 to 255, clamped, the trigger pulled furthest of any controller.
@@ -778,6 +778,36 @@ int main() {
     assert(s.lt == 0 && s.rt == 0);
     assert(std::string(PadKeys::kNames[PadKeys::kLT]) == "Gamepad_LeftTriggerAxis" &&
            std::string(PadKeys::kNames[PadKeys::kRT]) == "Gamepad_RightTriggerAxis");
+  }
+  { // a_trigger_press_sends_one_sub_word: LT and RT each one word a press (kSubLeft, kSubRight), at
+    // kPadTriggerPress or past it; held, no repeat; let go under kPadTriggerRelease, the next pull is a new press.
+    // Between the two the trigger stays as it was, so a pull that wavers there is one press. No pad forgets it.
+    const auto pull = [](uint8_t lt, uint8_t rt) {
+      PadState s = buttons(0);
+      s.lt = lt, s.rt = rt;
+      return s;
+    };
+    Pad pad;
+    pad.step(pull(sbo::kPadTriggerPress - 1, 0), 0);
+    assert(drain(pad).empty());
+    pad.step(pull(sbo::kPadTriggerPress, 0), 16);
+    assert(drain(pad) == V{Pad::kSubLeft});
+    for (uint64_t t = 32; t < 2000; t += 16)
+      pad.step(pull(255, 0), t);
+    assert(drain(pad).empty());
+    pad.step(pull(sbo::kPadTriggerRelease, 0), 2000); // Not let go yet.
+    pad.step(pull(255, 0), 2016);
+    assert(drain(pad).empty());
+    pad.step(pull(sbo::kPadTriggerRelease - 1, 0), 2032);
+    pad.step(pull(255, 0), 2048);
+    assert(drain(pad) == V{Pad::kSubLeft});
+    pad.step(pull(0, 255), 2064);
+    assert(drain(pad) == V{Pad::kSubRight});
+    pad.step(pull(255, 255), 2080);
+    assert(drain(pad) == V{Pad::kSubLeft});
+    pad.step(PadState{}, 2096); // No pad: forgotten.
+    pad.step(pull(255, 255), 2112);
+    assert(drain(pad) == (V{Pad::kSubLeft, Pad::kSubRight}));
   }
   { // The key names the worker finds (pad_worker.inc): X, L3, R3 and the trigger axes are optional, so one the game
     // lacks stays 0 and the hook still goes on; any other missing name leaves XInput as the source.

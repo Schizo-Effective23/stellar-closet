@@ -1,11 +1,11 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/thumbs_test.lua (MotherSphere, SBO License 1.0 or later), synced from abca1975 by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/thumbs_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
--- SBO License 1.0 or later, in LICENSE and at github.com/MotherSphere/stellar-blade-coop; NOTICE adds a permission.
+-- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
 -- closet thumbs (closet/thumbs.lua) on a fake game: the cache folder and file names, the capture queue (every
 -- installed fit's pieces and full, cached ones skipped unless redo, a changed stamp captured again), one capture a
 -- frame after the textures' wait, the sections shown per picture, the rig's settings, the rig removed on each end path
--- (done, coop off, a map change, a Lua reload), the refusals and the waits, a run from the menu's row that waits for
+-- (done, sbo off, a map change, a Lua reload), the refusals and the waits, a run from the menu's row that waits for
 -- its close, a missing mesh, a folder the export did not make, the framing, the AActor link entries the header cites.
 local run = dofile('tests/lua/closet/run.lua')
 package.loaded.UEHelpers = {GetPlayer = function() return nil end}
@@ -484,7 +484,7 @@ local tests = {
     end,
 
     the_rig_goes_on_each_end_path = function()
-        -- coop off (stop).
+        -- sbo off (stop).
         local r = game()
         ok(r.thumbs.run(false))
         r.thumbs.tick()
@@ -753,7 +753,7 @@ local tests = {
         same({Thumbs.view_size(Thumbs.crop({x = 0, y = 0, s = 300}))}, {Thumbs.VIEW_W, Thumbs.VIEW_H}, 'at most')
     end,
     -- Last.png only while closet debug is on (closet/debug.lua), its folder made when the export did not
-    -- make it; a second Make preview waits for the first's export; coop off drops a capture not yet written; a
+    -- make it; a second Make preview waits for the first's export; sbo off drops a capture not yet written; a
     -- capture gone before its draw (a map change) answers false.
     -- Coop off between the square's draw and its export lets the held square go (Thumbs.frame_drop); a
     -- canvas warm-up due while a square is held waits for the tick after its export.
@@ -787,15 +787,15 @@ local tests = {
             holding = false
             r.thumbs.tick()
             eq(#r.warmed, 2, 'the warm-up once free')
-            -- Review of 7b2611da: coop off between the square's export and its answer drops the answer.
+            -- Review of 7b2611da: sbo off between the square's export and its answer drops the answer.
             r.actor.valid = true
             local answers = {}
             ok(r.thumbs.make(MAID, shot, {x = 1520, y = 0, s = 2160}, function(...) answers[#answers + 1] = {...} end))
             for _ = 1, Thumbs.MAKE_WAIT + 1 do r.thumbs.tick() end
             r.thumbs.stop()
             r.thumbs.tick()
-            eq(#answers, 0, 'no answer after coop off')
-            ok(logged(r, 'closet thumbs: ' .. MAID .. ' preview written, its answer dropped at coop off'), r.log[#r.log])
+            eq(#answers, 0, 'no answer after sbo off')
+            ok(logged(r, 'closet thumbs: ' .. MAID .. ' preview written, its answer dropped at sbo off'), r.log[#r.log])
         end)
         restore()
         Thumbs.frame_drop, Thumbs.framing_held = drop, held
@@ -877,10 +877,10 @@ local tests = {
         r.actor.valid = true
         ok(r.thumbs.make(MAID, shot, box))
         r.thumbs.stop()
-        eq(#named(r, 'destroy'), 2, 'coop off: the capture gone') eq(#named(r, 'release'), 2, 'its target released')
+        eq(#named(r, 'destroy'), 2, 'sbo off: the capture gone') eq(#named(r, 'release'), 2, 'its target released')
         ok(logged(r, 'preview stopped before its export'))
         for _ = 1, Thumbs.MAKE_WAIT + 1 do r.thumbs.tick() end
-        eq(#named(r, 'export'), 2, 'nothing written after coop off')
+        eq(#named(r, 'export'), 2, 'nothing written after sbo off')
         r.actor.valid = true
         local answers = {}
         ok(r.thumbs.make(MAID, shot, box, function(...) answers[#answers + 1] = {...} end))
@@ -995,7 +995,7 @@ local tests = {
         eq(#named(r, 'capture'), Thumbs.WARM_N + 1, 'no warm-up capture after the picture')
         ok(logged(r, 'preview look: 1 capture, camera cut true, warm-up 5 of 5 captures, the last 250 ms before'),
             r.log[#r.log])
-        -- The framing left without a picture (cool), coop off (stop): the warm capture and its target gone.
+        -- The framing left without a picture (cool), sbo off (stop): the warm capture and its target gone.
         r.actor.valid = true
         ok(r.thumbs.warm(shot)) r.thumbs.cool()
         eq(#named(r, 'destroy'), 2, 'cool: gone') eq(named(r, 'release')[#named(r, 'release')][2], r.rt)
