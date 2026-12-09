@@ -24,6 +24,10 @@ SCRIPTS_SBO = 'mod/StellarBladeOnline/Scripts/'
 # are read as SCRIPTS_SBO's.
 SCRIPTS_SBO_OLD = 'mod/StellarCoop/Scripts/'
 SCRIPTS_HERE = 'mod/StellarCloset/Scripts/'
+# SBO keeps the closet's icons in Git LFS here (StellarBladeOnline/stellar-blade-online#62); its install ships them in
+# Scripts/closet/ui/icons/. An older SBO has them in SCRIPTS_SBO itself: both are read.
+ICONS_SBO = 'assets/sbo/SB/Binaries/Win64/ue4ss/Mods/StellarBladeOnline/Scripts/closet/ui/icons/'
+LFS_POINTER = b'version https://git-lfs.github.com/spec/v1\n'  # How a file not pulled from Git LFS starts.
 RECORD = 'tools/sbo_sync.json'
 
 # Modules the host requires besides the closet's own (section 3 of the plan).
@@ -142,6 +146,11 @@ def plan(sbo):
     out = {}
     for src in closet + sorted(shipped):
         out[SCRIPTS_HERE + src[len(SCRIPTS_SBO):]] = src
+    for src in walk(sbo, ICONS_SBO):
+        if src.endswith('.png'):
+            if read(sbo, src).startswith(LFS_POINTER):
+                raise SyncError(f'{src} is a Git LFS pointer, not the icon: run git lfs pull in {sbo}')
+            out[SCRIPTS_HERE + 'closet/ui/icons/' + src[len(ICONS_SBO):]] = src
     for src in tests:
         out[src] = src
     for src in sorted(extras):

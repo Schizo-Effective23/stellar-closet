@@ -111,6 +111,18 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(self.get('mod/StellarCloset/Scripts/closet/ui/icons/a.png'), PNG)
         self.assertFalse(self.has('mod/StellarCloset/Scripts/closet/notes.txt'))
 
+    def test_icons_from_sbo_assets(self):
+        # SBO keeps the closet's icons in Git LFS under assets/ (StellarBladeOnline/stellar-blade-online#62).
+        self.put(self.sbo, S.ICONS_SBO + 'b.png', PNG)
+        self.synced()
+        self.assertEqual(self.get('mod/StellarCloset/Scripts/closet/ui/icons/b.png'), PNG)
+
+    def test_icon_left_as_lfs_pointer_stops(self):
+        self.put(self.sbo, S.ICONS_SBO + 'b.png', S.LFS_POINTER + b'oid sha256:00\nsize 1\n')
+        code, out = self.run_tool()
+        self.assertEqual(code, 2)
+        self.assertIn('git lfs pull', out)
+
     def test_compat_sidecar_byte_equal(self):
         self.synced()
         self.assertEqual(self.get('mod/StellarCloset/Scripts/closet/compat/Pack.closet.json'), b'{"Fits": []}\n')
