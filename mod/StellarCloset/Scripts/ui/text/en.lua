@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/en.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/en.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -26,7 +26,7 @@ return {
         partner_arrow='Off-screen arrow',partner_card='Partner card',card_details='Ping and map on the card',
         who_can_join='Who can join',friends_ask='Friends join without asking',
         max_players='Players',auto_coop_save='Coop saves',enemy_hp_scale="Enemy HP (host's)",
-        enemy_damage_scale="Enemy damage (host's)",enemy_balance_scale="Enemy balance (host's)",kill_credit='My kill rewards',
+        scaling_online="Scale enemies to players (host's)",enemy_damage_scale="Enemy damage (host's)",enemy_balance_scale="Enemy balance (host's)",kill_credit='My kill rewards',
         same_place='Same place (experimental)',aggro="Enemies attack (host's)",
         hit_reactions='Shared flinches (experimental)',stagger_resist='Stagger resistance (experimental)',
         same_spawns='Same spawns (experimental)',enemy_extra="Extra enemies (host's)",
@@ -36,11 +36,12 @@ return {
         shared_story='Story together (experimental)',
         revive='Friend can revive me',
         cutscene_wait='Wait for host cutscenes',
+        no_pause='Keep world running in menus',
         collide='Solid partner',
         follow_host='Follow the host',follow_key='Travel to the host',menu='SBO menu',hangup='Hang up',
         status_overlay='Status line',race_key='Set a race checkpoint',
         bike='Bike',bike_key='Get on or off the bike',bike_pose='Riding pose (test)',
-        gun_mode='Gun mode',gun_key='Bring out or put away the rifle',daynight='Day and night',weather='Weather',daynight_dark='Night darkness',
+        gun_mode='Gun mode',gun_key='Bring out or put away the rifle',daynight='Day and night',weather='Weather',daynight_dark='Night darkness',drone_light='Drone light at night',
         pause_tab='Online tab in the pause menu',
         hide_popups='Hide popups online',
         spectate='Watch a friend when I fall',
@@ -637,8 +638,10 @@ return {
             hidden_one='1 part hidden',grid_title='Mix and Match',
             -- Base Body's first row: the base body off, the look worn on EVE's own body.
             no_base='No base body',
-            -- The Weapons page (closet/equip/page.lua): its title and its first row, SB's own sword.
+            -- The Weapons page (closet/equip/page.lua): its title, its first row (SB's own sword) and the line
+            -- of a weapon whose mesh did not load.
             weapons_title='Weapons',blood_edge='Blood Edge',
+            weapon_failed='This weapon did not load: its pack may be missing a file. UE4SS.log says why.',
             -- Our four tiles (Presets, Head, Body, Weapons) on the Equipment grid in SB's detail panel (closet/equip/
             -- page.lua): the line under each tile (mix: the Body tile's, the Mix and Match page; weapons: the Weapons
             -- tile's, its page of Blood Edge and the installed weapon mods); title a section title above them (closet/equip/buttons.lua), shown by
@@ -818,7 +821,9 @@ return {
     -- hint at SP's two spots in SBO Xion (online/modes/sp/xion/spots.lua). open_menu: the page's first row. From title
     -- on: SP's own menu (online/modes/sp/ui/menu.lua): its title and subtitle, its four tabs, its rows and values, the
     -- hint bar's verbs, the rows that say why a tab is empty, its refusals to open.
-    -- won_: its win screen after a won run (title, raid subtitle, rows, the Return hint, the shop line, the countdown).
+    -- won_: its win screen after a won run (title, raid subtitle, rows, the tiers it opened, the Return hint, the shop
+    -- line, the countdown). won_opened: the notice of a tier it opened when no win screen showed (one notice a tier).
+    -- won_done: the notice of a won run that opened no tier when no win screen showed.
     spmenu={jukebox='Jukebox',jukebox_why='Unlocks when you own every Survival Protocol reward. It plays every track anywhere.',
         runs='Runs',shop='Shop',open='Open',locked='Locked',
         locked_why='This tier is locked: clear the one before it in Survival Protocol.',back='Leave the run',
@@ -843,10 +848,13 @@ return {
         refused_busy='The Survival Protocol menu does not open while another screen holds the input.',
         won_title='PROTOCOL COMPLETE',won_raid='Raid boss defeated',won_waves='Waves survived',
         won_seeds='Beta Seeds earned',won_back='Return to Stellar Blade Online',won_go='Return',
-        won_new='New in the shop: %s',won_timer='Back to Stellar Blade Online in %d s'},
+        won_new='New in the shop: %s',
+        won_open='Now open',won_opened='Survival Protocol: %s is now open.',won_done='Survival Protocol: protocol complete.',
+        won_timer='Back to Stellar Blade Online in %d s'},
     -- World tiers (fight/tiers/tiers.lua): the page's rows (fight/tiers/ui/page.lua): this save's setting and its
     -- notes, the state, the open kills' seeds; the name of the module and of its page; paid, a batch of kills paid
     -- (the seeds, the new total, SP's name of the best kill); cap, the hourly cap of respawned enemies' seeds reached.
+    -- why_...: why the state is held or off, or why a row refuses (page.lua's WHY).
     -- The waiting notice (online/modes/sp/ui/notice.lua): the players and the cap are its two numbers. start.pair_only:
     -- sbo sp start's refusal while the host has 2 or more guests linked (online/modes/sp/coop.lua).
     sp={notice={open='SP host · open to join (%d/%d)'},start={pair_only='Survival Protocol takes 2 players for now'}},
@@ -881,7 +889,12 @@ return {
         now_on='World tiers are on for this save.',
         now_off='World tiers are off for this save.',
         title='World tiers',paid='World tiers: +%d Beta Seeds, %d in all (%s).',
-        cap='World tiers: the Beta Seeds cap of this hour is reached. Respawned enemies pay again next hour.'},
+        cap='World tiers: the Beta Seeds cap of this hour is reached. Respawned enemies pay again next hour.',
+        why_load='On hold while the map loads.',why_net='On hold while the map runs as a network game.',
+        why_zone='On hold in this area.',why_theater='On hold during a cutscene.',why_photo='On hold in photo mode.',
+        why_off='World tiers are off for this save.',why_wait='Waiting for the host of the Coop session.',
+        why_host='World tiers are off in the host\'s game.',why_save='World tiers run on a coop save only.',
+        why_steam='The Steam link is not ready yet.',why_race='World tiers are off during a race.'},
     -- Raid bosses (world/raids/raid.lua): near, the boss is up; paid, its kill paid; refund, the warp's price paid
     -- back (the seeds, the new total). The page (world/raids/ui/page.lua): its title (also the kiosk's hint in SBO
     -- Xion), its headings, a raid's row and state, the Leave the raid and Online rows, the confirm notes and why a
@@ -897,6 +910,54 @@ return {
         confirm_leave='Select again within 3 s to leave the raid.',
         locked_why='This raid is locked: clear its tier in Survival Protocol first.',
         down_why='This boss is back in %d:%02d.'},
+    -- The raid zone bosses' titles on SB's boss bar (world/raids/zones/bodies.lua's keys), at raid tier 1 to 6. The SB
+    -- names in them stay in Latin letters, as SB's English writes them.
+    raid_bosses={
+        brute={'Relentless Savage Brute','Thunderfist Brute','Bloodrage Brute',
+            'Voidmaw Brute','Godking Brute','Worldbreaker Brute'},
+        abaddon={'Plague-Winged Abaddon','Stormcaller Abaddon','Crimson Herald Abaddon',
+            'Abyss Lord Abaddon','Sun-Eater Abaddon','Endbringer Abaddon'},
+        corrupter={'Venomspine Corrupter','Frostbite Corrupter','Bloodletter Corrupter',
+            'Hollow-Eyed Corrupter','Supreme Corrupter','Omega Corrupter'},
+        gigas={'Wild-Hearted Gigas','Thunderclap Gigas','Warbringer Gigas',
+            'Void Titan Gigas','Colossus King Gigas','Titanfall Gigas'},
+        stalker={'Viper-Fang Stalker','Shiver-Blade Stalker','Red Reaper Stalker',
+            'Shadowstep Stalker','Golden Phantom Stalker','Phantom Revenant Stalker'},
+        gigas_wl={'Wildland Gigas','Sandstorm Gigas','Bloodhorn Gigas',
+            'Void-Scar Gigas','Wasteland King Gigas','Skullbreaker Gigas'},
+        stalker_wl={'Sand-Viper Stalker','Dune-Storm Stalker','Red Dune Stalker',
+            'Mirage Stalker','Golden Dune Stalker','Sandstorm Revenant Stalker'},
+        abaddon_wl={'Ash-Winged Abaddon','Dust Devil Abaddon','Blood Sun Abaddon',
+            'Void Desert Abaddon','Sun-King Abaddon','Last Dawn Abaddon'},
+        juggernaut={'Overgrown Juggernaut','Glacier Juggernaut','Molten Juggernaut',
+            'Doom Juggernaut','Emperor Juggernaut','Unstoppable Juggernaut'},
+        corrupter_pack={'Feral Corrupter Swarm','Stormlink Corrupter Pair','Blood-Twin Corrupters',
+            'Nightmare Corrupter Twins','Gilded Corrupter Twins','Revenant Corrupter Legion'},
+        karakuri={'Spring-Coiled Karakuri','Tempest Karakuri','Bloodgear Karakuri',
+            'Void Puppet Karakuri','Shogun Karakuri','Deus Ex Karakuri'},
+        democrawler={'Acid-Leg Democrawler','Arc-Charged Democrawler','Siege-Red Democrawler',
+            'Abyssal Democrawler','Overlord Democrawler','Doomsday Democrawler'},
+        royal_guards={'Thornsworn Royal Guards','Stormward Royal Guards','Bloodoath Royal Guards',
+            'Voidsworn Royal Guards','Gilded Royal Guards','Last Oath Royal Guards'},
+        tachy={'Emerald Fury Tachy','Azure Edge Tachy','Crimson Blade Tachy',
+            'Void Dancer Tachy','Blade Queen Tachy','Last Blade Tachy'},
+        behemoth={'Ravager Behemoth','Avalanche Behemoth','Hellfire Behemoth',
+            'Void-Born Behemoth','Wasteland Godking Behemoth','Extinction Behemoth'},
+        belial={'Thornblade Belial','Stormsteel Belial','Bloodsword Belial',
+            'Void Blade Belial','Gilded Duelist Belial','Greatsword Sovereign Belial'},
+        raven={'Venomwing Raven','Stormwing Raven','Bloodfeather Raven',
+            'Abyss-Wing Raven','Gilded Valkyrie Raven','Eclipse Wing Raven'},
+        elder={'Overgrown Elder Naytiba','Frozen Elder Naytiba','Blood Elder Naytiba',
+            'Nightmare Elder Naytiba','God-Mind Elder Naytiba','Primordial Elder Naytiba'},
+        unidentified={'Thorn-Sickle Naytiba','Storm-Sickle Naytiba','Blood Reaper Naytiba',
+            'Void Sickle Naytiba','Golden Orb Naytiba','Unknown Apex Naytiba'},
+        providence={'Overgrown Providence','Storm-Array Providence','Crimson Protocol Providence',
+            'Void Engine Providence','Gilded Ark Providence','Judgement Providence'},
+        mann={'Venom-Edge Mann','Thunder-Hammer Mann','Bloodsworn Mann',
+            'Shadow Guard Mann','Golden Bodyguard Mann','Last Guard Mann'},
+        scarlet={'Thorned Scarlet','Storm-Veiled Scarlet','True Scarlet',
+            'Eclipse Scarlet','Gold-Crowned Scarlet','Blood Moon Empress Scarlet'},
+    },
     -- The SBO sign-in's notices (online/auth/auth.lua): each state of the sign-in, a public session's host
     -- without a valid sign-in, a player refused for want of one. %s in banned: the server's reason (60 bytes at
     -- most) or no_reason.

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/page_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/page_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -21,6 +21,8 @@ local Slots = require('closet.slots')
 local Model = require('closet.ui.model')
 local Rows = require('closet.equip.rows')
 local EquipPage = require('closet.equip.page')
+-- The turntable's weapon stands at the first tick here: its wait for a still view is turntable_test.lua's.
+require('closet.equip.turntable').WAIT = 0
 EquipPage.TICK = 0 -- Every test tick reads the list.
 local WARM = EquipPage.WARM
 EquipPage.WARM = 0 -- Every test tick runs every part (a_first_show_takes_one_part_a_frame checks the spread).
@@ -410,7 +412,13 @@ local function make(w, real, opts)
             hovered = function() return s.hint_hover end}), pad_device = function() return s.pad_dev end,
         -- The Earring list's custom rows: s.ear_ids (the CNS earrings installed), none by default.
         custom_rows = function(kind)
-            if kind ~= 'earring' then return {row('custom:x'), row('custom:y')} end
+            if kind ~= 'earring' then
+                local rows = {row('custom:x'), row('custom:y')}
+                for _, r in ipairs(rows) do -- s.worn_marks: the worn mark, as closet/equip/rows.lua gives it.
+                    for _, c in ipairs(s.worn) do if s.worn_marks and c.fit == r.fit then r.worn = true end end
+                end
+                return rows
+            end
             local out = {}
             for i, id in ipairs(s.ear_ids or {}) do out[i] = row(id) end
             return out
@@ -580,6 +588,48 @@ local function weapons(extra)
 end
 local SPEAR = {id = 'weapon:spear:1', fit = 'spear', v = 1, text = 'Spear - Dia Elias · Closed',
     icon = '/Game/Mods/Dia/T_Spear'}
+
+local SABER = {id = 'weapon:saber:1', fit = 'saber', v = 1, text = 'Lightsaber'}
+-- The studio's sword under the real closet/weapon.lua and turntable.lua: Z.shown() is the mesh path a player sees, ours
+-- or SB's. Z.bad: mesh paths that fail usable (the saber's). Z.picks: the meshes asked of usable.
+local function showcase()
+    local Z = {bad = {['/Game/Saber.Saber'] = true}, picks = {}}
+    local sword = {vis = false, hidden = false}
+    function sword:SetSkeletalMesh(m) self.SkeletalMesh = m end
+    function sword:IsVisible() return self.vis and not self.hidden end
+    function sword:SetVisibility(v) self.vis = v end
+    function sword:SetHiddenInGame(h) self.hidden = h end
+    local actor = {Mesh_Weapon = sword}
+    local function item(fit, mesh)
+        return {UniqueFitID = fit, Slot = 'Weapon', DisplayName = fit, Variants = {{Mesh = mesh, Name = ''}}}
+    end
+    local items = {spear = item('spear', '/Game/Spear.Spear'), saber = item('saber', '/Game/Saber.Saber')}
+    Z.SW = require('closet.weapon').new({any = true, items = function() return items end,
+        usable = function(path)
+            Z.picks[#Z.picks + 1] = path
+            if Z.bad[path] then return nil, path .. ' has no skeleton' end
+            return {path = path, Skeleton = {}}
+        end,
+        pawn = function() return actor end, components = function(a) return {a.Mesh_Weapon} end,
+        mesh_path = function(c) return c.SkeletalMesh and c.SkeletalMesh.path end,
+        valid = function(x) return x ~= nil end, store = function() return nil end,
+        save = function() end, log = function() end, words = function() return T.en end})
+    local ours
+    Z.TT = require('closet.equip.turntable').new({sword = Z.SW.sword,
+        stand = function(c)
+            ours = {path = c.SkeletalMesh.path}
+            function ours:K2_SetWorldLocationAndRotation() end
+            function ours:SetWorldScale3D() end
+            return ours
+        end,
+        dress = function(c, x) x.path = c.SkeletalMesh.path end, drop = function() ours = nil end,
+        key = function(c) return c.SkeletalMesh.path end,
+        shot = function() return {at = {X = 0, Y = 0, Z = 0}} end, body = function() return {X = 1, Y = 0, Z = 0} end,
+        bounds = function() return {Origin = {X = 0, Y = 0, Z = 0}, BoxExtent = {X = 1, Y = 1, Z = 50}} end,
+        valid = function(x) return x end, full = tostring, log = function() end})
+    function Z.shown() return ours and ours.path or sword:IsVisible() and sword.SkeletalMesh.path or nil end
+    return Z
+end
 
 -- A page on the Exterior grid (no list kind) with our button id focused.
 local function on_button(w, id, opts)
@@ -1503,16 +1553,29 @@ return run('page', {
             p.pad('select') eq(R.opens[#R.opens], 'torso', 'out of the camera mode: Select opens')
         end)
     end,
-    -- Schizo 7 Dec 2026 (region grid): LT and RT (Z), C and the old Region hint step no region; C is the camera's.
-    triggers_and_c_no_longer_step_regions = function()
+    -- Game check of 9 Dec 2026 (test-all): LT and RT (Z: sub_left) step the list's region over the grid's filled
+    -- tiles, wrapping; never in the camera mode (LT pans). C and the old Region hint step no region; C is the camera's.
+    triggers_step_the_region_c_does_not = function()
         with_more(function()
             local c = fake_cam()
             local p, s, _, _, _, B, R = on_button({}, 'mix', {cam = c})
+            s.pm.grid = function()
+                return {{id = 'base', empty = false}, {id = 'torso', empty = false}, {id = 'hips', empty = true},
+                    {id = 'arms', empty = false}}
+            end
             p.pad('select')
             B.focus_id = 'torso'; p.pad('select')
+            eq(p.pad('sub_right'), true) eq(R.opens[#R.opens], 'arms', 'RT: the next filled region, Hips skipped')
+            eq(p.pad('sub_right'), true) eq(R.opens[#R.opens], 'base', 'RT wraps')
+            eq(p.pad('sub_left'), true) eq(R.opens[#R.opens], 'arms', 'LT wraps back')
+            eq(p.key('sub_left'), true) eq(R.opens[#R.opens], 'torso', 'Z: the previous region')
+            eq(p.showing_grid(), false, 'still on a list')
+            p.pad('back') eq(B.focuses[#B.focuses], 'torso', 'back: the grid on the region stepped to')
+            p.pad('select')
             local n = #R.opens
-            eq(p.pad('sub_left'), true) eq(p.pad('sub_right'), true) eq(p.key('sub_left'), true)
-            eq(#R.opens, n, 'no region step') eq(R.opens[n], 'torso')
+            c.on = true; s.held = 0; p.tick()
+            p.pad('sub_right') eq(#R.opens, n, 'camera mode: LT and RT step nothing')
+            c.on = false; s.held = 0; p.tick()
             p.key('cam_mode') eq(#R.opens, n, 'C: no region step') eq(c.toggles, 1, 'C: the camera mode')
             p.key('cam_mode')
             s.now = s.now + 1; p.tick() eq(has_hint(s, 'tab'), false, 'no Region hint')
@@ -2125,7 +2188,7 @@ return run('page', {
             valid = function(x) return x ~= nil end, store = function() return nil end,
             save = function() end, log = function() end, words = function() return T.en end})
         local turns = {}
-        local TT = {tick = function(on) turns[#turns + 1] = on end}
+        local TT = {tick = function(on) turns[#turns + 1] = on end, turning = function() return false end}
         local p = on_button({}, 'weapons', {weapon = weapons({SPEAR}), studio_weapon = SW, turntable = TT})
         p.pad('select')
         p.tick()
@@ -2133,6 +2196,267 @@ return run('page', {
         p.pad('back')
         p.tick()
         eq(turns[#turns], false, 'back off the page')
+    end,
+    -- Test-all, 9 Dec 2026: a second copy of the weapon fell to the ground while ours turned. The turntable hid SB's
+    -- studio sword, the next tick's show(true) unhid it (IsVisible reads bHiddenInGame): SB's stays hidden on the page.
+    -- Off it SB's is hidden as before the turntable (7 Dec: "off it, the pick and hidden"), though it was visible on
+    -- entry (the log's first tick said no "shown") and the turntable's back() unhides it.
+    the_turning_page_keeps_sbs_sword_hidden = function()
+        local sword = {vis = true, hidden = false, SkeletalMesh = {path = 'x'}}
+        function sword:SetSkeletalMesh(m) self.SkeletalMesh = m end
+        function sword:IsVisible() return self.vis and not self.hidden end
+        function sword:SetVisibility(v) self.vis = v end
+        function sword:SetHiddenInGame(h) self.hidden = h end
+        local actor = {Mesh_Weapon = sword}
+        local SW = require('closet.weapon').new({any = true, items = function() return {} end,
+            usable = function(path) return {path = path, Skeleton = {}} end,
+            pawn = function() return actor end, components = function(a) return {a.Mesh_Weapon} end,
+            mesh_path = function(c) return c.SkeletalMesh and c.SkeletalMesh.path end,
+            valid = function(x) return x ~= nil end, store = function() return nil end,
+            save = function() end, log = function() end, words = function() return T.en end})
+        local made, dropped = 0, 0
+        local ours = {}
+        function ours:K2_SetWorldLocationAndRotation() end
+        function ours:SetWorldScale3D() end
+        local TT = require('closet.equip.turntable').new({sword = SW.sword,
+            stand = function() made = made + 1; return ours end, dress = function() end,
+            drop = function() dropped = dropped + 1 end, key = function(c) return c.SkeletalMesh.path end,
+            shot = function() return {at = {X = 0, Y = 0, Z = 0}} end, body = function() return {X = 1, Y = 0, Z = 0} end,
+            bounds = function() return {Origin = {X = 0, Y = 0, Z = 0}, BoxExtent = {X = 1, Y = 1, Z = 50}} end,
+            valid = function(x) return x end, full = tostring, log = function() end})
+        local p = on_button({}, 'weapons', {weapon = weapons({SPEAR}), studio_weapon = SW, turntable = TT})
+        p.pad('select')
+        p.tick(); p.tick(); p.tick()
+        eq(made, 1, 'one copy of ours')
+        eq(sword:IsVisible(), false, "SB's sword stays hidden while ours turns")
+        p.pad('back')
+        p.tick()
+        eq(dropped, 1, 'ours gone off the page')
+        eq(sword:IsVisible(), false, "SB's menu sword hidden off the page")
+    end,
+    -- Review of PR 65 (F8): off the Weapons page the studio weapon and the turntable tick once after it, not each frame
+    -- of every Equipment screen (a mesh path read and a new table a frame).
+    the_studio_weapon_ticks_only_on_the_weapons_page = function()
+        local BLOOD = require('closet.weapon').BLOOD_EDGE
+        local sword = {vis = false, SkeletalMesh = {path = BLOOD}}
+        function sword:SetSkeletalMesh(m) self.SkeletalMesh = m end
+        function sword:IsVisible() return self.vis end
+        function sword:SetVisibility(v) self.vis = v end
+        function sword:SetHiddenInGame() end
+        local actor = {Mesh_Weapon = sword}
+        local reads = 0
+        local SW = require('closet.weapon').new({any = true, items = function() return {} end,
+            usable = function(path) return {path = path, Skeleton = {}} end,
+            pawn = function() return actor end, components = function(a) return {a.Mesh_Weapon} end,
+            mesh_path = function(c) reads = reads + 1; return c.SkeletalMesh and c.SkeletalMesh.path end,
+            valid = function(x) return x ~= nil end, store = function() return nil end,
+            save = function() end, log = function() end, words = function() return T.en end})
+        local turns = {}
+        local TT = {tick = function(on) turns[#turns + 1] = on end, turning = function() return false end,
+            stop = function() end}
+        local p = on_button({}, 'weapons', {weapon = weapons({SPEAR}), studio_weapon = SW, turntable = TT})
+        reads, turns = 0, {}
+        for _ = 1, 100 do p.tick() end
+        eq(reads, 0, 'no mesh path read off the page') eq(#turns, 0, 'no turntable tick off the page')
+        p.pad('select')
+        p.tick()
+        ok(reads > 0, 'read on the page') eq(turns[#turns], true)
+        p.pad('back')
+        p.tick()
+        eq(turns[#turns], false, 'once on leaving it')
+        reads, turns = 0, {}
+        for _ = 1, 100 do p.tick() end
+        eq(reads, 0, 'none after') eq(#turns, 0)
+    end,
+    -- Review of PR 65 (F4): the pause menu closed (or another tab) or sbo off while the Weapons page showed left our
+    -- copy on SB's studio and SB's sword hidden in game. forget and stop take ours off and show SB's again.
+    forget_and_stop_take_the_turning_copy_off = function()
+        for _, how in ipairs({'stop', 'forget'}) do
+            local sword = {vis = true, hidden = false, SkeletalMesh = {path = 'x'}}
+            function sword:SetSkeletalMesh(m) self.SkeletalMesh = m end
+            function sword:IsVisible() return self.vis and not self.hidden end
+            function sword:SetVisibility(v) self.vis = v end
+            function sword:SetHiddenInGame(h) self.hidden = h end
+            local actor = {Mesh_Weapon = sword}
+            local SW = require('closet.weapon').new({any = true, items = function() return {} end,
+                usable = function(path) return {path = path, Skeleton = {}} end,
+                pawn = function() return actor end, components = function(a) return {a.Mesh_Weapon} end,
+                mesh_path = function(c) return c.SkeletalMesh and c.SkeletalMesh.path end,
+                valid = function(x) return x ~= nil end, store = function() return nil end,
+                save = function() end, log = function() end, words = function() return T.en end})
+            local made, dropped = 0, 0
+            local ours = {}
+            function ours:K2_SetWorldLocationAndRotation() end
+            function ours:SetWorldScale3D() end
+            local TT = require('closet.equip.turntable').new({sword = SW.sword,
+                stand = function() made = made + 1; return ours end, dress = function() end,
+                drop = function() dropped = dropped + 1 end, key = function(c) return c.SkeletalMesh.path end,
+                shot = function() return {at = {X = 0, Y = 0, Z = 0}} end, body = function() return {X = 1, Y = 0, Z = 0} end,
+                bounds = function() return {Origin = {X = 0, Y = 0, Z = 0}, BoxExtent = {X = 1, Y = 1, Z = 50}} end,
+                valid = function(x) return x end, full = tostring, log = function() end})
+            local p = on_button({}, 'weapons', {weapon = weapons({SPEAR}), studio_weapon = SW, turntable = TT})
+            p.pad('select')
+            p.tick(); p.tick()
+            eq(made, 1, how .. ': ours turns') eq(sword.hidden, true, "SB's hidden in game")
+            p[how]()
+            eq(dropped, 1, how .. ': ours gone') eq(TT.turning(), false)
+            eq(sword.hidden, false, how .. ": SB's sword no longer hidden in game")
+        end
+    end,
+    -- Issue 120: SB's studio sword, hidden before the Weapons page, stayed shown after stop and forget: shown by the
+    -- page with no copy of ours standing, or no longer hidden by the turntable once ours was off.
+    forget_and_stop_hide_sbs_sword_again = function()
+        for _, how in ipairs({'stop', 'forget'}) do
+            for _, stands in ipairs({false, true}) do
+                local case = how .. (stands and ', ours turning' or ', no copy of ours')
+                local sword = {vis = stands, hidden = stands, SkeletalMesh = {path = 'x'}}
+                function sword:SetSkeletalMesh(m) self.SkeletalMesh = m end
+                function sword:IsVisible() return self.vis and not self.hidden end
+                function sword:SetVisibility(v) self.vis = v end
+                function sword:SetHiddenInGame(h) self.hidden = h end
+                local actor = {Mesh_Weapon = sword}
+                local SW = require('closet.weapon').new({any = true, items = function() return {} end,
+                    usable = function(path) return {path = path, Skeleton = {}} end,
+                    pawn = function() return actor end, components = function(a) return {a.Mesh_Weapon} end,
+                    mesh_path = function(c) return c.SkeletalMesh and c.SkeletalMesh.path end,
+                    valid = function(x) return x ~= nil end, store = function() return nil end,
+                    save = function() end, log = function() end, words = function() return T.en end})
+                local ours = {K2_SetWorldLocationAndRotation = function() end, SetWorldScale3D = function() end}
+                local TT = require('closet.equip.turntable').new({sword = SW.sword,
+                    stand = function() return stands and ours or nil end, dress = function() end, drop = function() end,
+                    key = function(c) return c.SkeletalMesh.path end,
+                    shot = function() return {at = {X = 0, Y = 0, Z = 0}} end,
+                    body = function() return {X = 1, Y = 0, Z = 0} end,
+                    bounds = function() return {Origin = {X = 0, Y = 0, Z = 0}, BoxExtent = {X = 1, Y = 1, Z = 50}} end,
+                    valid = function(x) return x end, full = tostring, log = function() end})
+                local p = on_button({}, 'weapons', {weapon = weapons({SPEAR}), studio_weapon = SW, turntable = TT})
+                p.pad('select')
+                p.tick(); p.tick()
+                eq(TT.turning(), stands, case) eq(sword:IsVisible(), not stands, case .. ': on the page')
+                p[how]()
+                eq(sword:IsVisible(), false, case .. ": SB's sword hidden again")
+            end
+        end
+    end,
+    -- Review of 215d2d418: with the turntable unable to stand ours, SB's sword shows on the page as before it.
+    sbs_sword_shows_when_the_turntable_cannot_stand_ours = function()
+        local sword = {vis = false, hidden = false, SkeletalMesh = {path = 'x'}}
+        function sword:SetSkeletalMesh(m) self.SkeletalMesh = m end
+        function sword:IsVisible() return self.vis and not self.hidden end
+        function sword:SetVisibility(v) self.vis = v end
+        function sword:SetHiddenInGame(h) self.hidden = h end
+        local actor = {Mesh_Weapon = sword}
+        local SW = require('closet.weapon').new({any = true, items = function() return {} end,
+            usable = function(path) return {path = path, Skeleton = {}} end,
+            pawn = function() return actor end, components = function(a) return {a.Mesh_Weapon} end,
+            mesh_path = function(c) return c.SkeletalMesh and c.SkeletalMesh.path end,
+            valid = function(x) return x ~= nil end, store = function() return nil end,
+            save = function() end, log = function() end, words = function() return T.en end})
+        local TT = require('closet.equip.turntable').new({sword = SW.sword,
+            stand = function() return nil end, dress = function() end, drop = function() end,
+            key = function(c) return c.SkeletalMesh.path end,
+            shot = function() return {at = {X = 0, Y = 0, Z = 0}} end, body = function() return {X = 1, Y = 0, Z = 0} end,
+            bounds = function() return {Origin = {X = 0, Y = 0, Z = 0}, BoxExtent = {X = 1, Y = 1, Z = 50}} end,
+            valid = function(x) return x end, full = tostring, log = function() end})
+        local p = on_button({}, 'weapons', {weapon = weapons({SPEAR}), studio_weapon = SW, turntable = TT})
+        p.pad('select')
+        p.tick(); p.tick()
+        eq(sword:IsVisible(), true, "SB's sword shows: no copy of ours")
+        p.pad('back')
+        p.tick()
+        eq(sword:IsVisible(), false, 'hidden off the page')
+    end,
+    -- Playtest of 11 Dec 2026: on a weapon that fails to load the showcase kept turning the weapon before it. It is
+    -- empty there and the row says so; the weapon before it, picked again, stands again.
+    a_weapon_that_fails_to_load_empties_the_showcase = function()
+        local failed = T.en.closet.equip.weapon_failed
+        ok(type(failed) == 'string' and failed ~= '', 'its text')
+        local Z, W = showcase(), weapons({SPEAR, SABER})
+        local p, _, _, _, _, _, R = on_button({}, 'weapons', {weapon = W, studio_weapon = Z.SW, turntable = Z.TT})
+        p.pad('select')
+        R.sel = R.rows[2]; p.tick(); p.tick()
+        eq(Z.shown(), '/Game/Spear.Spear') eq(R.sel.line, nil)
+        R.sel = R.rows[3]; p.tick()
+        eq(Z.shown(), nil, 'empty: neither ours nor SB\'s sword') eq(R.sel.line, failed, 'said on its row')
+        p.tick()
+        eq(Z.shown(), nil, 'and stays empty')
+        R.sel = R.rows[2]; p.tick()
+        eq(Z.shown(), '/Game/Spear.Spear', 'the same weapon stands again') eq(R.sel.line, nil)
+        -- The catalogue read again on the bad row: its new row says it still.
+        R.sel = R.rows[3]; p.tick()
+        W.cat = {}
+        p.tick()
+        R.sel = R.rows[3]; p.tick()
+        eq(R.sel.line, failed, 'the row made again says it') eq(Z.shown(), nil)
+        -- A pack mended since: the next hover shows it and takes the line off.
+        Z.bad = {}
+        R.sel = R.rows[2]; p.tick()
+        R.sel = R.rows[3]; p.tick()
+        eq(Z.shown(), '/Game/Saber.Saber') eq(R.sel.line, nil)
+        p.pad('back'); p.tick()
+        eq(Z.shown(), nil, 'off the page')
+    end,
+    -- Measured in game (passes of 121 and 138 ms): the hovered weapon's mesh loaded on the game thread. A row rested on
+    -- asks it async first (studio.warm, one step a frame), the weapon before it turning meanwhile; a row passed asks
+    -- nothing. Select on a row whose mesh is not in waits for it the same way.
+    a_weapon_row_loads_its_mesh_before_it_shows = function()
+        EquipPage.HOVER_WEAR = HOVER_WEAR
+        local good, why = pcall(function()
+            local Z, W = showcase(), weapons({SPEAR, SABER})
+            W.mesh = Z.SW.mesh
+            local p, s, _, _, ST, _, R = on_button({}, 'weapons', {weapon = W, studio_weapon = Z.SW, turntable = Z.TT})
+            local warms, now_in, warmed = {}, false, nil
+            function ST.warm(id, f)
+                warms[#warms + 1] = id .. ' ' .. f.Mesh
+                warmed = now_in and id or nil
+                return now_in
+            end
+            function ST.warmed(id) return warmed == id end
+            s.now = 1; p.pad('select'); p.tick()
+            local BLOOD = require('closet.weapon').BLOOD_EDGE
+            eq(Z.shown(), BLOOD, 'the worn one at once') same(warms, {}, 'in memory: on EVE')
+            Z.picks = {}
+            R.sel = R.rows[3]; s.now = 1.01; p.tick() -- Passed.
+            R.sel = R.rows[2]; s.now = 1.05; p.tick()
+            s.now = 1.05 + HOVER_WEAR - 0.01; p.tick()
+            same(warms, {}, 'not rested: nothing asked')
+            s.now = 1.05 + HOVER_WEAR + 0.01; p.tick(); p.tick()
+            same(warms, {'weapon:spear:1 /Game/Spear.Spear', 'weapon:spear:1 /Game/Spear.Spear'}, 'asked, then polled')
+            eq(Z.shown(), BLOOD, 'the one before it meanwhile') same(Z.picks, {}, 'no mesh asked on the game thread')
+            now_in = true; p.tick()
+            eq(Z.shown(), '/Game/Spear.Spear', 'in: shown') eq(#warms, 3)
+            p.tick(); eq(#warms, 3, 'nothing more asked')
+            -- Select on a row not in yet.
+            now_in, EquipPage.TICK = false, 0.1
+            s.now = 2; p.tick()
+            R.sel = R.rows[3]
+            p.pad('select')
+            same(W.picks, {}, 'the pick waits')
+            s.now = 2.01; p.tick(); same(W.picks, {})
+            now_in = true
+            R.sel = R.rows[2] -- The cursor moves on while the mesh loads.
+            for i = 2, 4 do s.now = 2 + i / 100; p.tick() end
+            same(W.picks, {'weapon:saber:1'}, 'worn once in')
+            eq(R.at, 'weapon:spear:1', 'the list again on the row under the cursor now')
+        end)
+        EquipPage.HOVER_WEAR, EquipPage.TICK = 0, 0
+        if not good then error(why, 0) end
+    end,
+    -- Select on it: the worn mark stays on the old weapon and the row says why, after the rows are made again too.
+    select_on_a_weapon_that_fails_says_so_on_its_row = function()
+        local failed = T.en.closet.equip.weapon_failed
+        local W = weapons({SABER})
+        local pick = W.pick
+        function W.pick() return false, 'no skeleton' end
+        local p, _, _, _, _, _, R = on_button({}, 'weapons', {weapon = W})
+        p.pad('select')
+        R.sel = R.rows[2]
+        p.pad('select')
+        ok(failed) eq(R.rows[2].line, failed) eq(R.rows[2].worn, nil) eq(R.rows[1].line, nil) eq(R.rows[1].worn, true)
+        W.pick = pick
+        R.sel = R.rows[2]
+        p.pad('select')
+        eq(R.rows[2].line, nil, 'worn at a later Select: no line') eq(R.rows[2].worn, true)
     end,
     -- Review of b4548f6d6: under the Favorites sort a category step went on to empty lists. It goes to the next
     -- category with a favourite; with none, the same one. Base Body with no favourite body: the Default sort.
@@ -2250,9 +2574,9 @@ return run('page', {
         Fits.PACKS = packs
         if not good then error(why, 0) end
     end,
-    -- Task 9e (Schizo's screenshot of 5 Dec 2026), region grid (Schizo 7 Dec 2026): LT and RT step nothing from the
+    -- Task 9e (Schizo's screenshot of 5 Dec 2026), region grid (Schizo 7 Dec 2026): LT and RT step the region from the
     -- body list, no Region hint there; back (B, Escape, a right click) from the body list is the grid.
-    a_body_list_steps_no_region_and_goes_back = function()
+    a_body_list_steps_by_lt_rt_and_goes_back = function()
         local packs = Fits.PACKS
         local function body(name, pack)
             local f = suit(name)
@@ -2273,9 +2597,9 @@ return run('page', {
             s.pad_dev = true
             p.pad('select') grid_to(p, s, 'base') eq(R.opens[#R.opens], 'base')
             p.tick() eq(has_hint(s, 'tab'), false, 'no Region hint on the body list')
-            local n = #R.opens
-            eq(p.pad('sub_right'), true) eq(#R.opens, n, 'RT from the body list: nothing')
-            eq(p.pad('sub_left'), true) eq(#R.opens, n, 'LT from the body list: nothing') eq(R.sub, nil)
+            -- Game check of 9 Dec 2026: LT and RT step out of the body list too (Base Body is a grid tile).
+            eq(p.pad('sub_right'), true) ok(R.opens[#R.opens] ~= 'base', 'RT from the body list: the next region')
+            eq(p.pad('sub_left'), true) eq(R.opens[#R.opens], 'base', 'LT: the body list again') eq(R.sub, nil)
             for _, how in ipairs({'pad', 'key', 'click'}) do
                 if how == 'pad' then p.pad('back') elseif how == 'key' then p.key('back') else p.click('right') end
                 eq(R.up, false, how .. ': the list closed') eq(p.showing_grid(), true, how .. ': the grid')
@@ -3406,6 +3730,73 @@ return run('page', {
         eq(p.key('enter'), true)
         s.top_n = 1; s.now = s.now + EquipPage.TOP_SETTLE + 0.01; p.tick()
         eq(p.sort(), 'stock') p.tick() eq(S.query, '', 'leaving Custom drops the filter')
+    end,
+    -- Schizo 12 Dec 2026: with the search box still typing, the Right arrow opens Colour & options on the selected row.
+    the_right_arrow_opens_options_while_the_search_types = function()
+        local S = {typing = false, commits = 0}
+        local search = {open = function() S.typing = true; return true end, tick = function() end,
+            typing = function() return S.typing end, query = function() return '' end,
+            commit = function() S.typing, S.commits = false, S.commits + 1; return '' end,
+            clear = function() S.typing = false end, focus = function() end, forget = function() end,
+            stop = function() end}
+        local p, s, L = make({}, nil, {search = search})
+        L.sort = 0; L.sb(); p.tick()
+        p.key('search') p.tick()
+        s.R.sel = nil
+        eq(p.key('right'), true) eq(#s.opens, 0, 'no row: nothing opens') eq(S.typing, true, 'still typing')
+        s.R.sel = {id = 'custom:y', fit = 'y', slot = 'FullOutfit'}; p.tick()
+        eq(p.key('right'), true) eq(#s.opens, 1, 'the page opened') eq(opened(s)[2], 'y')
+        eq(S.typing, false) eq(S.commits, 1)
+    end,
+    -- Schizo 12 Dec 2026: a right drag over her on the Colour & options page went back a menu.
+    a_right_drag_turns_the_view_on_the_options_page = function()
+        local looks = 0
+        local cam = fake_cam()
+        cam.look = function() looks = looks + 1 end
+        local p, s, L = make({}, nil, {cam = cam})
+        s.pm.kind = function() return 'outfit' end
+        L.on('custom:x'); p.tick() eq(looks, 0, 'no page')
+        p.key('right') p.tick() ok(looks > 0, 'the view ticks') eq(s.sticks[#s.sticks], true, "SB's stick paused")
+        local A = EquipPage.AT.rows
+        s.mouse = {A.x + A.w + A.shift + 200, 900}; p.tick()
+        eq(p.click('right'), true) eq(p.showing(), true, 'over her: the page stays')
+        s.mouse = {A.x + 50, 900}; p.tick()
+        eq(p.click('right'), true) eq(p.showing(), false, 'on the rows: back')
+    end,
+    a_right_drag_over_her_keeps_the_custom_list = function()
+        local p, s, L = make({})
+        L.sort = 0; L.sb(); p.tick() L.sort = 1; p.tick() L.sort = 0; p.tick()
+        eq(p.sort(), 'custom')
+        s.mouse = {2600, 900}; p.tick()
+        eq(p.click('right'), true) eq(p.sort(), 'custom', 'over her: the list stays') eq(p.showing(), true)
+    end,
+    -- Review of PR 65 (F2): the Colour & options page over a filtered Custom list cleared the box. Back reopened the
+    -- filtered rows with no filter shown. Every row comes back, as the empty box says.
+    a_page_over_the_filtered_custom_list_drops_its_filter = function()
+        local S = {text = '', typing = false, query = '', opens = 0}
+        S.open = function() S.opens = S.opens + 1; S.typing = true; return true end
+        S.tick = function() if S.text ~= S.query then S.query = S.text; return S.query end end
+        S.commit = function() S.typing = false; return S.query end
+        S.clear = function() S.typing, S.query, S.text = false, '', '' end
+        S.focus = function() end
+        S.forget, S.stop = function() end, function() end
+        local search = {open = function(m) return S.open(m) end, tick = function(n) return S.tick(n) end,
+            typing = function() return S.typing end, query = function() return S.query end,
+            commit = function() return S.commit() end, clear = function() return S.clear() end,
+            focus = function() return S.focus() end, forget = S.forget, stop = S.stop}
+        local p, s, L = make({}, nil, {search = search})
+        L.sort = 0; L.sb(); p.tick()
+        p.key('search') p.tick()
+        S.text = 'Y'; p.tick()
+        p.key('enter')
+        same(ids_of(s.R.rows), {'custom:y'}, 'filtered')
+        s.R.sel = {id = 'custom:y', fit = 'y', slot = 'FullOutfit'}; p.tick()
+        p.key('right') p.tick()
+        eq(S.query, '', 'the Colour page cleared the box')
+        p.key('back')
+        for _ = 1, 3 do s.now = s.now + 0.1; p.tick() end
+        eq(p.sort(), 'custom', 'back on the Custom list')
+        same(ids_of(s.R.rows), {'custom:x', 'custom:y'}, 'every row again: no hidden filter')
     end,
     -- Lily's Clothes takes the same closet cycle as the Nano Suit list (Stock and Custom after SB's own modes).
     lily_sorts_follow_sbs_own_cycle = function()
@@ -6269,26 +6660,27 @@ return run('page', {
         q.pad('back'); B.focus_id = 'head'; q.tick(); q.pad('select')
         q.forget('test') same(c.frames, {true, false, true, false}, 'forget puts it back')
     end,
-    -- Focus on our Presets tile on the top screen frames her whole body (cam.top_view), once a focus change; the Head
-    -- tile does not. The Presets page's open frames it again after SB's list open (its camera set FUN_141dbeed0
+    -- Focus on a tile of ours on the top screen frames her whole body (cam.top_view), once a focus change. The Presets
+    -- page's open frames it again after SB's list open (its camera set FUN_141dbeed0
     -- snaps to a slot's close-up); back on the tile after the Presets page frames it again.
     presets_tile_focus_frames_her_whole_body = function()
         local c = fake_cam()
         c.tops, c.released, c.probes = 0, 0, {}
         function c.top_view(v) if v == false then c.released = c.released + 1 else c.tops = c.tops + 1 end end
         function c.probe(tag) c.probes[#c.probes + 1] = tag end
-        local p, _, _, _, _, B = on_button({}, 'presets', {cam = c})
+        local p, s, _, _, _, B = on_button({}, 'presets', {cam = c})
         eq(c.tops, 1, 'focused: the top view') p.tick() eq(c.tops, 1, 'once a focus change')
-        B.focus_id = 'head'; p.tick() eq(c.tops, 1, 'the Head tile: no top view')
-        eq(c.released, 1, "the Head tile: the top view's hold released")
-        B.focus_id = 'presets'; p.tick() eq(c.tops, 2, 'back on Presets')
-        p.pad('select') eq(c.tops, 3, 'the Presets page frames her whole body at its open')
+        B.focus_id = 'head'; p.tick() eq(c.tops, 2, 'the Head tile too') eq(c.released, 0, 'the hold kept')
+        B.focus_id = nil; p.tick() eq(c.released, 1, "SB's tile: the top view's hold released")
+        B.focus_id = 'presets'; p.tick() eq(c.tops, 3, 'back on Presets')
+        p.pad('select') eq(c.tops, 4, 'the Presets page frames her whole body at its open')
         same(c.probes, {'presets open'}, 'the open probes the studio')
-        p.tick() eq(c.tops, 3, 'once an open') eq(c.released, 1, 'the page open: the hold kept')
-        p.pad('back') p.tick() eq(c.tops, 4, 'the grid on the Presets tile again') eq(c.released, 1, 'still held')
-        B.focus_id = 'head'; p.tick() p.pad('select') eq(c.released, 3, 'the Head tile and its page release it')
+        p.tick() eq(c.tops, 4, 'once an open') eq(c.released, 1, 'the page open: the hold kept')
+        p.pad('back') p.tick() eq(c.tops, 5, 'the grid on the Presets tile again') eq(c.released, 1, 'still held')
+        B.focus_id = 'head'; p.tick() p.pad('select') eq(c.released, 2, 'the Head page releases it')
         -- Final check of 298db9a2: SB's own tile (no id of ours) releases it too, so SB's slot close-up stays SB's.
         p.pad('back') B.focus_id = 'presets'; p.tick() local held = c.released
+        p.tick() s.now = s.now + EquipPage.SETTLE + 1 -- The grid settled after the close.
         B.focus_id = nil; p.tick() eq(c.released, held + 1, "SB's tile: the top view's hold released")
         -- The key and the mouse open the page the same way (a click opens it with no focus change).
         for _, how in ipairs({'key', 'click'}) do
@@ -6296,7 +6688,7 @@ return run('page', {
             d.tops, d.probes = 0, {}
             function d.top_view(v) if v ~= false then d.tops = d.tops + 1 end end
             function d.probe(tag) d.probes[#d.probes + 1] = tag end
-            local q, s, _, _, _, QB = on_button({}, 'head', {cam = d})
+            local q, s, _, _, _, QB = on_button({}, nil, {cam = d})
             if how == 'key' then
                 QB.focus_id = 'presets'; q.tick()
                 eq(d.tops, 1, how .. ': the tile') eq(q.key('select'), true)
@@ -6314,6 +6706,101 @@ return run('page', {
                 same(d.probes, {'presets open', 'presets refill'}, 'click: the open and the refill probe the studio')
             end
         end
+    end,
+    -- Schizo's recording of 13 Dec 2026: backing out of the Weapons page released the whole-body hold as the focus came
+    -- back to its tile, so SB's close sequence cut to a close-up. The tile keeps the hold as the Presets tile does.
+    weapons_tile_keeps_her_whole_body = function()
+        for _, how in ipairs({'pad', 'key'}) do
+            local c = fake_cam()
+            local held = false
+            local let = 0
+            function c.top_view(v) held = v ~= false; if not held then let = let + 1 end end
+            local p, s, _, _, _, B = on_button({}, 'weapons', {cam = c, weapon = weapons({SPEAR})})
+            s.W.set.GetClass = function() return F.obj('X', {GetFullName = function()
+                return 'WidgetBlueprintGeneratedClass /Game/UI/WB_Equip_Set.WB_Equip_Set_C' end}) end
+            eq(held, true, how .. ': focused')
+            for _ = 1, 2 do
+                p[how]('select') p.tick() eq(held, true, how .. ': open')
+                s.hooks['/Game/UI/WB_Equip_Set.WB_Equip_Set_C:EventNotification'](nil,
+                    {get = function() return {ToString = function() return 'InvenOpen' end} end})
+                eq(held, true, how .. ": SB's open under our page: kept")
+                p[how]('back') for _ = 1, 5 do p.tick() end
+                eq(held, true, how .. ': backed out')
+            end
+            eq(let, 0, how .. ': never released between')
+            -- SB opens its own list from a click on its tile with no focus change read yet: SB's camera at once.
+            local hook = s.hooks['/Game/UI/WB_Equip_Set.WB_Equip_Set_C:EventNotification']
+            local function sb(name) hook(nil, {get = function() return {ToString = function() return name end} end}) end
+            sb('InvenClose') eq(held, true, how .. ": SB's close: kept")
+            sb('InvenOpen') eq(held, false, how .. ": SB's own open: released")
+        end
+    end,
+    -- Review of ec70bf83e: the same cut was left on the Mix and Match grid and the Head page. Their close took the framing
+    -- off, so SB had its close sequence back. The whole-body hold is taken in the close's own call and lasts until the
+    -- focus is back on the tile. A focus that lands on SB's tile instead releases it.
+    mix_and_head_close_keeps_her_whole_body = function()
+        with_more(function()
+            for _, tile in ipairs({'mix', 'head'}) do
+                for _, how in ipairs({'pad', 'key'}) do
+                    local at = tile .. ' ' .. how
+                    local c = fake_cam()
+                    local held, calls = nil, {}
+                    function c.top_view(v) held = v ~= false; calls[#calls + 1] = held and 'hold' or 'let' end
+                    function c.frame(v) held = v == 'base'; calls[#calls + 1] = 'frame ' .. tostring(v) end
+                    local p, s, _, _, _, B = on_button({}, tile, {cam = c})
+                    eq(held, true, at .. ': focused')
+                    p[how]('select')
+                    B.focus_id = nil p.tick() -- The keys' focus before our tile takes it back.
+                    calls = {}
+                    p[how]('back') eq(p.showing(), false, at)
+                    same(calls, {'frame false', 'hold'}, at .. ': held in the same call')
+                    p.tick() p.tick() eq(held, true, at .. ': held while the grid settles')
+                    B.focus_id = tile; p.tick() eq(held, true, at .. ': the focus back')
+                    B.focus_id = nil; p.tick() eq(held, true, at .. ": SB's close took the focus: still held")
+                    for _, v in ipairs(calls) do ok(v ~= 'let', at .. ': never released between') end
+                    B.focus_id = nil; s.now = s.now + EquipPage.SETTLE + 1; p.tick() p.tick()
+                    eq(held, false, at .. ": SB's tile: released")
+                    -- The focus never comes back to our tile: a click ends the settle.
+                    B.focus_id = tile; p.tick() p[how]('select') B.focus_id = nil p.tick()
+                    function B.built() return false end
+                    p[how]('back') p.tick() eq(held, true, at .. ': waits')
+                    s.now = s.now + 1; p.click('left') p.tick() eq(held, false, at .. ': not left held')
+                end
+            end
+        end)
+    end,
+    -- The page code turned itself off over a Mix and Match list: the same hold at that close, until the next focus read decides.
+    an_off_page_over_the_mix_page_holds_her_whole_body = function()
+        with_more(function()
+            for _, at in ipairs({'mix', 'SB'}) do
+                local c = fake_cam()
+                local held = nil
+                function c.top_view(v) held = v ~= false end
+                function c.frame() held = false end
+                local p, s, _, _, _, B = on_button({}, 'mix', {cam = c})
+                all_fit(s)
+                p.pad('select') grid_to(p, s, 'base') s.now = s.now + 1; p.tick()
+                eq(p.key('colour'), true) eq(opened(s)[1], 'open_shape', 'a page over it')
+                s.K.off = true
+                p.pad('down') eq(p.showing(), false) eq(held, true, at .. ': held at the close')
+                B.focus_id = at == 'mix' and 'mix' or nil
+                p.tick() eq(held, at == 'mix', at .. ': the focus decides')
+            end
+        end)
+    end,
+    -- SB opened its own list under the Head page: that list's camera is SB's at our close.
+    head_close_over_sbs_own_list_takes_no_hold = function()
+        local c = fake_cam()
+        local held = false
+        function c.top_view(v) held = v ~= false end
+        function c.frame() held = false end
+        local p, s = on_button({}, 'head', {cam = c})
+        s.W.set.GetClass = function() return F.obj('X', {GetFullName = function()
+            return 'WidgetBlueprintGeneratedClass /Game/UI/WB_Equip_Set.WB_Equip_Set_C' end}) end
+        p.pad('select')
+        s.hooks['/Game/UI/WB_Equip_Set.WB_Equip_Set_C:EventNotification'](nil,
+            {get = function() return {ToString = function() return 'InvenOpen' end} end})
+        p.tick() p.pad('back') eq(p.showing(), false) eq(held, false, "SB's list: no hold of ours")
     end,
     -- Each row change on the Head page logs the studio (cam.probe with the row's id); other pages do not.
     head_page_probes_the_studio_on_a_row_change = function()
@@ -7076,6 +7563,57 @@ return run('page', {
         L.sort = 1; s.now = s.now + 0.1; p.tick()
         grid_then(p, s, L, 'suit')
         eq(p.sort(), nil, "SB's By Name chosen last: no Custom")
+    end,
+    -- Issue 124: with a custom outfit worn the Nano Suit list opened on its first row (Skin Suit), since SB's list has
+    -- no row for a pack suit. It opens on the Custom list on the worn row, again after another list (which drops the
+    -- sort kept), until the player sorts the list; the next menu opening starts again.
+    the_suit_list_opens_on_the_worn_custom_outfit = function()
+        local function open(p, s, L, kind)
+            L.kind = nil; s.now = s.now + 0.1; p.tick()
+            L.sort = 0; L.kind = kind or 'suit'; s.now = s.now + 0.1; p.tick()
+        end
+        local p, s, L, _, _, _, R = make({})
+        s.worn_marks = true
+        s.worn = {{fit = 'y'}}
+        open(p, s, L)
+        eq(p.sort(), 'custom', 'the first open') same(R.opens, {'custom'}) eq(R.at, 'custom:y', 'on the worn row')
+        eq(s.tops[#s.tops], true)
+        eq(count(s.logs, "equip: closet sort at the list's open: custom (a custom outfit is worn)"), 1)
+        -- Back, the Earring list, then the Nano Suit list again, nothing sorted.
+        s.close_answer = 'asked'
+        eq(p.key('back'), true)
+        open(p, s, L, 'earring') eq(p.sort(), nil, 'not on the Earring list')
+        open(p, s, L)
+        eq(p.sort(), 'custom', 'again after another list') same(R.opens, {'custom', 'custom'}) eq(R.at, 'custom:y')
+        -- Stock, then SB's own sort: kept at the list's next open in this menu.
+        s.now = s.now + EquipPage.TOP_SETTLE + 0.01; p.tick()
+        s.top_n = 1; s.now = s.now + EquipPage.TOP_SETTLE + 0.01; p.tick() eq(p.sort(), 'stock')
+        s.top_n = 1; s.now = s.now + EquipPage.TOP_SETTLE + 0.01; p.tick() eq(p.sort(), nil)
+        open(p, s, L)
+        eq(p.sort(), nil, "SB's own sort stays") same(R.opens, {'custom', 'custom'})
+        -- The menu closed and opened again.
+        s.page = 0; s.now = s.now + 0.1; p.tick()
+        s.page = 1
+        open(p, s, L)
+        eq(p.sort(), 'custom', 'the next menu opening')
+        -- SB's By Name chosen before the custom outfit was put on: that sort stays too.
+        p, s, L = make({})
+        s.worn_marks = true
+        open(p, s, L)
+        eq(p.sort(), nil, "no custom outfit worn: SB's own sort")
+        L.sort = 1; s.now = s.now + 0.1; p.tick()
+        s.worn = {{fit = 'y'}}
+        open(p, s, L)
+        eq(p.sort(), nil, "SB's By Name stays")
+        -- A worn suit with no Custom row (a game suit the player does not own), and the Earring list.
+        p, s, L, _, _, _, R = make({})
+        s.worn_marks = true
+        s.worn = {{fit = 'SB.CH_P_EVE_02'}}
+        open(p, s, L)
+        eq(p.sort(), nil, 'not a custom outfit')
+        s.worn = {{fit = 'y'}}
+        open(p, s, L, 'earring')
+        same(R.opens, {}, 'not on the Earring list')
     end,
     -- Between two list reads our tiles' focus is read only on a frame input may have moved it (a pad
     -- word, a key, a held key or pad bit, EquipPage.SENSE s after); with none, at the next list read (TICK).

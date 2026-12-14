@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/zh-Hant.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/zh-Hant.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -23,7 +23,7 @@ return {
         ui_language='選單語言',partner_bar='生命值標記',partner_arrow='畫面外箭頭',partner_card='隊友資訊卡',
         card_details='資訊卡顯示延遲與地圖',who_can_join='誰可以加入',friends_ask='好友無需詢問即可加入',
         max_players='玩家人數',auto_coop_save='合作存檔',
-        enemy_hp_scale='敵人生命值（主機）',enemy_damage_scale="敵人傷害（主機）",enemy_balance_scale='敵人平衡（主機）',kill_credit='我的擊殺獎勵',
+        enemy_hp_scale='敵人生命值（主機）',scaling_online='依玩家人數強化敵人（主機）',enemy_damage_scale="敵人傷害（主機）",enemy_balance_scale='敵人平衡（主機）',kill_credit='我的擊殺獎勵',
         same_place='敵人位置同步（實驗性）',aggro='敵人攻擊對象（主機）',same_spawns='敵人生成同步（實驗性）',
         hit_reactions='受擊硬直同步（實驗性）',stagger_resist='硬直抗性（實驗性）',
         enemy_extra='額外敵人（主機）',bosses='共享頭目（實驗性）',boss_hp_scale='頭目生命值（主機）',
@@ -32,11 +32,12 @@ return {
         shared_story='共享劇情（實驗性）',
         revive='允許隊友救起我',
         cutscene_wait='等待主機的過場動畫',
+        no_pause='選單中世界繼續運行',
         collide='與隊友碰撞',
         follow_host='跟隨主機',follow_key='前往主機處',
         photo_pause='相片模式暫停（實驗性）',menu='SBO選單',hangup='掛斷',status_overlay='狀態列',race_key='設置比賽檢查點',
         bike='機車',bike_key='上下機車',bike_pose='騎乘姿勢（測試）',
-        gun_mode='步槍模式',gun_key='拿出或收起步槍',daynight='晝夜交替',weather='天氣',daynight_dark='夜晚暗度',
+        gun_mode='步槍模式',gun_key='拿出或收起步槍',daynight='晝夜交替',weather='天氣',daynight_dark='夜晚暗度',drone_light='夜間無人機照明',
         pause_tab='暫停選單中的線上分頁',
         hide_popups='線上時隱藏彈出視窗',
         spectate='倒地時觀戰隊友',
@@ -427,6 +428,7 @@ return {
             no_base='無基礎身體',
             -- The Weapons page (closet/equip/page.lua): its title and its first row, SB's own sword.
             weapons_title='武器',blood_edge='Blood Edge',
+            weapon_failed='此武器未能載入：其包可能缺少檔案。原因見 UE4SS.log。',
             tiles={title='衣櫥',presets='儲存並讀取 EVE 的完整造型。',head='在任何身體上更換 EVE 的臉部、眼睛、穿孔和配飾。',weapons='選擇 EVE 的劍：Blood Edge 或已安裝的武器模組。',mix='把不同服裝的單件搭配在一起。測試版。'},
             hints={search='搜尋',search_box='搜尋服裝',sub='類別',colour='顏色與選項',colour_short='自訂',camera='相機/燈光',pan='平移/高度',light='燈光',bright='亮度',reset='重設',leave='退出',sort='排序：%s',
                 zoom='縮放',rotate='旋轉',bright_hold='按住＋扳機鍵：亮度',move='移動燈光',
@@ -558,7 +560,9 @@ return {
         refused_photo='拍照模式下無法開啟Survival Protocol選單。',refused_cutscene='過場動畫期間無法開啟Survival Protocol選單。',
         refused_busy='其他畫面佔用輸入時無法開啟Survival Protocol選單。',
         won_title='協議完成',won_raid='已擊敗突襲首領',won_waves='存活波次',won_seeds='獲得的Beta Seeds',
-        won_back='返回Stellar Blade Online',won_go='返回',won_new='商店新品：%s',won_timer='%d秒後返回Stellar Blade Online'},
+        won_back='返回Stellar Blade Online',won_go='返回',won_new='商店新品：%s',
+        won_open='新開放',won_opened='Survival Protocol：層級%s已開放。',won_done='Survival Protocol：協議完成。',
+        won_timer='%d秒後返回Stellar Blade Online'},
     -- The waiting notice (online/modes/sp/ui/notice.lua): the players and the cap are its two numbers.
     sp={notice={open='SP 主機 · 可加入 (%d/%d)'},start={pair_only='Survival Protocol 目前僅支援 2 名玩家'}},
     splegacy={tag='EVE  //  戰鬥模擬  //  %s',beta='%s  //  測試版',subtitle='20波。   一條命。   毫不留情。',audio='音訊',saved='自動儲存',
@@ -580,7 +584,10 @@ return {
         active='生效中',held='暫停中',seeds='%d Beta Seeds',
         now_on='已為此存檔開啟世界層級。',
         now_off='已為此存檔關閉世界層級。',
-        title='世界層級',paid='世界層級：+%d Beta Seeds，共%d（%s）。',cap='世界層級：本小時的Beta Seeds已達上限。重生的敵人在下一小時再次計入。'},
+        title='世界層級',paid='世界層級：+%d Beta Seeds，共%d（%s）。',cap='世界層級：本小時的Beta Seeds已達上限。重生的敵人在下一小時再次計入。',
+        why_load='地圖讀取期間暫停。',why_net='地圖以網路遊戲方式執行時暫停。',why_zone='在此區域暫停。',why_theater='過場動畫期間暫停。',
+        why_photo='相片模式中暫停。',why_off='此存檔的世界層級已關閉。',why_wait='正在等待合作房間的房主。',why_host='房主的遊戲已關閉世界層級。',
+        why_save='世界層級只能在合作存檔中使用。',why_steam='Steam連線尚未就緒。',why_race='比賽期間世界層級關閉。'},
     raids={near='團隊首領戰：首領已出現。',
         paid='擊敗團隊首領：+%d Beta Seeds，共%d。',
         refund='團隊首領戰：已退還傳送費用：+%d Beta Seeds，共%d。',
@@ -589,6 +596,37 @@ return {
         no_raid='Survival Protocol沒有團隊首領',under_way='團戰進行中',leave='退出團戰',menu='線上',
         confirm='3秒內再次選擇即花費%d Beta Seeds前往。',confirm_leave='3秒內再次選擇即退出團戰。',
         locked_why='此團戰已鎖定：請先在Survival Protocol中通關其層級。',down_why='此首領將在%d:%02d後重生。'},
+    -- The raid zone bosses' titles on SB's boss bar (world/raids/zones/bodies.lua's keys), at raid tier 1 to 6. The SB
+    -- names in them stay in Latin letters, as SB's English writes them.
+    raid_bosses={
+        brute={'無情蠻獸Brute','雷拳Brute','血怒Brute','虛空巨口Brute','神王Brute','碎界者Brute'},
+        abaddon={'疫翼Abaddon','喚風暴者Abaddon','赤紅使者Abaddon','深淵領主Abaddon','噬日者Abaddon','終結使者Abaddon'},
+        corrupter={'毒棘Corrupter','霜咬Corrupter','放血者Corrupter','空洞之眼Corrupter','至高Corrupter','歐米伽Corrupter'},
+        gigas={'野性之心Gigas','雷鳴Gigas','戰爭使者Gigas','虛空泰坦Gigas','巨像之王Gigas','泰坦隕落Gigas'},
+        stalker={'蛇牙Stalker','寒刃Stalker','赤紅死神Stalker','影步Stalker','黃金幻影Stalker','幽魂復仇者Stalker'},
+        gigas_wl={'荒野Gigas','沙暴Gigas','血角Gigas','虛空之痕Gigas','荒原之王Gigas','碎顱者Gigas'},
+        stalker_wl={'沙蝰Stalker','沙丘風暴Stalker','赤色沙丘Stalker','海市蜃樓Stalker','黃金沙丘Stalker','沙暴幽魂Stalker'},
+        abaddon_wl={'灰翼Abaddon','塵暴Abaddon','血日Abaddon','虛空荒漠Abaddon','太陽王Abaddon','最後黎明Abaddon'},
+        juggernaut={'藤蔓纏身Juggernaut','冰川Juggernaut','熔岩Juggernaut','毀滅Juggernaut','帝王Juggernaut','勢不可擋Juggernaut'},
+        corrupter_pack={'狂野Corrupter蟲群','風暴鏈結Corrupter雙體','血之雙子Corrupter',
+            '夢魘雙子Corrupter','鍍金雙子Corrupter','幽魂Corrupter軍團'},
+        karakuri={'發條Karakuri','狂風暴雨Karakuri','血齒輪Karakuri','虛空傀儡Karakuri','將軍Karakuri','機械降神Karakuri'},
+        democrawler={'酸足Democrawler','電弧充能Democrawler','攻城赤紅Democrawler',
+            '深淵Democrawler','霸主Democrawler','末日Democrawler'},
+        royal_guards={'荊誓Royal Guards','風暴守衛Royal Guards','血誓Royal Guards',
+            '虛空之誓Royal Guards','鍍金Royal Guards','最後誓言Royal Guards'},
+        tachy={'翡翠之怒Tachy','蔚藍鋒刃Tachy','赤紅之刃Tachy','虛空舞者Tachy','刃之女王Tachy','最後之刃Tachy'},
+        behemoth={'蹂躪者Behemoth','雪崩Behemoth','地獄火Behemoth','虛空所生Behemoth','荒原神王Behemoth','滅絕Behemoth'},
+        belial={'荊刃Belial','風暴鋼Belial','血劍Belial','虛空之刃Belial','鍍金決鬥者Belial','巨劍君主Belial'},
+        raven={'毒翼Raven','風暴之翼Raven','血羽Raven','深淵之翼Raven','鍍金女武神Raven','日蝕之翼Raven'},
+        elder={'藤蔓纏身Elder Naytiba','冰封Elder Naytiba','血之Elder Naytiba',
+            '夢魘Elder Naytiba','神智Elder Naytiba','太古Elder Naytiba'},
+        unidentified={'荊鐮Naytiba','風暴之鐮Naytiba','血之死神Naytiba','虛空之鐮Naytiba','金球Naytiba','未知巔峰Naytiba'},
+        providence={'藤蔓纏身Providence','風暴陣列Providence','赤紅協議Providence',
+            '虛空引擎Providence','鍍金方舟Providence','審判Providence'},
+        mann={'毒鋒Mann','雷錘Mann','血誓Mann','暗影守衛Mann','黃金保鑣Mann','最後守衛Mann'},
+        scarlet={'荊棘Scarlet','風暴之紗Scarlet','真·Scarlet','日蝕Scarlet','金冠Scarlet','血月女帝Scarlet'},
+    },
     -- The SBO sign-in's notices (online/auth/auth.lua): each state of the sign-in, a public session's host
     -- without a valid sign-in, a player refused for want of one. %s in banned: the server's reason (60 bytes at
     -- most) or no_reason.

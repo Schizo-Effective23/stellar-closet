@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/search.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/search.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -23,7 +23,7 @@ function Search.new(o)
     local log=o.log or function() end
     local at=o.at or Search.AT
     local self={}
-    local box,master_at=nil,nil -- The text box and the pause menu (its address) it was built in.
+    local box,master_at,box_name=nil,nil,nil -- The text box, the pause menu (its address) it was built in, its full name.
     local typing=false -- The box holds the keys.
     local query='' -- The filter the list shows.
     local seen,changed_at='',nil -- The box's text at the last read and when it changed.
@@ -39,10 +39,10 @@ function Search.new(o)
         local root=assert(U.valid(tree.RootWidget),'its WidgetTree has no root widget')
         local w=assert(U.valid(StaticConstructObject(U.find('/Script/UMG.EditableTextBox'),tree)),'no text box made')
         pcall(function() w.ClearKeyboardFocusOnCommit=false; w.RevertTextOnEscape=false end)
-        pcall(function() -- White on dark glass, as the kit's chat box; refused: Slate's own box.
+        pcall(function() -- White on opaque dark: SB's list title showed through the typed text. Refused: Slate's own box.
             local style=U.value_of(w.WidgetStyle)
             U.value_of(style.Font).Size=34
-            for k,c in pairs({BackgroundColor={R=0.02,G=0.03,B=0.05,A=0.85},ForegroundColor={R=1,G=1,B=1,A=1}}) do
+            for k,c in pairs({BackgroundColor={R=0.02,G=0.03,B=0.05,A=1},ForegroundColor={R=1,G=1,B=1,A=1}}) do
                 local slate=U.value_of(style[k])
                 slate.ColorUseRule=0
                 local v=U.value_of(slate.SpecifiedColor)
@@ -54,7 +54,7 @@ function Search.new(o)
         slot:SetPosition({X=at.x,Y=at.y})
         slot:SetSize({X=at.w,Y=at.h})
         w:SetVisibility(COLLAPSED)
-        box,master_at=w,here
+        box,master_at,box_name=w,here,U.text(w:GetFullName())
         return w
     end
     local function text()
@@ -105,16 +105,16 @@ function Search.new(o)
         typing,query,seen,changed_at=false,'','',nil
         if alive() then pcall(function() box:SetText(FText('')); box:SetVisibility(COLLAPSED) end) end
     end
-    -- The pause menu closed or rebuilt: its box goes with it.
+    -- The pause menu closed, rebuilt or on another tab, or sbo off: the box out of the menu while it is still ours (valid,
+    -- the same full name). Review of PR 65 (F7): a tab change keeps the menu, so a box left in it piled up at each '/'.
     function self.forget()
+        if alive() then
+            pcall(function() if U.text(box:GetFullName())==box_name then box:RemoveFromParent() end end)
+        end
         typing,query,seen,changed_at=false,'','',nil
-        box,master_at=nil,nil
+        box,master_at,box_name=nil,nil,nil
     end
-    -- sbo off: the box out of the menu.
-    function self.stop()
-        if alive() then pcall(function() box:RemoveFromParent() end) end
-        self.forget()
-    end
+    self.stop=self.forget
     return self
 end
 

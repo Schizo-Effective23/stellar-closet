@@ -1,4 +1,4 @@
-<!-- Stellar Closet's copy of Stellar Blade Online's docs/closet/cns-import.md (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO. -->
+<!-- Stellar Closet's copy of Stellar Blade Online's docs/closet/cns-import.md (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO. -->
 # Importing CNS-format outfit packs
 
 Stellar Closet reads outfit packs written in the CNS JSON format (`*.dekcns.json`) that the player already has
@@ -37,6 +37,10 @@ Clean-room rules for this code (`mod/StellarCloset/Scripts/closet/cns_import.lua
    code page, so it cannot open a path with letters outside ASCII, such as an accented letter. For such a pack the
    DLL first writes a copy, `sbo-cns-pack-<n>.json`, in the mod folder, then ends the pack's line with a tab and that
    name. The catalogue reads that pack from its copy. The pack keeps its own path in the catalogue and the log.
+   The list also names each `.closet.json` sidecar under `~mods`. A pack with no sidecar beside it reads one in a
+   folder whose name differs only by Vortex's load order prefix, three capitals and a dash (`BGD-` for `BFU-`): Vortex
+   deploys a pack again under a new prefix and leaves a sidecar it did not install in the old folder. Of several such
+   sidecars the newest is read.
 2. The catalogue reads that list in steps from the first closet tick (the title screen), 4 ms of reading a frame,
    so it is done before the pause menu opens. A page that opens first and a wear read it whole at once.
    `closet rescan` reads every pack again, none taken from the last read or the index. The restore of a kept look

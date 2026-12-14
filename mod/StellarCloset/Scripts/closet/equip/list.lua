@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/list.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/list.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -1184,7 +1184,10 @@ function List.new(o)
             end
         end
         if p.i<=#p.rows then return end
-        pend,filled=nil,true
+        -- Game check (test-all, 9 Dec: the idle 1111-row Nano Suit list filled again each 1.3 s, 'our rows moved
+        -- (1105 in the list, 1111 kept)'): SB's blank padding keeps the item count while our chunks go in, so a
+        -- rested split still holds a read from before them; the next split after the fill reads the items again.
+        pend,filled,memo.p,memo.till=nil,true,nil,-math.huge
         icons_ahead(lv,nil)
     end
     local function fill(lv,sb,mine,t0)

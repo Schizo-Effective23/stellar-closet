@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/selftest_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/selftest_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -170,6 +170,20 @@ return run('selftest', {
         eq(t.run('presets'), true) drive(t, s)
         eq(count(s, 'PASS', 'preset worn after save'), 1) eq(count(s, 'PASS', 'preset look'), 1)
         eq(count(s, 'PASS', 'preset marked'), 1)
+    end,
+    -- Review of PR 65: a run used math.randomseed, which reseeds the generator every module shares (lobby pick, fishing
+    -- asks). It has a generator of its own: the shared one goes on as before, the same seed gives the same run.
+    a_run_leaves_the_shared_generator_alone = function()
+        math.randomseed(7)
+        local want = {math.random(1000000), math.random(1000000)}
+        math.randomseed(7)
+        math.random(1000000)
+        local t, s = world()
+        t.run('all', 'seed', '5') drive(t, s)
+        eq(math.random(1000000), want[2], 'the shared sequence goes on')
+        local t2, s2 = world()
+        t2.run('all', 'seed', '5') drive(t2, s2)
+        same(s2.logs, s.logs, 'the same seed, the same run')
     end,
     off_puts_the_look_back = function()
         local t, s = world()

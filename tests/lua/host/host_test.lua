@@ -103,6 +103,18 @@ run('host',{
         ok(n>=15,'the grep found the host fields: '..n)
         ok(found.wheel_reads and found.link and found.hud_shown,'reads.lua and wiring.lua grepped')
         eq(M.menu,nil) eq(M.settings,nil)
+        -- Each M.kit and M.link function closet/wiring.lua calls is there too: one missing raises on every pass.
+        local f=assert(io.open('mod/StellarCloset/Scripts/closet/wiring.lua','rb'))
+        local text=f:read('a'):gsub('%-%-[^\n]*','')
+        f:close()
+        local called=0
+        for part,name in text:gmatch('[^%w_.]M%.([%a_]+)%.([%a_]+)%(') do
+            if part=='kit' or part=='link' then
+                called=called+1
+                eq(type(M[part][name]),'function','M.'..part..'.'..name)
+            end
+        end
+        ok(called>=5,'the grep found the calls: '..called)
     end,
     b_link_and_stubs=function()
         package.loaded['closet.wiring']=nil

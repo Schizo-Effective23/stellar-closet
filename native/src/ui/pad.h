@@ -1,4 +1,4 @@
-// Stellar Closet's copy of Stellar Blade Online's native/src/ui/pad.h (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's native/src/ui/pad.h (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -81,8 +81,8 @@ public:
     kWheel,    // D-pad Left held kPadWheelHoldMs: the emote wheel.
     kCloset,   // D-pad Left tapped (let go before kPadWheelHoldMs), only with Lua's closet on (14).
     kChat,     // D-pad Left pressed while LB was already held at the last step: the chat box (15).
-    kSubLeft,  // LT pulled past kPadTriggerPress (16): Mix and Match's previous subcategory.
-    kSubRight  // RT pulled past kPadTriggerPress (17): its next subcategory.
+    kSubLeft,  // LT pulled past kPadTriggerPress (16): Mix and Match's previous region.
+    kSubRight  // RT pulled past kPadTriggerPress (17): its next region.
   };
 
   // Each poll. Directions (the D-pad or the left stick) on their press; up and down again after kPadRepeatDelayMs

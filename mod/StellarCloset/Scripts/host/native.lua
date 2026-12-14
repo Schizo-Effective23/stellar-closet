@@ -10,6 +10,14 @@
 -- back. A missing export: nil (and why) from its wrapper, said once in the log.
 return function(M)
 local log=M.log
+-- The Lua GC's step multiplier, 4 and not Lua's 100: a collection spreads over seconds, not one long pass (SBO's
+-- boot.lua measured 70 to 181 ms passes at 100). 0 keeps the pause.
+collectgarbage('incremental',0,4)
+-- UEHelpers' player controller checked at each call (core/unreal.lua keep_controller): a stale one hid the world.
+do
+    local ok,UE=pcall(require,'UEHelpers')
+    if ok and type(UE)=='table' and UE.GetPlayerController then require('core.unreal').keep_controller(UE) end
+end
 local DLL=M.folder and M.folder..'\\StellarCloset.dll'
 local loaded,why=false,'mod folder unknown'
 if DLL and package and package.loadlib then loaded,why=package.loadlib(DLL,'*') end

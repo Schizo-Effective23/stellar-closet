@@ -53,6 +53,7 @@ run('kit',{
     stubs=function()
         local k=new()
         eq(k.ready(),false) eq(k.off(),true) eq(k.holding(),false) eq(k.refocus(),nil) eq(k.screen(),nil)
+        eq(k.menu_held(true),false)
     end,
     theme=function()
         eq(Kit.THEME.white.R,1) eq(Kit.THEME.clear.A,0) eq(Kit.THEME.panel.A,0.78)

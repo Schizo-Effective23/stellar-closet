@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/studio_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/studio_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -575,6 +575,11 @@ run('studio_test', {
         eq(w.studio.warm('h.hair'), true, 'all in') eq(w.studio.warmed('h.hair'), true)
         eq(count(w, 'studio: warm async done in'), 1) eq(#sync, 0, 'never a synchronous load')
         f.Materials = nil
+        -- A weapon is no fit: its record is handed in (closet/equip/page.lua's Weapons page).
+        eq(w.studio.warm('weapon:x:1', {Mesh = '/Game/W/X.X'}), false)
+        eq(asked[#asked].p, '/Game/W/X.X', "the weapon's mesh asked") eq(#sync, 0)
+        loading['/Game/W/X.X'] = nil
+        eq(w.studio.warm('weapon:x:1', {Mesh = '/Game/W/X.X'}), true) eq(w.studio.warmed('weapon:x:1'), true)
     end),
     warm_falls_back_when_the_async_load_raises = done(function()
         local w = world()

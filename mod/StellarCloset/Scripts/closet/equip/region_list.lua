@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/region_list.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/region_list.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -77,8 +77,11 @@ local RegionList={}
 -- The Weapons page's is closet.equip.weapons_title.
 -- shortcut: a character count, not the drawn width (a CJK character draws wider); measure SB's header at a game check.
 RegionList.TITLE_CHARS=30
+-- A region with no tab name (the Custom list's) has no title: nil, so the caller's label stands.
 function RegionList.title(w,id,sub)
-    local t=id=='weapons' and w.equip and w.equip.weapons_title or sub and w.tabs[id]..' · '..(w.subs[sub] or sub) or w.tabs[id]
+    local tab=w.tabs[id]
+    local t=id=='weapons' and w.equip and w.equip.weapons_title or sub and tab and tab..' · '..(w.subs[sub] or sub) or tab
+    if t==nil then return nil end
     if (utf8.len(t) or 0)<=RegionList.TITLE_CHARS then return t end
     return t:sub(1,utf8.offset(t,RegionList.TITLE_CHARS-2)-1)..'...'
 end

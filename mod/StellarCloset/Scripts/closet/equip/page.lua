@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/page.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/page.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -79,6 +79,8 @@
 --     its sort step FUN_141dcda10; its refill FUN_141dc9810 keeps it when the slot's modes have it, else takes the
 --     slot's first mode (0x141dca2f0-0x141dca307) [V Ghidra 1 Dec 2026]. The same here: one closet sort kept with its
 --     list kind over SB's grid; a list of another kind drops it (that list has no Custom or Stock).
+--     With a custom outfit worn and no sort kept, the Nano Suit list opens on the Custom list (SB's has no row for a
+--     pack suit) until the player sorts it in this menu opening. The Custom list opens on the worn row.
 --     The Custom list closing (Stock, back) gives SB's list the focus again. Each sort step and each closed page entry
 --     logs its cause once a Lua load ('closet sort step from ...', 'page entry <id> closed: <cause>').
 --   The closet's pages (closet/equip/page_model.lua on one ui/kit/online_page.lua page in the master, rows in SB's list
@@ -127,22 +129,23 @@
 --     right click) closes it, SB's list and grid come back and the focus goes back to our button. On Body the Colour
 --     key (D-pad Right, Right arrow) and the Shape row open the Shape page (page_model.open_shape) over it: its entry
 --     hides only the region list; its back opens the region list again, SB's list still hidden.
---   The Mix and Match page (our Mix and Match button; Schizo 7 Dec 2026, region grid): its entry first shows the
---     grid (showing_grid: wiring's buttons build page_model.grid's region tiles in SB's Exterior rows), SB's list
---     frame Hidden, the whole body framed (cam.frame('base')), the focus on Base Body with no base body worn, else
---     Torso; the buttons' title names the focused region (with 'Nothing fits this body' on an empty one). Select on a
---     tile (or a left click on it) opens that region's list in SB's list frame as a region page (pace.grid_open); an
---     empty region opens nothing. Back from the list is the grid again on its tile (pace.grid_back), back from the
---     grid closes the page and focuses our Mix and Match button. The list steps its subcategory (page_model.subs, its
---     tabs) by D-pad Left and Right (sbo_held press edges in the tick; the Left and Right arrows; a click on its
---     Category hint), wrapping; its rows page_model.region_rows(region, sub), its title 'Region · Sub' (region_list's
---     open sub). LT, RT, Z and C step no region (C is the camera's). Schizo 5 Dec 2026: LB and RB (tab_left,
---     tab_right) and Q and E are SB's top tabs, never read there. A region without subs ignores the D-pad and the
---     arrows. Square (pad_bits 1, a press edge) and X are its Colour key (the Shape page off a pack piece on Body).
---     Back from a page over it opens the same region, sub and row. Each region frames (cam.frame(region)); Head is no
---     region of it but the Head tile's page (Schizo 5 Dec 2026: head pieces fit any body). LT and RT zoom nothing
---     there (cam.tick's view 'turn'). On Base Body a body's Select wears it and stays on the list; worn parts that
---     body leaves off (page_model.hidden) are said in the list's sort label (region_label).
+--   The Mix and Match page (our Mix and Match button; Schizo 7 Dec 2026, region grid): its entry first shows the grid
+--     (showing_grid: wiring's buttons build page_model.grid's region tiles in SB's Exterior rows), SB's list frame
+--     Hidden, the whole body framed (cam.frame('base')), the focus on Base Body with no base body worn, else Torso; the
+--     buttons' title names the focused region (with 'Nothing fits this body' on an empty one). Select on a tile (or a
+--     left click on it) opens that region's list in SB's list frame as a region page (pace.grid_open); an empty region
+--     opens nothing. Back from the list is the grid again on its tile (pace.grid_back), back from the grid closes the
+--     page and focuses our Mix and Match button. The list steps its subcategory (page_model.subs, its tabs) by D-pad
+--     Left and Right (sbo_held press edges in the tick; the Left and Right arrows; a click on its Category hint),
+--     wrapping; its rows page_model.region_rows(region, sub), its title 'Region · Sub' (region_list's open sub). LT and
+--     RT (Z) step its region over the grid's filled tiles, wrapping (pace.mix_region; game check of 9 Dec 2026), never
+--     in the camera mode; C steps no region (C is the camera's). Schizo 5 Dec 2026: LB and RB (tab_left, tab_right) and
+--     Q and E are SB's top tabs, never read there. A region without subs ignores the D-pad and the arrows. Square
+--     (pad_bits 1, a press edge) and X are its Colour key (the Shape page off a pack piece on Body). Back from a page
+--     over it opens the same region, sub and row. Each region frames (cam.frame(region)); Head is no region of it but
+--     the Head tile's page (Schizo 5 Dec 2026: head pieces fit any body). LT and RT zoom nothing there (cam.tick's view
+--     'turn'). On Base Body a body's Select wears it and stays on the list; worn parts that body leaves off
+--     (page_model.hidden) are said in the list's sort label (region_label).
 --   The Presets page (our Presets button, page_model.region_rows('presets')), the only home of presets: the row under
 --     the cursor shows on the studio (a preset: what wearing it puts on, presets.choices; Save current look: the worn
 --     look); select (pad A, Enter, Space, a left click) on Save current look saves EVE's whole look as a preset, then
@@ -158,10 +161,10 @@
 --     SB's Exterior grid and its lists (SB's studio damps zoom and yaw only on a list [research]; pan and lights work
 --     on both), and on a region page alone (Schizo 1 Dec 2026): there the mouse off our list moves it as on the top
 --     screen (a right press over EVE turns, not back), the right stick turns and LT and RT zoom (cam.tick's view, SB's
---     right stick paused), its hints show, and the Head page zooms in on her head at its open (cam.frame), the zoom
---     from before back at its close. There it ticks each frame and takes the camera words of the keys (cam_*,
---     light_*). Elsewhere those words and L3 do nothing and log once ('camera: not on a closet page' on a page over a
---     region page, once a page open). On a region page a pack piece (a slot and a fit) opens its Colour and options
+--     right stick paused), its hints show, and the Head page zooms in on her head at its open (cam.frame), the
+--     framing off at its close, her whole body held (pace.unframe). There it ticks each frame and takes the camera
+--     words of the keys (cam_*, light_*). Elsewhere those words and L3 do nothing and log once ('camera: not on a
+--     closet page' on a page over a region page, once a page open). On a region page a pack piece (a slot and a fit) opens its Colour and options
 --     page by D-pad Right, the Right arrow and a click on its hint, as on SB's list. A region page of pieces sorts
 --     Default or Favorites (F, Triangle, a click on its 'Sort:' hint; its name in SB's sort label); G, R3 or a click
 --     on its hint marks the piece under the cursor a favourite (presets.fav, the Nano Suit list's), SB's favourite
@@ -910,6 +913,9 @@ function EquipPage.new(o)
                 if sending or off then return end
                 local fine,name=pcall(function() return text:get():ToString() end)
                 if fine and (name=='InvenOpen' or name=='InvenClose') then sb_event=name end
+                -- SB opens its own list (a click on its tile, no focus change read yet): our whole-body hold lets SB's
+                -- camera sequences back before SB plays one (closet/equip/camera.lua's SEQ).
+                if fine and name=='InvenOpen' and #stack==0 and cam.top_view then cam.top_view(false) end
             end)
         end)
         frame_watch=ok or tostring(err)
@@ -1583,6 +1589,14 @@ function EquipPage.new(o)
         if #rows==0 and e.sort then e.sort,e.sort_at=nil,nil; rows=region_rows(e.region,nil,e.sub) end
         return region.open(e.region,rows,menu(),sb_view(),pace.worn_at(rows),region_label(e),e.sub,true)
     end
+    -- The grid's or the Head page's framing off at its close, her whole body held in the same call: SB plays its close
+    -- sequence after our InvenClose returned (review of ec70bf83e: the same close-up cut as on the Weapons page). Not
+    -- over a list SB opened itself under the page: that camera is SB's.
+    function pace.unframe(e)
+        if not (e.region=='head' or e.mix) then return end
+        if cam.frame then cam.frame(false) end
+        if e.sb~='InvenOpen' and cam.top_view then cam.top_view() end
+    end
     -- One level back: the entry's own hidden widgets back; the page under it again, or the page closed (hold 0, our
     -- rows filled again, the selection back on the row that opened it).
     local function back()
@@ -1596,7 +1610,8 @@ function EquipPage.new(o)
         put_back(e)
         if #stack==0 then
             ended(e,true)
-            if (e.region=='head' or e.mix) and cam.frame then cam.frame(false) end -- The framing from before the page.
+            pace.unframe(e)
+            focus.id=false -- The next focus read takes or releases the hold, SB's tile (nil) too.
             if e.region=='custom' then -- Back on the Custom sort: SB's own list close, else SB's list as SB sorted it.
                 local got,no=nil,'no list_close'
                 if o.list_close then got,no=o.list_close() end
@@ -1649,10 +1664,11 @@ function EquipPage.new(o)
             local e=table.remove(stack)
             popped(e,'the online page turned off')
             if e.region then region.close() end
-            -- Review of b4548f6d6: the framing from before the page, as back and drop give it.
-            if (e.region=='head' or e.mix) and cam.frame then pcall(cam.frame,false) end
+            -- Review of b4548f6d6: the framing off, as back and drop do.
+            pcall(pace.unframe,e)
             put_back(e)
         end
+        focus.id=false -- As back.
         ended(root)
     end
     -- A region's page: the first entry (SB's list hidden), our region list with its rows (default
@@ -1664,44 +1680,98 @@ function EquipPage.new(o)
     end
     -- The Weapons page's rows (closet/weapon.lua's rows): Blood Edge (the weapon glyph), then each CNS weapon variant
     -- (its pack picture, a display row's), the worn one marked. No fit: no studio outfit wear, no Colour & options.
+    -- pace.weapon_bad: the ids whose mesh failed to load, said in SB's detail panel under the row's name (List.line);
+    -- another catalogue asks them again.
+    pace.weapon_bad={}
+    function pace.weapon_failed(id)
+        if not pace.weapon_bad[id] then return nil end
+        local eq=((o.words and o.words() or EMPTY).closet or EMPTY).equip
+        return eq and eq.weapon_failed
+    end
     function pace.weapon_rows()
         local worn_id,out=o.weapon.worn(),{}
-        pace.weapon_items=o.weapon.items and o.weapon.items()
+        local items=o.weapon.items and o.weapon.items()
+        if items~=pace.weapon_items then pace.weapon_items,pace.weapon_bad,pace.wielded=items,{},nil end
         for i,r in ipairs(o.weapon.rows()) do
             -- Game check of d28f0bd2b: weapon packs name SB's Nano Suit icon (/Game/Art/UI/...) or '' as their
             -- OutfitImage; their rows drew a suit or an empty frame. Those take the weapon glyph.
             local icon=type(r.icon)=='string' and r.icon~='' and not r.icon:find('^/Game/Art/UI/') and r.icon or nil
             out[i]={id=r.id,text=r.text,icon=icon,display=icon and true or nil,glyph=not icon and 'weapon' or nil,
-                weapon=true,worn=r.id==worn_id or nil}
+                weapon=true,worn=r.id==worn_id or nil,line=pace.weapon_failed(r.id)}
         end
         return out
     end
     -- Select on a Weapons row: o.weapon wears it (in play; the studio's in pace.wield), the list again on that row with
     -- the worn mark moved. A refused pick (a mesh that fails usable) says why.
-    function pace.weapon_pick(row)
+    -- late: the mesh was waited for, so the cursor may be on another row by now; it stays there.
+    function pace.weapon_pick(row,late)
         local good,why=o.weapon.pick(row.id)
-        if not good then log('equip: '..tostring(row.id)..' not worn: '..tostring(why)) end
+        if not good then
+            log('equip: '..tostring(row.id)..' not worn: '..tostring(why))
+            pace.weapon_bad[row.id]=true
+        elseif pace.weapon_bad[row.id] then -- It loads now: the showcase asks it again.
+            pace.weapon_bad[row.id],pace.wielded=nil,nil
+        end
         local e=stack[#stack]
-        region.open(e.region,region_rows(e.region),menu(),sb_view(),row.id,nil)
+        region.open(e.region,region_rows(e.region),menu(),sb_view(),(late and region.selected() or row).id,nil)
         return true
+    end
+    -- Whether the studio may take the weapon id now. Measured in game (passes of 121 and 138 ms): its mesh loaded on the
+    -- game thread. The worn one is in memory on EVE's sword. Another one is asked async (studio.warm) once the cursor
+    -- rested on it, and taken once it is in; the showcase stays as it is meanwhile. An outfit's warm goes first: the
+    -- studio warms one thing at a time.
+    function pace.wield_ready(id)
+        if id==o.weapon.worn() or not (studio.warm and studio.warmed) or studio.warmed(id) then return true end
+        if pace.wield_id~=id then pace.wield_id,pace.wield_at=id,clock() end
+        if pace.due or pace.warm or clock()-pace.wield_at<EquipPage.HOVER_WEAR then return false end
+        local fine,done=pcall(studio.warm,id,{Mesh=o.studio_weapon.mesh(id)})
+        return not fine or done
     end
     -- The studio EVE's sword (o.studio_weapon, its own closet/weapon.lua on the studio's Mesh_Weapon, no store) takes
     -- the player's pick, handed once a change, and wears it each tick while the page shows.
     -- Schizo 7 Dec 2026 ("need to find a way to actually see a preview of Eve's weapon change"): on the Weapons page
     -- the hovered row's weapon goes on her and her sword shows (SB's menu model hides it); off it, the pick and hidden.
+    -- With the turntable a copy of ours shows in its place and hers stays hidden; hers shows if ours cannot stand.
     function pace.wield()
         local e=stack[#stack]
         local on=e~=nil and e.region=='weapons'
+        -- Review of PR 65 (F8): on the page and once after it (the pick back, ours off, SB's sword hidden), not each
+        -- frame of every Equipment screen (a mesh path read and the turntable's tick).
+        if not (on or pace.wield_on) then return end
+        pace.wield_on=on or nil
         local row=on and region.seen() -- The row the tick read (region pages keep no cur).
         local id=row and row.weapon and row.id or o.weapon.worn()
-        if id~=pace.wielded then pace.wielded=id; o.studio_weapon.pick(id) end
+        -- Playtest of 11 Dec 2026: a weapon that failed to load left the one before it turning. A refused pick empties
+        -- the showcase (ours off, SB's sword hidden) and says so on its row until the next pick.
+        if id~=pace.wielded and pace.wield_ready(id) then
+            pace.wielded=id
+            pace.wield_bad=o.studio_weapon.pick(id)==false or nil
+            pace.weapon_bad[id]=pace.wield_bad
+        end
+        if row and row.weapon then row.line=pace.weapon_failed(id) end
         o.studio_weapon.tick()
+        -- Issue 120: SB's sword as it was before the page showed or hid it, for forget and stop (pace.sword_back).
+        if not on then pace.sword_was=nil
+        elseif pace.sword_was==nil then
+            local read,vis=pcall(function() return o.studio_weapon.sword():IsVisible() end)
+            if read then pace.sword_was=vis end
+        end
+        local shown=on and not pace.wield_bad
+        -- Schizo 8 Dec 2026 (the turntable): on the page the sword turns in front of her (closet/equip/turntable.lua).
+        if o.turntable then o.turntable.tick(shown) end
+        -- SB's sword shows on the page only while no copy of ours turns in its place (test-all 9 Dec: show(true) unhid
+        -- it beside ours, a second copy); off the page it is hidden after the turntable's back() unhid it.
+        local vis=shown and not (o.turntable and o.turntable.turning())
         if o.studio_weapon.show and (on or pace.sword_shown) then
             pace.sword_shown=on or nil
-            o.studio_weapon.show(on)
+            o.studio_weapon.show(vis)
         end
-        -- Schizo 8 Dec 2026 (the turntable): on the page the sword turns in front of her (closet/equip/turntable.lua).
-        if o.turntable then o.turntable.tick(on) end
+    end
+    -- SB's sword hidden again where the Weapons page closes with no tick after it, once our copy is off (the turntable's
+    -- stop unhides SB's).
+    function pace.sword_back()
+        if pace.sword_was==false then o.studio_weapon.show(false) end
+        pace.sword_was=nil
     end
     -- The Mix and Match grid (Schizo 7 Dec 2026, region grid): the Body tile's entry while no region list shows
     -- (wiring's buttons build page_model.grid's tiles while true).
@@ -1750,6 +1820,21 @@ function EquipPage.new(o)
         pace.grid_show(e,false)
         if not e.frame then sb_event=nil; e.frame=true; pcall(sb_frame,true,id) end
         if not pace.mix_to(e,id) then pace.grid_back(e) end
+        return true
+    end
+    -- LT and RT (Z) on a Mix and Match list (game check of 9 Dec 2026): the grid's previous or next filled region,
+    -- wrapping, opened as grid_open does; back then lands on its tile. Taken and nothing done off it or in the camera
+    -- mode (LT pans).
+    function pace.mix_region(dir)
+        local e=pace.mix_view()
+        if not e or e.tile~='mix' or cam_on then return true end
+        local ids,i={},0
+        for _,g in ipairs(pm.grid()) do if not g.empty then ids[#ids+1]=g.id end end
+        for k,id in ipairs(ids) do if id==e.region then i=k end end
+        if #ids<2 or i==0 then return true end
+        local to=ids[(i-1+dir)%#ids+1]
+        e.at,e.rows,e.parts_hidden,e.remounts,e.reframes=to,nil,nil,nil,nil -- As grid_back leaves them for grid_open.
+        if not pace.mix_to(e,to) then pace.grid_back(e) end
         return true
     end
     -- Back from a region list: the grid again, the focus on that region's tile, her whole body framed.
@@ -1846,7 +1931,7 @@ function EquipPage.new(o)
         cam_said=nil -- The camera's refusal is logged again on this page.
         -- Our list stands in for SB's ListView (closet/equip/region_list.lua INTO, TITLE).
         rows=rows or region_rows(id,nil,sub)
-        local at=(tile or id=='weapons') and pace.worn_at(rows) or nil
+        local at=(tile or id=='weapons' or id=='custom') and pace.worn_at(rows) or nil
         if not region.open(id,rows,m,sb_view(m),at,region_label(e),sub) then
             put_back(e)
             shown_sig=nil
@@ -1856,7 +1941,7 @@ function EquipPage.new(o)
         stack[#stack+1]=e
         if grid then sb_event=nil; e.frame=true; pcall(sb_frame,true,id) end -- SB's events from before ours dropped.
         self.hold(1)
-        -- The Head page frames her head (Schizo 1 Dec 2026); its close puts the zoom from before back.
+        -- The Head page frames her head (Schizo 1 Dec 2026); its close takes the framing off.
         if tile and cam.frame then cam.frame(true) end
         -- Game check of 4 Dec 2026: the Presets page opened on a slot's close-up. SB's list camera set FUN_141dbeed0
         -- writes TargetSplineProgress and LastSplineProgress (+0x810, +0x814) to 0 or 1 by the slot and re-poses at
@@ -1959,6 +2044,7 @@ function EquipPage.new(o)
     -- cause: what stepped it (logged once a cause, with the sort it left).
     local function sort_step(cause)
         kept=nil -- A sort chosen on the list: the one kept from before is old.
+        if sort_kind=='suit' then pace.suit_sorted=true end
         why('step '..tostring(sort)..' '..cause,("closet sort step from %s: %s"):format(sort or "SB's",cause))
         if sort==nil then
             if not open_custom() then return end
@@ -1980,7 +2066,8 @@ function EquipPage.new(o)
     local function sort_again()
         local k=kept
         kept=nil
-        log(("equip: closet sort back at the list's open: %s (kept since the list closed)"):format(k.sort))
+        log(("equip: closet sort %s: %s (%s)"):format(k.worn and "at the list's open" or "back at the list's open",k.sort,
+            k.worn and 'a custom outfit is worn' or 'kept since the list closed'))
         if k.sort=='custom' then
             if not open_custom() then return end
         else list.refresh() end
@@ -2012,13 +2099,20 @@ function EquipPage.new(o)
     function pace.search_word(word)
         local s=pace.search
         if word=='enter' then pace.search_apply(s.commit())
-        elseif word=='back' then s.clear(); pace.search_apply('') end
+        elseif word=='back' then s.clear(); pace.search_apply('')
+        -- Schizo 12 Dec 2026: after a search the Right arrow of the Colour & options hint did nothing until Esc.
+        elseif word=='right' and pace.can_colour() then s.commit(); pace.colour() end
         return true
     end
     function pace.search_tick(now)
         local s=pace.search
         if not s or not (s.typing() or s.query()~='') then return end
-        if on_region()~='custom' then s.clear(); return end -- The list left: no filter on its next open.
+        if on_region()~='custom' then -- The list left: no filter on its next open.
+            s.clear()
+            -- A page over the Custom list (Colour & options): back reopens every row, as the box shows no filter.
+            for _,e in ipairs(stack) do if e.region=='custom' and e.all then e.rows=e.all end end
+            return
+        end
         local q=s.tick(now)
         if q then pace.search_apply(q); s.focus() end -- The refill gave the list the focus.
     end
@@ -2194,11 +2288,18 @@ function EquipPage.new(o)
             sort_last,sort_seen,texts_by=v,{[v]=true},{}
             texts_at=inven_texts()
             keep_texts(texts_at,v)
+            -- Issue 124: SB's Nano Suit list has no row for a pack suit, so with one worn it opened on Skin Suit. It
+            -- opens on the Custom list then, on the worn row, never after the player sorted it in this menu opening.
+            if kind=='suit' and not (kept or sort or pace.suit_sorted) and next(worn())
+                and pace.worn_at(o.custom_rows and o.custom_rows('suit')) then
+                kept={kind='suit',sort='custom',away=true,worn=true}
+            end
             if kept and kept.away and not sort then sort_again() end
             return
         end
         if v==sort_last then return end
         kept=nil -- SB sorted its list: that sort is the one to keep now.
+        if sort_kind=='suit' then pace.suit_sorted=true end
         local was=sort_last
         sort_last=v
         if not sort then learn_label(v) end
@@ -2231,6 +2332,20 @@ function EquipPage.new(o)
         local x,y=pace.pointer()
         local A=RegionList.AT
         return x~=nil and y~=nil and not (x>=A.x and x<A.x+A.w and y>=A.y and y<A.y+A.h)
+    end
+    -- The Colour & options or Shape page is on top: the view turns there too (cam.look; Schizo 12 Dec 2026: a right
+    -- drag over her went back a menu).
+    function pace.look_page()
+        local e=stack[#stack]
+        if not e or e.region or e.grid or framing then return false end
+        local kind=pm.kind and pm.kind()
+        return kind=='outfit' or kind=='shape'
+    end
+    -- The mouse read and right of the page's rows (EquipPage.AT): over her. No mouse read: false.
+    function pace.off_page()
+        local x=pace.pointer()
+        local A=EquipPage.AT.rows
+        return x~=nil and x>A.x+A.w+A.shift
     end
     local function cam_where()
         if framing or region_view() or self.showing_grid() then return nil end
@@ -2381,10 +2496,11 @@ function EquipPage.new(o)
     -- (pace.due_step), the frame after the one that found every asset in wears (go), on the page or list it was asked
     -- on (where). The last Select wins. true: the wear waits. One line a Lua load.
     function pace.where() return stack[#stack] or cur and cur.kind or nil end
-    function pace.cold(fit,go)
+    -- record: studio.warm's, for a weapon.
+    function pace.cold(fit,go,record)
         pace.due=nil
         if not (fit and studio.warm and studio.warmed) or studio.warmed(fit) then return false end
-        pace.due={fit=fit,go=go,where=pace.where()}
+        pace.due={fit=fit,go=go,where=pace.where(),record=record}
         if not pace.cold_said then
             pace.cold_said=true
             log('equip: a Select or a click on a row whose assets are not in memory asks them first, worn at a '..
@@ -2396,7 +2512,7 @@ function EquipPage.new(o)
         local d=pace.due
         if d.where~=pace.where() then pace.due=nil; return end -- Another page or list: no wear.
         if d.ready then pace.due=nil; return d.go() end
-        local fine,done=pcall(studio.warm,d.fit)
+        local fine,done=pcall(studio.warm,d.fit,d.record)
         if not fine or done then d.ready=true end
     end
     -- Select on the region page's row under the cursor (at: a click's row): a piece or None worn, the Shape row
@@ -2405,7 +2521,11 @@ function EquipPage.new(o)
         local row=at or region.selected()
         if not row or row.header then return true end
         pace.due=nil -- The last Select wins.
-        if row.weapon then return pace.weapon_pick(row) end
+        if row.weapon then
+            if not warm and row.id~=o.weapon.worn() and pace.cold(row.id,function() return region_select(row,true) end,
+                studio.warm and {Mesh=o.weapon.mesh(row.id)}) then return true end
+            return pace.weapon_pick(row,warm)
+        end
         if row.action=='shape' then return open(function() pm.open_shape() end) end
         if row.action=='save' then -- Save current look: saved, then its name page over the Presets list.
             local n,why=o.presets.save(nil)
@@ -2826,6 +2946,7 @@ function EquipPage.new(o)
         -- Base-game suit rows (SB's own, our stock row) open the Global colours; custom ones their page; action rows none.
         return (cur.kind=='suit' or Comrades.is(cur.kind)) and (cur.row==nil or cur.row.display or has_options(cur.row))
     end
+    pace.colour,pace.can_colour=colour,can_colour -- For pace.search_word, above them.
     -- Our row or tile under the pad's and keys' cursor: the selection only (a cheap read, every frame).
     -- Measured in game (f_send 0.5 KB a pass on the idle Drone list): with no input for EquipPage.SENSE s the
     -- list keeps its last read of the selection (closet/equip/list.lua selected).
@@ -2935,6 +3056,7 @@ function EquipPage.new(o)
         if word=='menu' then frame_start(); return true end -- The pad's View held: Make preview.
         if word=='select' then return region_select() end
         if word=='tab_left' or word=='tab_right' then return false end -- LB, RB: SB's top tabs, not read here.
+        if word=='sub_left' or word=='sub_right' then return pace.mix_region(word=='sub_left' and -1 or 1) end
         if pace.mix_view() then -- The arrows the category, X the Colour key (the pad's are read in the tick).
             if not pad and (word=='left' or word=='right') then pace.mix_step('cat_'..word) end
             -- Review of b4548f6d6: X in the camera mode opened Colour and dropped the mode; the pad's Square is guarded.
@@ -3206,7 +3328,8 @@ function EquipPage.new(o)
         if self.showing_grid() then return pace.grid_click(button,px,py) end
         if on_region() then
             if button=='right' then
-                if region_view() and off_list() then return true end -- Over EVE: the camera's right drag turns.
+                -- Over EVE: the camera's right drag turns.
+                if (region_view() or custom_only()) and off_list() then return true end
                 return back()
             end
             if button=='left' and region_view() and off_list() then return true end -- Over EVE: the left drag pans.
@@ -3277,7 +3400,7 @@ function EquipPage.new(o)
             return colour()
         end
         if #stack>0 then
-            if button=='right' then return back() end
+            if button=='right' then return pace.look_page() and pace.off_page() or back() end
             if clicks_counted then return true end -- left_clicks presses it (the pass).
             return page_click()
         end
@@ -3616,6 +3739,9 @@ function EquipPage.new(o)
             if inp or bits~=sense.bits or h~=sense.h then sense.at=t end
             sense.bits,sense.h=bits,h
             lap('f_rd_in') -- The native reads apart from SB's list read (f_reads) for the game check.
+            -- Game check (test-all, 9 Dec: f_reads 39 ms at 19:57:35 with no collector said, 15-29 ms with it): the
+            -- first f_reads over 8 ms says its pad levels' share and the heap's change (down: the collector ran), once.
+            local rd0,kb0,pl=clock(),collectgarbage('count'),0
             -- Measured in game (f_focus 0.9 -> 5.8 and f_tile 0.4 -> 4.4 KB a pass after the click that opened the
             -- Hair Salon): a click older than CLICK_FOCUS opens nothing (each use checks that age), so it no longer
             -- keeps every frame a read frame.
@@ -3665,7 +3791,12 @@ function EquipPage.new(o)
             if #stack==0 and listed.v then sense.sb_since=sense.sb_since or t else sense.sb_since=nil end
             -- The camera's pad levels (kept for the pass, closet/reads.lua) read here: f_cam keeps the camera's own
             -- reads.
-            if o.pad_levels and not cam_where() then o.pad_levels() end
+            if o.pad_levels and not cam_where() then local p0=clock(); o.pad_levels(); pl=clock()-p0 end
+            if not EquipPage.reads_said and clock()-rd0>0.008 then
+                EquipPage.reads_said=true
+                log(('equip: f_reads took %.1f ms: pad levels %.1f ms, heap %+.0f KB (down: the collector ran)')
+                    :format((clock()-rd0)*1000,pl*1000,collectgarbage('count')-kb0))
+            end
             lap('f_reads')
             local l=(bits//2)%2 -- L3 [R closet/native.lua M.pad_bits: 2 L3]
             local v=(bits//8)%2 -- Back (View) [R closet/native.lua M.pad_bits: 8 Back]
@@ -3700,10 +3831,17 @@ function EquipPage.new(o)
                 cam_at=t
                 sync(true) -- L3 toggles the mode in cam.tick.
             else
-                cam_at=nil
                 if cam_on then leave() end
-                sticks(false)
-                if cam.keep then cam.keep() end
+                local look=cam.look~=nil and pace.look_page()
+                sticks(look)
+                if look then
+                    local now=clock()
+                    cam.look(cam_at and now-cam_at or 0)
+                    cam_at=now
+                else
+                    cam_at=nil
+                    if cam.keep then cam.keep() end
+                end
                 if l==1 and l3==0 then refused() end
             end
             l3=l
@@ -3743,11 +3881,16 @@ function EquipPage.new(o)
             end
             sense.f=f
             if f~=focus.id then
-                focus={id=f}
-                -- SB's camera stays on its last tile's close-up there (closet/equip/camera.lua's TOP).
-                if f=='presets' and not sb_list_shown() and cam.top_view then cam.top_view()
-                -- Another tile focused, ours or SB's (f nil on the grid): SB's own slot camera there (camera.lua's
-                -- TOP_HOLD released).
+                focus.id=f
+                -- SB's camera stays on its last tile's close-up on a tile of ours (closet/equip/camera.lua's TOP). Each
+                -- one holds her whole body (recording of 13 Dec 2026: back from the Weapons page the hold ended as the
+                -- focus came back here, so SB's close sequence cut to a close-up).
+                if f and not sb_list_shown() and cam.top_view then cam.top_view()
+                -- No focus while the grid settles after a page (st, close_due): our tile takes it back, so the hold
+                -- stays and the next read decides.
+                elseif not f and (st or pace.close_due) then focus.id=false
+                -- SB's tile focused (f nil on the grid) or SB's list: SB's own camera there (camera.lua's TOP_HOLD
+                -- released).
                 elseif (f or #stack==0) and cam.top_view then cam.top_view(false) end
                 -- Focused after a left click that found no button (Slate's focus came after the click's read).
                 if f and clicked and clock()-clicked<=EquipPage.CLICK_FOCUS then
@@ -4130,7 +4273,7 @@ function EquipPage.new(o)
         reselect,asked,release_at=nil,0,-math.huge
         pace.pend,pace.warm,pace.hv,pace.due,pace.mslots=nil,nil,nil,nil,nil
         cam_on,l3,cam_said,cam_at=false,nil,nil,nil
-        sort,sort_last,sort_seen,sort_kind=nil,nil,{},nil
+        sort,sort_last,sort_seen,sort_kind,pace.suit_sorted=nil,nil,{},nil,nil
         pcall(label_show,nil) -- SB's sort label back while it lives.
         if pace.search then pcall(pace.search.clear) end
         texts_at,hint_wait,sb_click,clicks_read,clicked,click_at=nil,nil,nil,false,nil,nil
@@ -4158,6 +4301,13 @@ function EquipPage.new(o)
         buttons.forget()
         local ok,e=pcall(cam.stop) -- SB's lights and carrier back, the mode off.
         if not ok then log('equip: camera stop: '..tostring(e)) end
+        -- Review of PR 65 (F4): our sword copy off the studio, SB's shown again (no page tick runs it now).
+        if o.turntable then
+            local fine,err=pcall(o.turntable.stop)
+            if not fine then log('equip: turntable stop: '..tostring(err)) end
+        end
+        local fine,err=pcall(pace.sword_back)
+        if not fine then log('equip: studio sword: '..tostring(err)) end
         studio.forget()
     end
     -- sbo off: our rows and tiles out of SB's widgets, SB's look back on the studio; one that raises skips nothing.
@@ -4177,6 +4327,8 @@ function EquipPage.new(o)
         if pace.search then pcall(pace.search.stop) end
         local parts={{'hints',hints},{'camera',cam},{'region list',region},{'buttons',buttons},{'list',list},
             {'salon',salon},
+            {'turntable',o.turntable or {stop=function() end}}, -- Our copy off the studio, SB's sword shown again.
+            {'studio sword',{stop=pace.sword_back}},
             {'studio weapon',o.studio_weapon or {stop=function() end}},{'studio',studio}} -- SB's sword back first.
         for _,p in ipairs(parts) do
             local ok,e=pcall(p[2].stop)

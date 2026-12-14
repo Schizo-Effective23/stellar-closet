@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/model_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/model_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -266,6 +266,30 @@ local tests = {
         ok(good, why)
     end,
 
+    -- Game check of 51995e9f (test-all, 9 Dec): each list fill sorted 1111 suits again ('our suit rows listed in 12-17
+    -- ms'). The sorted order is read once a catalogue (Fits.PACKS, Fits.REV, Fits.BY_ID); the rows stay as before.
+    full_rows_sort_once_per_catalogue = function()
+        local all, n = Fits.all, 0
+        Fits.all = function(...) n = n + 1; return all(...) end
+        local good, why = pcall(function()
+            local favs, show = {}, 'all'
+            local m = Model.new({slots = Slots, fits = Fits, installed = function() return true end,
+                presets = {is_fav = function(f) return favs[f] == true end, list = function() return {} end},
+                filter = function() return show end})
+            local first = m.rows('full')
+            same(m.rows('full'), first, 'the same rows again')
+            show, favs[CH27] = 'favourites', true
+            eq(m.rows('full')[2].whole, CH27, 'Favourites: the favourite only')
+            eq(n, 1, 'one read of the catalogue for three listings')
+            Fits.REV = Fits.REV + 1
+            show = 'all'
+            m.rows('full')
+            eq(n, 2, 'a changed catalogue is read again')
+        end)
+        Fits.all = all
+        ok(good, why)
+    end,
+
     -- installed loads the outfit's mesh: a Full row asks it only when its locked state is read, once.
     full_rows_ask_installed_only_when_read = function()
         local asked = {}
@@ -374,6 +398,24 @@ local tests = {
             end
             eq(m.tiles('Chest')[4].unavailable, nil, 'no choices given: none marked')
         end)
+    end,
+    -- The Hex model: over a Base body a sidecar part of its own family is available, one of eve (the family of every
+    -- sidecar no body matched) is not.
+    a_base_body_is_offered_only_parts_built_for_it = function()
+        local function top(family)
+            return {Body = family, Role = 'parts', Pieces = {{Slot = 'Chest', Name = 'Top', Materials = {1}}}}
+        end
+        Fits.use({hb = sidecar_item('hb', {Body = 'horsen', Role = 'body', Base = true, Skin = PF_SKIN}),
+            et = sidecar_item('et', top('eve')), ht = sidecar_item('ht', top('horsen'))})
+        local good, why = pcall(function()
+            local need = {}
+            for _, t in ipairs(new().tiles('Chest', {{fit = 'hb', slots = {'BaseBody'}}})) do
+                if t.fit then need[t.fit] = t.unavailable or 'fits' end
+            end
+            eq(need.et, 'eve') eq(need.ht, 'fits')
+        end)
+        Fits.use(nil)
+        ok(good, why)
     end,
     -- Ruling 18 of the mix and match plan: a piece with OnlyOn is unavailable on another base body, named by the
     -- outfit of the first base body it lists ("Needs body: <base name>"). Ruling 17: the tiles list the pieces of the

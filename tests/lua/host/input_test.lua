@@ -38,7 +38,7 @@ run('input',{
         local WORDS={UP_ARROW='up',DOWN_ARROW='down',LEFT_ARROW='left',RIGHT_ARROW='right',SPACE='select',G='fav',
             RETURN='select',ESCAPE='back',J='cam_left',L='cam_right',I='cam_up',K='cam_down',U='cam_in',O='cam_out',
             C='cam_mode',BACKSPACE='cam_reset',V='light_next',P='picture',PAGE_UP='light_raise',
-            PAGE_DOWN='light_lower',N='preset_save',X='colour',OEM_TWO='search',Z='sub_left',
+            PAGE_DOWN='light_lower',N='preset_save',X='colour',OEM_TWO='search',['SHIFT+SEVEN']='search',Z='sub_left',
             ['SHIFT+U']='light_down',['SHIFT+O']='light_up'}
         for name in pairs(WORDS) do press(name) end
         eq(#page.keys,0,'page hidden: nothing')

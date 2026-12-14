@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/ko.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/ko.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -25,7 +25,7 @@ return {
         partner_arrow='화면 밖 화살표',partner_card='파트너 카드',card_details='카드에 핑과 맵 표시',
         who_can_join='참가 가능 대상',friends_ask='친구는 묻지 않고 참가',
         max_players='플레이어 수',auto_coop_save='코옵 세이브',enemy_hp_scale='적 생명력 (호스트)',
-        enemy_damage_scale="적 피해 (호스트)",enemy_balance_scale='적 균형 (호스트)',kill_credit='내 처치 보상',
+        scaling_online='인원수별 적 강화 (호스트)',enemy_damage_scale="적 피해 (호스트)",enemy_balance_scale='적 균형 (호스트)',kill_credit='내 처치 보상',
         same_place='적 위치 동기화 (실험)',aggro='적의 공격 대상 (호스트)',
         hit_reactions='경직 동기화 (실험)',stagger_resist='경직 저항 (실험)',
         same_spawns='스폰 동기화 (실험)',enemy_extra='추가 적 (호스트)',
@@ -35,11 +35,12 @@ return {
         shared_story='스토리 공유 (실험)',
         revive='친구의 부활 허용',
         cutscene_wait='호스트 컷신 동안 대기',
+        no_pause='메뉴 중에도 월드 진행',
         collide='파트너 충돌',
         follow_host='호스트 따라가기',follow_key='호스트에게 이동',
         photo_pause='포토 모드 일시 정지 (실험)',menu='SBO 메뉴',hangup='전화 끊기',status_overlay='상태 표시줄',race_key='레이스 체크포인트 설치',
         bike='바이크',bike_key='바이크 타기/내리기',bike_pose='탑승 포즈(테스트)',
-        gun_mode='소총 모드',gun_key='소총 꺼내기/넣기',daynight='낮과 밤',weather='날씨',daynight_dark='밤의 어둡기',
+        gun_mode='소총 모드',gun_key='소총 꺼내기/넣기',daynight='낮과 밤',weather='날씨',daynight_dark='밤의 어둡기',drone_light='밤의 드론 조명',
         pause_tab='일시 정지 메뉴의 온라인 탭',
         hide_popups='온라인 중 팝업 숨기기',
         spectate='쓰러지면 친구 관전',
@@ -463,6 +464,7 @@ return {
             no_base='기본 몸 없음',
             -- The Weapons page (closet/equip/page.lua): its title and its first row, SB's own sword.
             weapons_title='무기',blood_edge='Blood Edge',
+            weapon_failed='이 무기를 불러오지 못했습니다. 팩에 파일이 빠져 있을 수 있습니다. 이유는 UE4SS.log에 있습니다.',
             tiles={title='옷장',presets='EVE의 전체 외형을 저장하고 불러옵니다.',head='어떤 몸에서도 EVE의 얼굴, 눈, 피어싱, 액세서리를 바꿉니다.',weapons='EVE의 검을 고릅니다: Blood Edge 또는 설치된 무기 모드.',mix='다른 의상의 파츠를 함께 입습니다. 베타입니다.'},
             hints={search='검색',search_box='의상 검색',sub='카테고리',colour='색상 및 옵션',colour_short='사용자 지정',camera='카메라/조명',pan='이동/높이',light='조명',bright='밝기',reset='초기화',leave='나가기',sort='정렬: %s',
                 zoom='줌',rotate='회전',bright_hold='누른 채 트리거: 밝기',move='조명 이동',
@@ -612,6 +614,7 @@ return {
         refused_busy='다른 화면이 입력을 잡고 있는 동안에는 Survival Protocol 메뉴가 열리지 않습니다.',
         won_title='프로토콜 완료',won_raid='레이드 보스 처치',won_waves='생존한 웨이브',won_seeds='획득한 Beta Seeds',
         won_back='Stellar Blade Online으로 돌아가기',won_go='돌아가기',won_new='상점 신규: %s',
+        won_open='새로 열림',won_opened='Survival Protocol: 티어 %s이(가) 열렸습니다.',won_done='Survival Protocol: 프로토콜 완료.',
         won_timer='%d초 후 Stellar Blade Online으로 돌아갑니다'},
     -- The waiting notice (online/modes/sp/ui/notice.lua): the players and the cap are its two numbers.
     sp={notice={open='SP 호스트 · 참가 가능 (%d/%d)'},start={pair_only='Survival Protocol은 현재 2인 전용입니다'}},
@@ -637,7 +640,11 @@ return {
         now_on='이 세이브의 월드 티어를 켰습니다.',
         now_off='이 세이브의 월드 티어를 껐습니다.',
         title='월드 티어',paid='월드 티어: +%d Beta Seeds, 합계 %d (%s).',
-        cap='월드 티어: 이번 시간의 Beta Seeds 한도에 도달했습니다. 다시 나타난 적은 다음 시간에 다시 지급됩니다.'},
+        cap='월드 티어: 이번 시간의 Beta Seeds 한도에 도달했습니다. 다시 나타난 적은 다음 시간에 다시 지급됩니다.',
+        why_load='맵을 로드하는 동안 대기합니다.',why_net='맵이 네트워크 게임으로 실행되는 동안 대기합니다.',why_zone='이 구역에서는 대기합니다.',
+        why_theater='컷신 중에는 대기합니다.',why_photo='포토 모드에서는 대기합니다.',why_off='이 세이브에서 월드 티어가 꺼져 있습니다.',
+        why_wait='코옵 세션의 호스트를 기다리는 중입니다.',why_host='호스트의 게임에서 월드 티어가 꺼져 있습니다.',why_save='월드 티어는 코옵 세이브에서만 작동합니다.',
+        why_steam='Steam 연결이 아직 준비되지 않았습니다.',why_race='레이스 중에는 월드 티어가 꺼집니다.'},
     raids={near='레이드: 보스가 나타났습니다.',
         paid='레이드 보스 처치: +%d Beta Seeds, 합계 %d.',
         refund='레이드: 이동 비용 환불: +%d Beta Seeds, 합계 %d.',
@@ -646,6 +653,40 @@ return {
         no_raid='레이드 보스 없음',under_way='레이드 진행 중',leave='레이드 나가기',menu='온라인',
         confirm='3초 안에 다시 선택하면 %d Beta Seeds로 이동합니다.',confirm_leave='3초 안에 다시 선택하면 레이드를 나갑니다.',
         locked_why='잠긴 레이드입니다. 먼저 Survival Protocol에서 해당 티어를 클리어하세요.',down_why='이 보스는 %d:%02d 후 돌아옵니다.'},
+    -- The raid zone bosses' titles on SB's boss bar (world/raids/zones/bodies.lua's keys), at raid tier 1 to 6. The SB
+    -- names in them stay in Latin letters, as SB's English writes them.
+    raid_bosses={
+        brute={'무자비한 야수 Brute','천둥주먹 Brute','피의 분노 Brute','공허의 아가리 Brute','신왕 Brute','세계 파괴자 Brute'},
+        abaddon={'역병 날개 Abaddon','폭풍을 부르는 Abaddon','진홍의 전령 Abaddon',
+            '심연의 군주 Abaddon','태양을 삼키는 Abaddon','종말을 부르는 Abaddon'},
+        corrupter={'독가시 Corrupter','서리 송곳니 Corrupter','피를 뽑는 Corrupter',
+            '텅 빈 눈 Corrupter','지고의 Corrupter','오메가 Corrupter'},
+        gigas={'야성의 심장 Gigas','벽력 Gigas','전쟁을 부르는 Gigas','공허의 거신 Gigas','거상왕 Gigas','거신 추락 Gigas'},
+        stalker={'독사 송곳니 Stalker','전율의 칼날 Stalker','붉은 사신 Stalker','그림자 걸음 Stalker','황금 환영 Stalker','망령 복수자 Stalker'},
+        gigas_wl={'황야의 Gigas','모래폭풍 Gigas','피의 뿔 Gigas','공허의 흉터 Gigas','황무지의 왕 Gigas','두개골 분쇄자 Gigas'},
+        stalker_wl={'모래 독사 Stalker','사구 폭풍 Stalker','붉은 사구 Stalker','신기루 Stalker','황금 사구 Stalker','모래폭풍 망령 Stalker'},
+        abaddon_wl={'잿빛 날개 Abaddon','흙먼지 회오리 Abaddon','피의 태양 Abaddon','공허의 사막 Abaddon','태양왕 Abaddon','마지막 새벽 Abaddon'},
+        juggernaut={'이끼 덮인 Juggernaut','빙하 Juggernaut','용암 Juggernaut',
+            '파멸의 Juggernaut','황제 Juggernaut','멈추지 않는 Juggernaut'},
+        corrupter_pack={'사나운 Corrupter 무리','폭풍 연결 Corrupter 쌍','피의 쌍둥이 Corrupter',
+            '악몽의 쌍둥이 Corrupter','황금 쌍둥이 Corrupter','망령 Corrupter 군단'},
+        karakuri={'태엽 감긴 Karakuri','폭풍우 Karakuri','피의 톱니 Karakuri','공허 꼭두각시 Karakuri','쇼군 Karakuri','기계 신 Karakuri'},
+        democrawler={'산성 다리 Democrawler','아크 충전 Democrawler','공성의 진홍 Democrawler',
+            '심연의 Democrawler','패왕 Democrawler','최후의 날 Democrawler'},
+        royal_guards={'가시 맹세 Royal Guards','폭풍 수호 Royal Guards','피의 맹세 Royal Guards',
+            '공허 맹세 Royal Guards','황금 Royal Guards','마지막 맹세 Royal Guards'},
+        tachy={'에메랄드 분노 Tachy','하늘빛 칼끝 Tachy','진홍 칼날 Tachy','공허의 무희 Tachy','칼날의 여왕 Tachy','마지막 칼날 Tachy'},
+        behemoth={'약탈자 Behemoth','눈사태 Behemoth','지옥불 Behemoth','공허에서 태어난 Behemoth','황무지의 신왕 Behemoth','멸종의 Behemoth'},
+        belial={'가시 칼날 Belial','폭풍 강철 Belial','피의 검 Belial','공허의 칼날 Belial','황금 결투가 Belial','대검의 군주 Belial'},
+        raven={'독 날개 Raven','폭풍 날개 Raven','피의 깃털 Raven','심연의 날개 Raven','황금 발키리 Raven','일식 날개 Raven'},
+        elder={'이끼 덮인 Elder Naytiba','얼어붙은 Elder Naytiba','피의 Elder Naytiba',
+            '악몽의 Elder Naytiba','신의 정신 Elder Naytiba','태초의 Elder Naytiba'},
+        unidentified={'가시 낫 Naytiba','폭풍 낫 Naytiba','피의 사신 Naytiba','공허의 낫 Naytiba','황금 구체 Naytiba','미지의 정점 Naytiba'},
+        providence={'이끼 덮인 Providence','폭풍 배열 Providence','진홍 프로토콜 Providence',
+            '공허 엔진 Providence','황금 방주 Providence','심판의 Providence'},
+        mann={'독날 Mann','천둥 망치 Mann','피로 맹세한 Mann','그림자 수호자 Mann','황금 경호원 Mann','마지막 수호자 Mann'},
+        scarlet={'가시의 Scarlet','폭풍 장막 Scarlet','진정한 Scarlet','일식 Scarlet','황금 왕관 Scarlet','피의 달 여제 Scarlet'},
+    },
     -- The SBO sign-in's notices (online/auth/auth.lua): each state of the sign-in, a public session's host
     -- without a valid sign-in, a player refused for want of one. %s in banned: the server's reason (60 bytes at
     -- most) or no_reason.

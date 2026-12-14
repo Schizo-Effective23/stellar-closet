@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/mirror.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/mirror.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -9,7 +9,7 @@
 --   MeshBody <- Mesh (mesh, materials); Mesh_Face_Jali <- Mesh_Face (mesh, materials);
 --   Mesh_Frindge <- SBHair, Mesh_Ponytail <- the first of SBPonytail, SBPonytailShort with a mesh and shown (mesh,
 --   materials, physics asset, AnimClass, visibility; none shown: the studio part hidden).
--- Facts (UE's USkeletalMeshComponent / UPrimitiveComponent calls, the ones StudioBodySync v1.3 makes in game):
+-- Facts (UE's USkeletalMeshComponent / UPrimitiveComponent calls this file makes in game):
 --   SetSkeletalMesh(mesh, true); GetNumMaterials, GetMaterial(i) (nil past a mesh's slots), SetMaterial(i, m) (nil: a
 --   null override, the mesh's own material shows); GetPhysicsAsset or PhysicsAssetOverride, SetPhysicsAsset(p, false);
 --   AnimClass, SetAnimClass(cls) (closet/head/wear.lua calls it too); SetVisibility(b, false); LightingChannels

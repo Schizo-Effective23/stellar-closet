@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/wiring.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/wiring.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -70,7 +70,8 @@ local function per_while(s,read)
         return v
     end
 end
-local game_paused=per_pass(function() return M.kit~=nil and M.kit.paused(true) end)
+-- A game menu held while the world runs (no_pause, kit.menu_held) counts: the pause menu's closet stays.
+local game_paused=per_pass(function() return M.kit~=nil and (M.kit.paused(true) or M.kit.menu_held(true)) end)
 -- Measured in game (dress 0.4 KB a pass idle): the dress, its head part and thumbs ask paused several times a pass;
 -- kit.paused (a pcall closure and the controller) runs once a pass.
 local paused=per_pass(function() return game_paused() and not equip_page() end)
@@ -748,7 +749,8 @@ local RESTORE_WAIT,RESTORE_UUID=1.5,1000000
 -- The dress's mix again asks through it too (what: 'closet mix again'). Each ask of the Lua load takes
 -- a UUID of its own: an action of an earlier call may still wait in a paused world.
 local uuid=RESTORE_UUID
-function look_preload(paths,what,again)
+-- wait: s before the poll gives up (default RESTORE_WAIT).
+function look_preload(paths,what,again,wait)
     if not (Stock.preload and Studio.load_async and Studio.done_loading) then return nil end
     local U=require('core.unreal')
     local pc=U.controller()
@@ -776,7 +778,7 @@ function look_preload(paths,what,again)
             if again and took<RESTORE_WAIT and require('closet.dress').LATE[p] then return false end
             return Studio.late(p,took,find)
         end,
-        clock=os.clock,budget=STOCK_BUDGET,wait=RESTORE_WAIT,log=log})
+        clock=os.clock,budget=STOCK_BUDGET,wait=wait or RESTORE_WAIT,log=log})
 end
 local ready=false -- The catalogue was merged into Fits at least once this Lua load.
 -- The packs alone were merged into Fits (the boot read's 'packs' phase), before the stock: a kept look with no stock
@@ -791,17 +793,32 @@ local keys_left=true -- Key icons of the hints still to preload (closet/equip/hi
 -- context and callback target, polled STOCK_BUDGET s a pass), then held one a pass, each found through object_at's
 -- soft path. No StaticFindObject, no LoadAsset on the game thread. No EVE yet: they wait. One the load did not bring
 -- is left for the first show, which loads it as before.
-local key_step,key_held=nil,false -- This world's async load of the key icons; true once it ended.
+-- Issue 161 (the pad glyphs' table and textures loaded at the first show): then SB's key image table, then the pad
+-- glyphs' PlayStation textures it names, each part asked and held the same way.
+local KEY_PARTS={
+    {what='closet key icons',paths=function() return equip.hints.key_paths() end,
+        hold=function(find) return equip.hints.preload_next(find) end},
+    {what='closet pad glyph table',paths=function() return {require('closet.equip.hints').KEY_IMAGES} end,
+        hold=function() return false end}, -- SB's own table: only read for the paths.
+    {what='closet pad glyphs',paths=function() return equip.hints.pad_paths() end,
+        hold=function(find) return equip.hints.preload_pad(find) end}}
+local key_part=1
+local key_step,key_held=nil,false -- This world's async load of that part; true once it ended.
 local function key_find(p) return (stock_find(p,step_pc)) end
 local function keys_tick()
-    if key_held then return with_pc(equip.hints.preload_next,key_find) end
+    local part=KEY_PARTS[key_part]
+    if key_held then
+        if with_pc(part.hold,key_find) then return true end
+        key_part,key_step,key_held=key_part+1,nil,false
+        return KEY_PARTS[key_part]~=nil
+    end
     if not key_step then
-        key_step=look_preload(equip.hints.key_paths(),'closet key icons')
+        key_step=look_preload(part.paths(),part.what)
         if not key_step then return true end
     end
     local fine,done=pcall(key_step)
     if fine and not done then return true end
-    if not fine then log('closet key icons: the async load stopped ('..tostring(done)..'): held as found') end
+    if not fine then log(part.what..': the async load stopped ('..tostring(done)..'): held as found') end
     key_held=true
     return true
 end
@@ -949,10 +966,37 @@ local function read_pawn()
     local pc=require('core.unreal').controller()
     return pc and require('core.unreal').valid(pc:K2_GetPawn())
 end
+-- Measured in game (issue 115: 'weapon 1170.0' in a 1179 ms pass at a world's start, Dress.usable's LoadAsset of the
+-- kept Red Queen): a mesh of her weapon that is not in memory is asked async through look_preload, once a pawn and
+-- path. True while that load runs (Studio.SLOW_WAIT s at most) and while the mesh is found but not loaded through: a
+-- find gives it before its load ends, when Dress.usable's LoadAsset would end that load on the game thread. A mesh not
+-- in memory after its wait goes to Dress.LATE: a later tick wears it once it is in. No find that can tell or no route
+-- for the load: worn at once, as before.
+local weapon_load -- {pawn, path, step}: the last load asked; step nil once it ended.
+local function weapon_loading(path)
+    local read,pc=pcall(require('core.unreal').controller)
+    if not (read and pc) then return false end
+    local x,told=stock_find(path,pc)
+    if not told then return false end
+    local l=weapon_load
+    if not x and not (l and l.pawn==weapon_pawn and l.path==path) then
+        l={pawn=weapon_pawn,path=path,step=look_preload({path},'closet weapon',nil,Studio.SLOW_WAIT)}
+        weapon_load=l
+    end
+    if l and l.path==path and l.step then
+        local fine,done=pcall(l.step)
+        if not fine then log('closet weapon: the async load stopped ('..tostring(done)..')') end
+        if not fine or done then l.step=nil end
+        if l.step then return true end
+    end
+    local fine,done=pcall(Studio.done_loading,x)
+    return x~=nil and fine and done==false
+end
 local weapon=require('closet.weapon').new({
-    items=function() return M.closet_packs.catalogue() end,usable=Dress.usable,
+    items=function() return M.closet_packs.catalogue() end,usable=Dress.usable,loading=weapon_loading,
     -- The catalogue read: a boot read with no pack list (boot_why) is not, so the kept line waits for the read again.
     ready=function() return (ready or packs_ready) and not boot_why end,
+    unread=function() return M.closet_packs.unread() end,
     pawn=function()
         local read,p=pcall(read_pawn)
         p=read and p or nil
@@ -1131,18 +1175,38 @@ equip=function(M,Ui)
     equip.page_model=pm -- Read by the buttons' grid callback.
     -- The Weapons page's turntable (Schizo 8 Dec 2026): the studio sword turns in front of her, placed from its mesh's
     -- bounds (USkeletalMesh.GetBounds, BlueprintCallable [UE source]) and her body's place.
-    equip.turntable=require('closet.equip.turntable').new({sword=equip.studio_weapon.sword,
+    local Turntable=require('closet.equip.turntable')
+    local function sword_path(c) return require('closet.dress').path_of(c.SkeletalMesh) end
+    local function materials(c,ours)
+        Turntable.materials(c,ours,sword_path(c)==require('closet.weapon').BLOOD_EDGE,equip.log)
+    end
+    equip.turntable=Turntable.new({sword=equip.studio_weapon.sword,
         shot=function() return cam.shot() end,
         body=function()
             local b=cam.body()
             return b and require('core.unreal').value_of(b:K2_GetComponentLocation())
         end,
         bounds=function(m) return require('core.unreal').value_of(m:GetBounds()) end,
+        -- Which copy falls (test-all 9 Dec): its place, its root bone's (a simulated body leaves its component), flags.
         where=function(c)
-            local x=require('core.unreal').value_of(c:K2_GetComponentLocation())
-            return x and {X=x.X,Y=x.Y,Z=x.Z}
+            local U=require('core.unreal')
+            local function read(f) local fine,v=pcall(f); return fine and tostring(v) or '?' end
+            local function at(f)
+                return read(function() local x=U.value_of(f()); return ('%.0f,%.0f,%.0f'):format(x.X,x.Y,x.Z) end)
+            end
+            local line='at %s, root bone at %s, visible %s, hidden in game %s, simulating %s, collision %s, physics %s'
+            return line:format(
+                at(function() return c:K2_GetComponentLocation() end),
+                at(function() return c:GetSocketLocation(c:GetBoneName(0)) end),
+                read(function() return c.bVisible end),read(function() return c.bHiddenInGame end),
+                read(function() return c:IsSimulatingPhysics(FName('None')) end),
+                read(function() return c:GetCollisionEnabled() end),
+                read(function()
+                    local p=U.valid(U.valid(c.SkeletalMesh).PhysicsAsset)
+                    return p and U.text(p:GetFullName()) or 'none'
+                end))
         end,
-        key=function(c) return require('closet.dress').path_of(c.SkeletalMesh) end,
+        key=sword_path,
         -- Ours: a SkeletalMeshComponent on the studio actor (deferred, then FinishAddComponent: attached to its root,
         -- as closet/equip/camera.lua's lights), no collision, no AnimBP (its reference pose: SB's studio sword AnimBP
         -- folded the blade).
@@ -1157,16 +1221,19 @@ equip=function(M,Ui)
             a:FinishAddComponent(ours,false,id)
             pcall(function() ours:SetCollisionEnabled(0) end)
             ours:SetSkeletalMesh(c.SkeletalMesh,true)
-            for i=0,c:GetNumMaterials()-1 do ours:SetMaterial(i,c:GetMaterial(i)) end
+            materials(c,ours)
             return ours
         end,
+        light=Turntable.light,
         dress=function(c,ours)
             ours:SetSkeletalMesh(c.SkeletalMesh,true)
-            for i=0,c:GetNumMaterials()-1 do ours:SetMaterial(i,c:GetMaterial(i)) end
+            materials(c,ours)
         end,
         drop=function(ours)
             if require('core.unreal').valid(ours) then ours:K2_DestroyComponent(ours) end
         end,
+        valid=require('core.unreal').valid,
+        full=function(x) local U=require('core.unreal'); return U.text(x:GetFullName()) end,
         log=equip.log})
     M.closet_equip=require('closet.equip.page').new({search=require('closet.equip.search').new({log=log,
             hint=function() local h=(words().equip or {}).hints; return h and h.search_box or 'Search' end}),

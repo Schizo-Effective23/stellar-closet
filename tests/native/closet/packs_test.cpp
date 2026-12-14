@@ -1,4 +1,4 @@
-// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/packs_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+// Stellar Closet's copy of Stellar Blade Online's tests/native/closet/packs_test.cpp (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 // Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 // SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 // SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -40,6 +40,14 @@ int main() {
   assert(utf8.copies == (Copies{{"~mods\\Tenues d'\u00e9t\u00e9\\robe.dekcns.json", "sbo-cns-pack-1.json"},
                                 {"~mods\\\u670d\u88c5\\b.dekcns.json", "sbo-cns-pack-2.json"}}));
   assert(copy_name(1) == "sbo-cns-pack-1.json" && copy_name(256) == "sbo-cns-pack-256.json");
+  // Sidecars under ~mods follow the packs (closet/packs.lua finds one a Vortex deploy left under an older prefix), in
+  // ASCII only: Lua reads them in place. One outside ~mods: none.
+  const auto sides = pack_list({{"~mods\\BGD-K\\k.closet.json", 618, 2},
+                                {"~mods\\BFU-K\\k.dekcns.json", 782, 1},
+                                {"~mods\\服\\c.Closet.JSON", 1, 1},
+                                {"other\\x.closet.json", 1, 1}});
+  assert(sides.text == "782 1 ~mods\\BFU-K\\k.dekcns.json\n618 2 ~mods\\BGD-K\\k.closet.json\n" &&
+         sides.copies.empty());
   std::vector<PackFile> packs;
   for (size_t k = 0; k <= kMaxCnsPacks; ++k)
     packs.push_back({"~mods/" + std::to_string(1000 + k) + ".dekcns.json", k, k});

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/unreal.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/core/unreal.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -98,15 +98,17 @@ function U.class_at(path,ctx)
     if prove(ctx) then return soft(path),'soft path' end
     return U.valid(StaticFindObject(path)),soft_why and 'walk ('..soft_why..')' or 'walk'
 end
--- The object at an object path (the class for a _C path) while it is in memory with true; nil and nil until
--- class_at's proof is made (no pawn yet). The soft object path once proven (execConv_SoftObjectReferenceToObject
--- 0x14482c540 calls FSoftObjectPath::ResolveObject 0x142b82f40: a name-hash find, never a load), else the walk, as
--- class_at.
+-- The object at an object path (the class for a class's _C path) while it is in memory with true; nil and nil until
+-- class_at's proof is made (no pawn yet). A _C path that names no class in memory is looked up as an object: the name
+-- of a texture may end in _C too (KeyIcon_KeyBoard_C). The soft object path once proven
+-- (execConv_SoftObjectReferenceToObject 0x14482c540 calls FSoftObjectPath::ResolveObject 0x142b82f40: a name-hash find,
+-- never a load), else the walk, as class_at.
 function U.object_at(path,ctx)
     local proven=prove(ctx)
     if proven==nil then return nil,nil end
     if not proven then return U.valid(StaticFindObject(path)),true end
-    if path:sub(-2)=='_C' then return soft(path),true end
+    local class=path:sub(-2)=='_C' and soft(path)
+    if class then return class,true end
     local k=U.find('/Script/Engine.Default__KismetSystemLibrary')
     return U.valid(k:Conv_SoftObjectReferenceToObject(k:Conv_SoftObjPathToSoftObjRef(k:MakeSoftObjectPath(path)))),true
 end
@@ -116,17 +118,68 @@ function U.controller()
     local pc=U.valid(require('UEHelpers').GetPlayerController())
     return pc and pc:IsA(U.find('/Script/Engine.PlayerController')) and pc or nil
 end
+-- UEHelpers.GetPlayerController wrapped (main/boot.lua, this Lua state only; UEHelpers.GetPlayer calls it through the
+-- table). Game check of 8 Dec 2026 (19:03:52, a load from the title): UEHelpers kept its controller while its address
+-- was valid, the address then held another object (CNSToggle's read 'attempt to call a TrivialObject value (method
+-- 'IsInputKeyDown')' at the same frame), GetPlayer gave no pawn for good: core/where.lua saw no world, the HUD and the
+-- closet stayed off until the next load. UEHelpers' answer is used while it is a PlayerController; another object
+-- there: the local PlayerController found by a walk (FindAllOf, 25 to 80 ms: at most once a WALK s while none is
+-- found) and kept while it is one.
+U.WALK=1
+function U.keep_controller(UE,clock)
+    local original=UE.GetPlayerController
+    clock=clock or os.clock
+    local kept,walked_at=nil,nil
+    local function controller(c)
+        c=U.valid(c)
+        if not c then return nil end
+        local ok,yes=pcall(function() return c:IsA(U.find('/Script/Engine.PlayerController'))==true end)
+        return ok and yes and c or nil
+    end
+    local function none() return CreateInvalidObject and CreateInvalidObject() or nil end
+    UE.GetPlayerController=function()
+        if kept then
+            local c=controller(kept)
+            if c then return c end
+            kept=nil
+        end
+        local c=original()
+        if not U.valid(c) or controller(c) then return c end
+        local now=clock()
+        if walked_at and now-walked_at<U.WALK then return none() end
+        walked_at=now
+        U.each(FindAllOf and FindAllOf('PlayerController') or {},function(_,pc)
+            pc=not kept and controller(pc)
+            if pc and select(2,pcall(function() return pc:IsLocalPlayerController()==true end))==true then kept=pc end
+        end)
+        return kept or none()
+    end
+end
 -- The actors of class cls (a class object; name, its short name) in ctx's world, subclasses included, through
 -- UGameplayStatics::GetAllActorsOfClass, which reads the engine's class hash in a fraction of a millisecond, where
 -- FindAllOf walks every object (25 to 80 ms in game, a frozen frame). Proven once a Lua load: the hash must give at
 -- least one PlayerController when FindAllOf gives one (UE4SS fills the out array); until then, and for good if it
--- does not, each call walks with FindAllOf(name) as before. Returns the list and the route ('class hash' or 'walk').
+-- does not, each call walks with FindAllOf(name) as before. Returns the list, the route ('class hash' or 'walk') and,
+-- for the class hash, the seconds of the engine call.
 local hash_ok=nil
+-- The engine leaves out every actor that is gone: GetAllActorsOfClass's exec thunk (0x144773110, build 26123051) lists
+-- with the actor iterator built with flags 5 (0x140f37ab0), whose step (0x140f37bb0) skips a null entry and, for flag
+-- bit 0, any object whose FUObjectItem flags (+8) have bit 29 (pending kill) set. So each element is only unwrapped,
+-- not checked again with U.valid (one more type read and IsValid call per actor). The out table becomes the list: no
+-- second table and no closure a call.
 local function hashed(cls,ctx)
-    local out,list={},{}
+    local out={}
+    local t0=os.clock()
     U.find('/Script/Engine.Default__GameplayStatics'):GetAllActorsOfClass(ctx,cls,out)
-    U.each(out,function(_,a) a=U.valid(a); if a then list[#list+1]=a end end)
-    return list
+    local engine=os.clock()-t0
+    local n,m=0,0
+    for _,a in ipairs(out) do
+        m=m+1
+        a=U.value_of(a)
+        if a~=nil then n=n+1 out[n]=a end
+    end
+    for i=n+1,m do out[i]=nil end
+    return out,engine
 end
 function U.actors_of(cls,name,ctx)
     if hash_ok==nil and ctx then
@@ -140,8 +193,8 @@ function U.actors_of(cls,name,ctx)
         end
     end
     if hash_ok and ctx then
-        local ok,list=pcall(hashed,cls,ctx)
-        if ok then return list,'class hash' end
+        local ok,list,engine=pcall(hashed,cls,ctx)
+        if ok then return list,'class hash',engine end
     end
     local list={}
     U.each(FindAllOf and FindAllOf(name) or {},function(_,a) a=U.valid(a); if a then list[#list+1]=a end end)

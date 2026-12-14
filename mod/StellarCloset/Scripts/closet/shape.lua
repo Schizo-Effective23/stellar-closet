@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/shape.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/shape.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -190,7 +190,10 @@ function Shape.new(o)
                     end
                     local alias_of=values[name] and role and i>1 and of_family(part) and base.MorphAlias or {}
                     for _,alias in ipairs(alias_of[name] or {}) do
-                        if has[i][alias] then want[i..':'..alias]={c=part.c,name=alias,v=values[name]} end
+                        -- mesh: lost() keys its strikes on it, as has[] reads driven (review of PR 65).
+                        if has[i][alias] then
+                            want[i..':'..alias]={c=part.c,name=alias,v=values[name],mesh=part.mesh}
+                        end
                     end
                 end
             end

@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/ja.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/text/ja.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -25,7 +25,7 @@ return {
         partner_arrow='画面外の矢印',partner_card='パートナーカード',card_details='カードにPingとマップを表示',
         who_can_join='参加できる人',friends_ask='フレンドは確認なしで参加',
         max_players='プレイヤー数',auto_coop_save='協力プレイ用セーブ',enemy_hp_scale='敵のHP（ホスト設定）',
-        enemy_damage_scale="敵のダメージ（ホスト設定）",enemy_balance_scale='敵のバランス（ホスト設定）',kill_credit='自分の撃破報酬',
+        scaling_online='人数で敵を強化（ホスト設定）',enemy_damage_scale="敵のダメージ（ホスト設定）",enemy_balance_scale='敵のバランス（ホスト設定）',kill_credit='自分の撃破報酬',
         same_place='敵の位置同期（実験的）',aggro='敵の攻撃対象（ホスト設定）',
         hit_reactions='怯み同期（実験的）',stagger_resist='怯み耐性（実験的）',
         same_spawns='敵配置の同期（実験的）',enemy_extra='追加の敵（ホスト設定）',
@@ -35,12 +35,13 @@ return {
         shared_story='ストーリー共有（実験的）',
         revive='パートナーによる蘇生',
         cutscene_wait='ホストのイベントシーンを待つ',
+        no_pause='メニュー中も世界を止めない',
         collide='パートナーの当たり判定',
         follow_host='ホストに合流',follow_key='ホストのもとへ移動',
         photo_pause='フォトモードの一時停止（実験的）',menu='SBOメニュー',hangup='電話を切る',status_overlay='ステータス表示',
         race_key='レースのチェックポイント設置',
         bike='バイク',bike_key='バイクに乗る・降りる',bike_pose='乗車ポーズ（テスト）',
-        gun_mode='ライフルモード',gun_key='ライフルを構える・しまう',daynight='昼と夜',weather='天候',daynight_dark='夜の暗さ',
+        gun_mode='ライフルモード',gun_key='ライフルを構える・しまう',daynight='昼と夜',weather='天候',daynight_dark='夜の暗さ',drone_light='夜のドローンライト',
         pause_tab='ポーズメニューのオンラインタブ',
         hide_popups='オンライン中はポップアップを非表示',
         spectate='倒れたら仲間を観戦',
@@ -463,6 +464,7 @@ return {
             no_base='基本ボディなし',
             -- The Weapons page (closet/equip/page.lua): its title and its first row, SB's own sword.
             weapons_title='武器',blood_edge='Blood Edge',
+            weapon_failed='この武器は読み込めませんでした。パックのファイルが足りない可能性があります。理由は UE4SS.log にあります。',
             tiles={title='ワードローブ',presets='EVEの見た目全体を保存・読み込みします。',head='どのボディでもEVEの顔、目、ピアス、アクセサリーを変更します。',weapons='EVEの剣を選びます：Blood Edgeまたはインストール済みの武器MOD。',mix='別々の衣装のパーツを組み合わせます。ベータ版です。'},
             hints={search='検索',search_box='衣装を検索',sub='カテゴリー',colour='カラーとオプション',colour_short='カスタマイズ',camera='カメラ/ライティング',pan='移動/高さ',light='ライト',bright='明るさ',reset='リセット',leave='終了',sort='並び替え: %s',
                 zoom='ズーム',rotate='回転',bright_hold='長押し＋トリガー：明るさ',move='ライト移動',
@@ -610,6 +612,7 @@ return {
         refused_busy='別の画面が入力を使用中はSurvival Protocolメニューを開けません。',
         won_title='プロトコル完了',won_raid='レイドボス撃破',won_waves='生き残ったウェーブ',won_seeds='獲得したBeta Seeds',
         won_back='Stellar Blade Onlineに戻る',won_go='戻る',won_new='ショップに新登場：%s',
+        won_open='新たに解放',won_opened='Survival Protocol：ティア「%s」が解放されました。',won_done='Survival Protocol：プロトコル完了。',
         won_timer='%d秒後にStellar Blade Onlineに戻ります'},
     -- The waiting notice (online/modes/sp/ui/notice.lua): the players and the cap are its two numbers.
     sp={notice={open='SPホスト · 参加受付中 (%d/%d)'},start={pair_only='Survival Protocolは現在2人プレイのみです'}},
@@ -634,7 +637,11 @@ return {
         now_on='このセーブのワールドティアをオンにしました。',
         now_off='このセーブのワールドティアをオフにしました。',
         title='ワールドティア',paid='ワールドティア：+%d Beta Seeds、合計%d（%s）。',
-        cap='ワールドティア：この1時間のBeta Seeds上限に達した。再出現した敵は次の1時間にまた支払われる。'},
+        cap='ワールドティア：この1時間のBeta Seeds上限に達した。再出現した敵は次の1時間にまた支払われる。',
+        why_load='マップのロード中は保留されます。',why_net='マップがネットワークゲームとして動作中は保留されます。',why_zone='このエリアでは保留されます。',
+        why_theater='ムービー中は保留されます。',why_photo='フォトモード中は保留されます。',why_off='このセーブではワールドティアがオフです。',
+        why_wait='協力プレイセッションのホストを待っています。',why_host='ホストのゲームでワールドティアがオフです。',why_save='ワールドティアは協力プレイ用セーブでのみ使えます。',
+        why_steam='Steam接続の準備がまだできていません。',why_race='レース中はワールドティアがオフになります。'},
     raids={near='レイド：ボスが現れました。',
         paid='レイドボス撃破：+%d Beta Seeds、合計%d。',
         refund='レイド：移動の代金を返金：+%d Beta Seeds、合計%d。',
@@ -643,6 +650,37 @@ return {
         no_raid='レイドボスがいない',under_way='レイド中',leave='レイドをやめる',menu='オンライン',
         confirm='3秒以内に再選択で%d Beta Seedsで移動します。',confirm_leave='3秒以内に再選択でレイドをやめます。',
         locked_why='このレイドはロック中：先にSurvival Protocolでそのティアをクリア。',down_why='このボスは%d:%02d後に復活。'},
+    -- The raid zone bosses' titles on SB's boss bar (world/raids/zones/bodies.lua's keys), at raid tier 1 to 6. The SB
+    -- names in them stay in Latin letters, as SB's English writes them.
+    raid_bosses={
+        brute={'容赦なき蛮獣Brute','雷拳のBrute','血怒のBrute','虚無の顎Brute','神王Brute','世界砕きのBrute'},
+        abaddon={'疫翼のAbaddon','嵐を呼ぶAbaddon','紅の使者Abaddon','深淵の王Abaddon','太陽喰らいのAbaddon','終焉をもたらすAbaddon'},
+        corrupter={'毒棘のCorrupter','凍牙のCorrupter','血抜きのCorrupter','虚ろな眼のCorrupter','至高のCorrupter','オメガCorrupter'},
+        gigas={'野性の心のGigas','雷鳴のGigas','戦を呼ぶGigas','虚無の巨神Gigas','巨像王Gigas','巨神墜としのGigas'},
+        stalker={'蛇牙のStalker','戦慄刃のStalker','赤き死神Stalker','影歩きのStalker','黄金の幻影Stalker','亡霊の復讐者Stalker'},
+        gigas_wl={'荒野のGigas','砂嵐のGigas','血角のGigas','虚無傷のGigas','荒地の王Gigas','頭蓋砕きのGigas'},
+        stalker_wl={'砂蛇のStalker','砂丘嵐のStalker','赤き砂丘のStalker','蜃気楼のStalker','黄金砂丘のStalker','砂嵐の亡霊Stalker'},
+        abaddon_wl={'灰翼のAbaddon','砂塵旋風のAbaddon','血の太陽Abaddon','虚無砂漠のAbaddon','太陽王Abaddon','最後の夜明けAbaddon'},
+        juggernaut={'苔むすJuggernaut','氷河のJuggernaut','溶岩のJuggernaut','破滅のJuggernaut','皇帝Juggernaut','止まらぬJuggernaut'},
+        corrupter_pack={'獰猛なCorrupterの群れ','嵐結びのCorrupterペア','血の双子Corrupter',
+            '悪夢の双子Corrupter','黄金の双子Corrupter','亡霊Corrupter軍団'},
+        karakuri={'ゼンマイ仕掛けのKarakuri','大嵐のKarakuri','血歯車のKarakuri','虚無人形のKarakuri','将軍Karakuri','機械仕掛けの神Karakuri'},
+        democrawler={'酸脚のDemocrawler','アーク帯電Democrawler','攻城紅のDemocrawler',
+            '深淵のDemocrawler','覇王Democrawler','終末のDemocrawler'},
+        royal_guards={'茨誓いのRoyal Guards','嵐守りのRoyal Guards','血誓いのRoyal Guards',
+            '虚無誓いのRoyal Guards','黄金のRoyal Guards','最後の誓いのRoyal Guards'},
+        tachy={'翠玉の怒りTachy','蒼刃のTachy','紅刃のTachy','虚無の舞姫Tachy','刃の女王Tachy','最後の刃Tachy'},
+        behemoth={'蹂躙のBehemoth','雪崩のBehemoth','獄炎のBehemoth','虚無より生まれしBehemoth','荒地の神王Behemoth','絶滅のBehemoth'},
+        belial={'茨刃のBelial','嵐鋼のBelial','血剣のBelial','虚無刃のBelial','黄金の決闘者Belial','大剣の覇者Belial'},
+        raven={'毒翼のRaven','嵐翼のRaven','血羽のRaven','深淵翼のRaven','黄金の戦乙女Raven','蝕翼のRaven'},
+        elder={'苔むすElder Naytiba','凍てつくElder Naytiba','血のElder Naytiba',
+            '悪夢のElder Naytiba','神智のElder Naytiba','原初のElder Naytiba'},
+        unidentified={'茨鎌のNaytiba','嵐鎌のNaytiba','血の死神Naytiba','虚無鎌のNaytiba','黄金球のNaytiba','未知の頂点Naytiba'},
+        providence={'苔むすProvidence','嵐陣のProvidence','紅のプロトコルProvidence',
+            '虚無機関のProvidence','黄金の方舟Providence','審判のProvidence'},
+        mann={'毒刃のMann','雷槌のMann','血誓いのMann','影の守護者Mann','黄金の護衛Mann','最後の守護者Mann'},
+        scarlet={'茨のScarlet','嵐纏いのScarlet','真なるScarlet','日蝕のScarlet','金冠のScarlet','血月の女帝Scarlet'},
+    },
     -- The SBO sign-in's notices (online/auth/auth.lua): each state of the sign-in, a public session's host
     -- without a valid sign-in, a player refused for want of one. %s in banned: the server's reason (60 bytes at
     -- most) or no_reason.

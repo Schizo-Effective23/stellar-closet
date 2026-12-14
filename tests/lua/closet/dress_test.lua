@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/dress_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/dress_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -65,6 +65,16 @@ local function component(path, owner)
     function c:SetCollisionEnabled(n) self.collision = n end
     function c:K2_AttachToComponent(parent) self.parent = parent end
     function c:SetMasterPoseComponent(leader) self.leader = leader end
+    -- The engine's defaults on a new component; SetLightingChannels sets channels 0 to 2 only.
+    c.LightingChannels = {bChannel0 = true, bChannel1 = false, bChannel2 = false, bChannel3 = false}
+    c.CastShadow, c.bRenderCustomDepth, c.CustomDepthStencilValue = true, false, 0
+    function c:SetLightingChannels(a, b, d)
+        local l = self.LightingChannels
+        l.bChannel0, l.bChannel1, l.bChannel2 = a, b, d
+    end
+    function c:SetCastShadow(x) self.CastShadow = x end
+    function c:SetRenderCustomDepth(x) self.bRenderCustomDepth = x end
+    function c:SetCustomDepthStencilValue(x) self.CustomDepthStencilValue = x end
     function c:SetHiddenInGame(h) self.hidden_in_game = h end
     function c:K2_DestroyComponent() self.alive = false; self.owner:forget(self) end
     return c
@@ -288,6 +298,56 @@ local function held(c)
 end
 
 local tests = {
+    -- Game check 9 Dec 2026 (19:58:27): "Repacked _Black Kunoichi - skimpier" (a CNSRepacked mesh) showed no textures,
+    -- and nothing offline explains it: its pak's mesh, instances and textures resolve to each other, on SB's master
+    -- MA_CH_P_EVE_16. A repacked body's slots, their parent chains and textures are said once a Lua load at its wear.
+    a_repacked_body_says_its_materials_once = function()
+        with_packs(function(w)
+            local Fits = require('closet.fits')
+            local RP = '/Game/CNSRepacked/99/Art/Character/PC/CH_P_EVE_16/CH_P_EVE_16.CH_P_EVE_16'
+            local m = mesh(RP, 2)
+            local master = obj('/Game/Art/Character/PC/CH_P_EVE_16/Materials/MA_CH_P_EVE_16.MA_CH_P_EVE_16')
+            local tex = obj('/Game/CNSRepacked/99/Textures/CH_EVE_Cos_16_01_A.CH_EVE_Cos_16_01_A')
+            m.Materials[1].MaterialInterface = obj('/Game/CNSRepacked/99/Materials/MI_Suit.MI_Suit', {Parent = master,
+                TextureParameterValues = {{ParameterInfo = {Name = 'Basecolor'}, ParameterValue = tex},
+                    {ParameterInfo = {Name = 'Normal'}, ParameterValue = nil}}})
+            w.assets[RP] = m
+            local item = pack_item('rp', RP)
+            item.Variants[1].HiddenMats = {}
+            Fits.use({rp = item, ['p.suit'] = pack_item('p.suit')})
+            assert(w.d.wear({{fit = 'rp'}}))
+            local said = {}
+            for _, line in ipairs(w.log) do if line:find('materials of', 1, true) then said[#said + 1] = line end end
+            eq(#said, 1, 'one line')
+            local line = said[1] or ''
+            ok(line:find(RP, 1, true), 'names the mesh: ' .. line)
+            ok(line:find('0 /Game/CNSRepacked/99/Materials/MI_Suit.MI_Suit < ' .. master.path ..
+                ' [Basecolor=' .. tex.path .. ', Normal=none]', 1, true), 'slot 0, its parent and textures: ' .. line)
+            ok(line:find('1 ' .. RP .. ':M1', 1, true), 'slot 1: ' .. line)
+            assert(w.d.off())
+            assert(w.d.wear({{fit = 'rp'}}))
+            local again = 0
+            for _, l in ipairs(w.log) do if l:find('materials of', 1, true) then again = again + 1 end end
+            eq(again, 1, 'said once a Lua load')
+            assert(w.d.wear({{fit = 'p.suit'}}))
+            for _, l in ipairs(w.log) do ok(not l:find('materials of ' .. PV1, 1, true), 'not for a mesh not repacked') end
+        end)
+    end,
+    -- With its sidecar the Kunoichi wears as eve plus pieces: a repacked mesh worn as an added part says its slots too.
+    a_repacked_added_part_says_its_materials_once = function()
+        with_packs(function(w)
+            local Fits = require('closet.fits')
+            local RP = '/Game/CNSRepacked/98/Art/Character/PC/CH_P_EVE_16/CH_P_EVE_16.CH_P_EVE_16'
+            w.assets[RP] = mesh(RP, 2)
+            local item = pack_item('rp2', RP)
+            item.Variants[1].HiddenMats = {}
+            Fits.use({rp2 = item, ['p.suit'] = pack_item('p.suit')})
+            assert(w.d.wear({{fit = 'p.suit'}, {fit = 'rp2'}}))
+            local said = 0
+            for _, l in ipairs(w.log) do if l:find('materials of ' .. RP, 1, true) then said = said + 1 end end
+            eq(said, 1, 'the added part says its materials once')
+        end)
+    end,
     -- Measured in game (the studio dress's wear 81 ms, body 75: a synchronous LoadAsset of the studio's own suit,
     -- out of memory after the Hair Salon): her own body mesh is looked up only for a hairpin that needs it, never for
     -- a dress with no pin (the studio's) nor for a body with the pin's socket.
@@ -1091,6 +1151,40 @@ local tests = {
         Fits.use(nil) Fits.DROPPED = {}
         ok(good, why)
     end,
+    -- Review of PR 65: Fits.use (closet rescan, the boot read's merge) makes the fit again from its item. The split
+    -- was made in place once per fit id, so the next wear showed skin slot 0 alone.
+    a_skin_split_outlives_a_rescan = function()
+        local Fits = require('closet.fits')
+        local w = world()
+        local named = mesh(PF .. 'sb', 4)
+        for i, n in ipairs({'Skin', 'Heels', 'Skin_9007', 'Skin_9008'}) do named.Materials[i].MaterialSlotName = n end
+        w.assets[PF .. 'sb'] = named
+        local function catalogue()
+            return {sb = sidecar_item('sb', {Body = 'eve', Role = 'body', Base = true,
+                Skin = {[0] = {'TorsoUpper', 'Thigh', 'Calf'}}, Hide = {0},
+                Expect = {Sections = 2, Materials = {'Skin', 'Heels'}},
+                Pieces = {{Slot = 'Shoes', Name = 'Heels', Materials = {1}}}})}
+        end
+        Fits.use(catalogue())
+        local good, why = pcall(function()
+            local rev = Fits.REV
+            ok(w.d.wear({{fit = 'sb', slots = {'BaseBody'}}}))
+            ok(Fits.REV > rev, 'the split bumps Fits.REV')
+            local function shown()
+                local t = {}
+                for k in pairs(w.d.plan().body.show or {}) do t[#t + 1] = k end
+                table.sort(t)
+                return table.concat(t, ',')
+            end
+            local before = shown()
+            Fits.use(catalogue()) -- closet rescan
+            ok(w.d.wear({{fit = 'sb', slots = {'BaseBody'}}}))
+            same(Fits.pinned('sb').Skin, {[0] = {'TorsoUpper'}, [2] = {'Thigh'}, [3] = {'Calf'}}, 'split again')
+            eq(shown(), before, 'the same sections shown after the rescan')
+        end)
+        Fits.use(nil) Fits.DROPPED = {}
+        ok(good, why)
+    end,
     a_base_body_wears_parts_of_its_family = function()
         with_peakform(function()
             local Dress = require('closet.dress')
@@ -1280,6 +1374,32 @@ local tests = {
         same(Dress.parse({'pf:BaseBody,NippleL.hoops', 'bq:Cape.static'}),
             {{fit = 'pf', slots = {'BaseBody', 'NippleL.hoops'}}, {fit = 'bq', slots = {'Cape.static'}}})
     end,
+    -- Review of PR 65: closet/cns_import.lua lets a sidecar Key hold '_' and '-'. Its word was worn in the session,
+    -- then refused by parse at the next load, which dropped the whole kept look.
+    a_key_with_underscore_or_dash_survives_a_restore = function()
+        local Fits = require('closet.fits')
+        local Dress = require('closet.dress')
+        same(Dress.parse({'P:NippleL.left_ring,Cape.long-cape'}),
+            {{fit = 'P', slots = {'NippleL.left_ring', 'Cape.long-cape'}}})
+        local w = world()
+        w.assets[PF .. 'kp'] = mesh(PF .. 'kp', 4)
+        Fits.use({kp = sidecar_item('kp', {Body = 'eve', Role = 'parts', Pieces = {
+            {Slot = 'Cape', Key = 'long_cape', Name = 'Long cape', Materials = {1}},
+            {Slot = 'Cape', Key = 'short-cape', Name = 'Short cape', Materials = {2}}}})})
+        local good, why = pcall(function()
+            assert(w.d.wear({{fit = 'kp', slots = {'Cape.long_cape'}}}))
+            local line = w.file
+            eq(fields(line)[5], 'kp:Cape.long_cape')
+            local w2 = world()
+            w2.assets[PF .. 'kp'] = mesh(PF .. 'kp', 4)
+            w2.file = line
+            w2.d.tick()
+            ok(logged(w2, 'restore from sbo-closet.txt: worn again'), table.concat(w2.log, '\n'))
+            eq(w2.file, line, 'the kept look stays')
+        end)
+        Fits.use(nil)
+        ok(good, why)
+    end,
     words_are_the_inverse_of_parse = function()
         local Dress = require('closet.dress')
         for _, line in ipairs({'AiK_CH27_14595:Chest,Legs AiK_CH46_xSH_14462',
@@ -1336,6 +1456,28 @@ local tests = {
         assert(w.d.wear({{fit = 'AiK_CH27_14595', slots = {'Chest'}}, {fit = 'AiK_CH46_xSH_14462',
             slots = {'Shoes'}}}))
         eq(fields(w.file)[5], 'AiK_CH27_14595:Chest AiK_CH46_xSH_14462:Shoes')
+    end,
+    -- Game test of 2026-12-13: pieces of a second outfit drew black in the menu, on the engine's default channel.
+    an_added_mesh_is_lit_as_her_body = function()
+        local w = world()
+        w.eve.Mesh.LightingChannels = {bChannel0 = true, bChannel1 = true, bChannel2 = false, bChannel3 = true}
+        assert(w.d.wear({{fit = 'AiK_CH27_14595', slots = {'Chest'}}, {fit = 'AiK_CH46_xSH_14462',
+            slots = {'Shoes'}}}))
+        local l = w.eve.comps[2].LightingChannels
+        ok(l.bChannel0 and l.bChannel1 and not l.bChannel2 and l.bChannel3, "the body's channels 0, 1 and 3")
+    end,
+    a_raise_of_the_lighting_never_stops_the_wear = function()
+        local w = world()
+        w.eve.Mesh.CustomDepthStencilValue = {} -- Not a number: 0.
+        local add = w.eve.AddComponentByClass
+        w.eve.AddComponentByClass = function(...)
+            local c = add(...)
+            c.SetLightingChannels = function() error('no light') end
+            return c
+        end
+        ok(w.d.wear({{fit = 'AiK_CH27_14595', slots = {'Chest'}}, {fit = 'AiK_CH46_xSH_14462', slots = {'Shoes'}}}))
+        eq(#w.eve.comps, 2, 'the mesh is on')
+        eq(count_of(w, 'no light'), 1, 'the failure is logged')
     end,
     wear_then_off = function()
         local w = world()
@@ -1517,6 +1659,8 @@ local tests = {
         frame = frame + 5
         w.now = w.now + 0.01
         ok(not w.d.wanted(KS), 'its own mesh is not wanted')
+        -- Review of PR 65: the hook gives the engine's spelling, which differs by letter case for 20 packs.
+        ok(not w.d.wanted((KS:gsub('NRS$', 'nrs'))), 'its own mesh in the engine\'s spelling is not wanted')
         ok(w.d.wanted(OWN), 'another mesh is')
         w.eve.Mesh:SetSkeletalMesh(w.assets[OWN])
         w.d.outside()
@@ -2034,6 +2178,22 @@ local tests = {
         w3.d.tick()
         eq(w3.eve.Mesh.SkeletalMesh.path, OWN, "SB's own look kept")
         eq(w3.file, nil) eq(w3.guarded, nil) ok(logged(w3, 'never held'))
+    end,
+    -- Review of PR 65: a game closed while the restore waits for the packs (or the stock, or its preload) never put a
+    -- piece on: no guard, so the next launch wears the look.
+    a_restore_still_waiting_writes_no_guard = function()
+        local w = world()
+        assert(w.d.wear({{fit = 'AiK_CH46_xSH_14462'}}))
+        local w2 = world()
+        w2.file = w.file
+        w2.packs = function() return false end -- The pack catalogue still read in steps.
+        for _ = 1, 3 do w2.now = w2.now + 1 w2.d.tick() end
+        eq(w2.eve.Mesh.SkeletalMesh.path, OWN, 'nothing worn yet')
+        eq(w2.guarded, nil, 'no guard while it waits')
+        local w3 = world() -- The next launch.
+        w3.file, w3.guarded = w2.file, w2.guarded
+        w3.d.tick()
+        eq(w3.eve.Mesh.SkeletalMesh.path, KS, 'worn again') ok(not logged(w3, 'never held'))
     end,
     a_restored_look_that_holds_drops_its_guard = function()
         local w = world()
@@ -2746,6 +2906,37 @@ local tests = {
             for _ = 1, 6 do w.now = w.now + 1 d2.tick() end
             same(h2.worn[#h2.worn], {{fit = 'h.hair', slot = 'Hair'}}, 'the hair worn')
             w.Dress.RETRY = retry
+        end)
+    end,
+    -- Review of PR 65: a hair whose pak is gone (its .dekcns.json still listed) stays in Dress.LATE for good. The
+    -- restore restarted every 1.5 s and its crash guard never went. It is waited for Dress.RETRIES restarts, then left
+    -- out: the rest stays worn, the guard goes.
+    a_head_piece_that_never_loads_is_left_out_after_its_restarts = function()
+        with_head(function(w, h, d)
+            assert(d.wear({{fit = 'p.suit'}, {fit = 'h.hair'}}))
+            w.assets[HAIR] = nil
+            w.Dress.late(HAIR, 1)
+            local retry = w.Dress.RETRY
+            w.Dress.RETRY = 0
+            local h2 = fake_head()
+            local d2 = w.Dress.new({log = function(m) w.log[#w.log + 1] = m end, store = w.store, guard = w.guard,
+                clock = function() return w.now end, head = h2,
+                packs = function() return true end})
+            w.eve.Mesh:SetSkeletalMesh(w.assets[OWN_MESH] or w.eve.Mesh.SkeletalMesh)
+            d2.tick()
+            local applied = d2.applied()
+            for _ = 1, 120 do w.now = w.now + 0.5 d2.tick() end
+            local restarts = 0
+            for _, l in ipairs(w.log) do
+                if l:find('the kept look worn', 1, true) then restarts = restarts + 1 end
+            end
+            w.Dress.RETRY = retry
+            eq(restarts, w.Dress.RETRIES, 'restarted Dress.RETRIES times, not for good')
+            ok(d2.applied() - applied <= w.Dress.RETRIES, 'worn again at most once a restart')
+            ok(logged(w, 'restore: h.hair is still not in after ' .. w.Dress.RETRIES .. ' restarts, left out'))
+            eq(w.eve.Mesh.SkeletalMesh.path, PV1, 'the suit stays worn')
+            eq(fields(w.file)[5], 'p.suit', 'the file keeps the suit alone')
+            eq(w.guarded, nil, 'the crash guard went once the look held')
         end)
     end,
     -- Review: a look whose every piece still loads (or waits for the stock) is tried again each second before the

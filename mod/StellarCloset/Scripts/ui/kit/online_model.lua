@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/kit/online_model.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/ui/kit/online_model.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -47,10 +47,10 @@ M.CATEGORIES={
     category('world',BOTH,
         -- Same place, same spawns and bosses: what shared enemies share.
         section('sharing',opt('shared_enemies'),opt('same_place'),opt('same_spawns'),opt('bosses'),
-            opt('shared_quests'),opt('shared_world'),opt('shared_story'),opt('cutscene_wait')),
+            opt('shared_quests'),opt('shared_world'),opt('shared_story'),opt('cutscene_wait'),opt('no_pause')),
         section('travel',opt('follow_host'))),
     category('combat',BOTH,
-        section('difficulty',opt('enemy_hp_scale'),opt('enemy_balance_scale'),opt('enemy_damage_scale'),opt('boss_hp_scale'),
+        section('difficulty',opt('scaling_online'),opt('enemy_hp_scale'),opt('enemy_balance_scale'),opt('enemy_damage_scale'),opt('boss_hp_scale'),
             opt('enemy_extra')),
         section('rules',opt('aggro'),opt('boss_finish'),opt('kill_credit'),opt('hit_reactions'),
             opt('stagger_resist'),opt('revive'),opt('spectate'))),
@@ -66,7 +66,7 @@ M.CATEGORIES={
         section('interface',opt('status_overlay'),opt('ui_scale'),opt('ui_language'),opt('ui_sounds'),
             opt('pause_tab'),opt('hide_popups')),
         section('names',opt('name_tag')),
-        section('sky',opt('daynight'),opt('weather'),opt('daynight_dark'))),
+        section('sky',opt('daynight'),opt('weather'),opt('daynight_dark'),opt('drone_light'))),
     category('others',BOTH,
         section('look',opt('partner_bar'),opt('partner_arrow'),opt('partner_card'),opt('card_details'),
             opt('cloth'),opt('dyes'),opt('effects'),opt('drone'),opt('faces')),

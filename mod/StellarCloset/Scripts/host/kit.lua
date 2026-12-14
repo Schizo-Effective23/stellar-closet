@@ -51,6 +51,8 @@ function Kit.new(o)
         end)
         return ok and paused==true
     end
+    -- SBO's menu held while the world runs on (its no_pause in a Coop session): never here, SB's menus always pause.
+    function self.menu_held() return false end
     -- The game's text culture ('fr-FR'...; ui/text.lua picks the words), or the last one read, or nil.
     local culture_seen
     function self.language()

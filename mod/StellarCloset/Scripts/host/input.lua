@@ -6,7 +6,7 @@
 -- M.closet_equip), SBO's binds with every branch for SBO's other screens cut. While the page shows
 -- (M.closet_equip.shown, read off the game thread), on the game thread: the arrows as up, down, left and right, Space
 -- and Enter as select (enter while its search box types), G as fav, Esc as back, F as refresh in the Hair Salon or on
--- a region page with a sort, Z (W on AZERTY) as sub_left, / as search, a left or right click to its click. W, A, S, D
+-- a region page with a sort, Z (W on AZERTY) as sub_left, / or Shift+7 as search, a left or right click to its click. W, A, S, D
 -- and Q never go to it otherwise (they may be SB's keys there). The studio camera's keys (J, L, I, K, U, O, C,
 -- Backspace, V, Shift+U, Shift+O, P, Page Up, Page Down, N, X) go to it only while it shows. A key
 -- callback runs on UE4SS's key thread: it only hands the press to the game thread. No key opens anything: players
@@ -29,14 +29,17 @@ end)
 -- The navigation keys the Equipment page takes, each with its word there. Its favourite is G, SB's own Favorite key;
 -- F is SB's sort key on the Nano Suit list and stays SB's there. In the Hair Salon F is Colour & options (the same
 -- UI_FaceButton_Top action as Y on a pad), on a region page with a sort its Default and Favorites sort. Z steps Mix and
--- Match's region back (C steps it on); on an AZERTY keyboard W, the same place. Q and E are SB's own top tabs.
+-- Match's region back, wrapping (no key steps it on; a pad's LT and RT step both ways); on an AZERTY keyboard W, the
+-- same place. Q and E are SB's own top tabs. kit.azerty() may read the game's language: asked on the game thread only.
 for _,nav in ipairs({{'UP_ARROW','up'},{'DOWN_ARROW','down'},{'LEFT_ARROW','left'},{'RIGHT_ARROW','right'},
         {'SPACE','select'},{'G','fav'},{'Z','sub_left',false},{'W','sub_left',true}}) do
     bind(nav[1],nil,function()
-        if not M.closet_equip.shown() or nav[3]~=nil and M.kit.azerty()~=nav[3] then return end
+        if not M.closet_equip.shown() then return end
         -- In the Hair Salon the arrows move SB's grid: the bind still runs (UE4SS cannot drop it), so the page walks
         -- the TileView itself (page.key left/right/up/down).
-        ExecuteInGameThread(function() M.closet_equip.key(nav[2]) end)
+        ExecuteInGameThread(function()
+            if nav[3]==nil or M.kit.azerty()==nav[3] then M.closet_equip.key(nav[2]) end
+        end)
     end)
 end
 bind('F',nil,function()
@@ -66,12 +69,13 @@ for _,cam in ipairs({{'U','light_down','SHIFT'},{'O','light_up','SHIFT'},{'J','c
         end)
     end)
 end
--- / on the Equipment page: the Nano Suit search (closet/equip/search.lua); typed into the box while it types.
-if Key.OEM_TWO then
-    bind('OEM_TWO',nil,function()
-        if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.key('search') end) end
-    end)
+-- / on the Equipment page: the Nano Suit search (closet/equip/search.lua); typed into the box while it types. / is
+-- VK_OEM_2 on US and UK QWERTY, Shift+7 on German, Swiss, Nordic, Spanish, Italian and Portuguese layouts.
+local function search()
+    if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.key('search') end) end
 end
+if Key.OEM_TWO then bind('OEM_TWO',nil,search) end
+bind('SEVEN','SHIFT',search)
 bind('ESCAPE',nil,function()
     if M.closet_equip.shown() then ExecuteInGameThread(function() M.closet_equip.key('back') end) end
 end)

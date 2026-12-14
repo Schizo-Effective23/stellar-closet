@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/page_model_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/equip/page_model_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -283,6 +283,63 @@ return run('page_model', {
             -- and Ayane's skirt are not listed, so Legs is gone; Head is the Head tile's page.
             worn = {{fit = 'top'}}
             same(pm.regions(), {'base', 'torso'}, 'no Legs: its heels are for Horsen')
+        end)
+        Fits.BY_ID, Fits.PACKS = by_id, packs
+        ok(good, why)
+    end,
+    -- Game check of 9 Dec 2026: on Ayane's base body nearly every torso piece looked broken; 21 of its 22 were Shift
+    -- Up's own suit meshes (/Game/Art/Character/PC/) listed through CNS packs. Those suits carry only the skin they
+    -- show, so over a Base body's whole skin they clip: on a Base body they are not listed, on her own body they are.
+    stock_suit_parts_are_not_listed_on_a_base_body = function()
+        local by_id, packs = Fits.BY_ID, Fits.PACKS
+        local function suit(name, mesh, closet)
+            local fit = {Outfit = name, Pack = 'P', Origin = 'custom', Slot = 'FullOutfit', Mesh = mesh, Whole = true}
+            for k, v in pairs(closet) do fit[k] = v end
+            return fit
+        end
+        Fits.BY_ID = {}
+        Fits.PACKS = {
+            ay = suit('Ayane', '/Game/OutfitMods/A/A.A', {Body = 'eve', Role = 'body', Base = true, Hide = {1},
+                Skin = {[1] = {'TorsoUpper'}}, Pieces = {}}),
+            bs = suit('Orca Techie', '/Game/Art/Character/PC/CH_P_EVE_15/CH_P_EVE_15_V02.CH_P_EVE_15_V02',
+                {Body = 'eve', Role = 'parts', Hide = {0}, Pieces = {{Slot = 'Chest', Name = 'Upper'}}}),
+            mp = suit('Cammy', '/Game/OutfitMods/C/C.C', {Body = 'eve', Role = 'parts', Hide = {0},
+                Pieces = {{Slot = 'Chest', Name = 'Top'}}})}
+        -- Shift Up's DLC suits and CNSRepacked copies of stock suits are stock suit meshes too; a pack's own mesh under
+        -- an Art/Character/PC folder (Minervha's, Moonling's CH_P_EVE_Lupa_01, real paths from ~mods) is not.
+        local function part(name, mesh) return suit(name, mesh, {Body = 'eve', Role = 'parts', Hide = {0},
+            Pieces = {{Slot = 'Chest', Name = 'Top'}}}) end
+        Fits.PACKS.nier = part('BS_Nier_01', '/Game/DLC_1/Art/Character/PC/CH_P_EVE_Nier_01/CH_P_EVE_Nier_01.CH_P_EVE_Nier_01')
+        Fits.PACKS.nikke = part('BS_Nikke_02', '/Game/DLC_2/Art/Character/PC/CH_P_EVE_Nikke_02/CH_P_EVE_Nikke_02.CH_P_EVE_Nikke_02')
+        Fits.PACKS.rp = part('Repacked _Black Kunoichi - skimpier',
+            '/Game/CNSRepacked/99b196466608c7c1/Art/Character/PC/CH_P_EVE_16/CH_P_EVE_16.CH_P_EVE_16')
+        Fits.PACKS.rpdlc = part('Repacked Nikke',
+            '/Game/CNSRepacked/10cd44424b348104/DLC_2/Art/Character/PC/CH_P_EVE_Nikke_06/CH_P_EVE_Nikke_06.CH_P_EVE_Nikke_06')
+        Fits.PACKS.mi = part('Minervha Cammy', '/Game/Art/Character/PC/Minervha/Cammy/Minervha_Cammy.Minervha_Cammy')
+        Fits.PACKS.lupa = part('Lupa', '/Game/Moonling/Art/Character/PC/CH_P_EVE_Lupa_01/CH_P_EVE_Lupa_01.CH_P_EVE_Lupa_01')
+        -- A Base body that is itself a repacked suit mesh (shipped compat sidecar: Repacked Horsen, CH_P_EVE_09).
+        Fits.PACKS.hr = suit('Repacked Horsen',
+            '/Game/CNSRepacked/f2e1960b2ec3c99d/Art/Character/PC/CH_P_EVE_09/CH_P_EVE_09.CH_P_EVE_09',
+            {Body = 'eve', Role = 'body', Base = true, Hide = {1}, Skin = {[1] = {'TorsoUpper'}},
+                Pieces = {{Slot = 'Chest', Name = 'Heels'}}})
+        local worn = {{fit = 'ay', slots = {'BaseBody'}}}
+        local good, why = pcall(function()
+            local model = Model.new({slots = Slots, fits = Fits, installed = function() return true end})
+            local pm = PageModel.new({model = model, words = function() return T.en end,
+                dress = {choices = function() return worn end}, studio = {show = function() return true end},
+                presets = {list = function() return {} end}})
+            ok(row_of(pm.region_rows('torso'), 'Chest:mp'), 'a pack part on a Base body')
+            eq(row_of(pm.region_rows('torso'), 'Chest:bs'), nil, 'a stock suit part on a Base body: not listed')
+            for _, id in ipairs({'nier', 'nikke', 'rp', 'rpdlc'}) do
+                eq(row_of(pm.region_rows('torso'), 'Chest:' .. id), nil, id .. ': a stock suit part on a Base body')
+            end
+            ok(row_of(pm.region_rows('torso'), 'Chest:mi'), 'a pack mesh under /Game/Art/Character/PC/ on a Base body')
+            ok(row_of(pm.region_rows('torso'), 'Chest:lupa'), 'a pack mesh in its own CH_P_EVE folder on a Base body')
+            worn = {{fit = 'hr', slots = {'BaseBody'}}}
+            ok(row_of(pm.region_rows('torso'), 'Chest:hr'), 'a Base body own piece, though its mesh is a repacked suit')
+            eq(row_of(pm.region_rows('torso'), 'Chest:rp'), nil, 'another repacked suit part on it: not listed')
+            worn = {{fit = 'mp', slots = {'Chest'}}}
+            ok(row_of(pm.region_rows('torso'), 'Chest:bs'), 'no base body: the stock suit part is listed')
         end)
         Fits.BY_ID, Fits.PACKS = by_id, packs
         ok(good, why)
@@ -708,6 +765,38 @@ return run('page_model', {
             eq(pm.can_shape(), true, 'a skin control')
         end)
         Fits.BY_ID, Fits.PACKS = by_id, packs
+        ok(good, why)
+    end,
+    -- Review of PR 65 (F9): the grid is read twice a tick. With a base body worn, no shape.lua row and no Body piece it
+    -- ran model.options of the body at each read. The body's controls are kept until the catalogue changes.
+    the_grid_reads_the_body_options_once_a_catalogue = function()
+        local by_id, packs, rev = Fits.BY_ID, Fits.PACKS, Fits.REV
+        Fits.BY_ID = {}
+        local bare = {Outfit = 'Apron', Pack = 'A', Origin = 'custom', Slot = 'FullOutfit', Mesh = '/Game/A',
+            Whole = true, Body = 'apron', Role = 'body', Base = true, Pieces = {}, Variants = {{Name = 'One'}, {Name = 'Two'}},
+            Controls = {}}
+        Fits.PACKS = {bare = bare}
+        local good, why = pcall(function()
+            local options = {variant = function() return 1 end, get = function() return 0 end,
+                range = function() return 0, 1, 0.05 end, choice = function() return 'pack' end}
+            local model = Model.new({slots = Slots, fits = Fits, installed = function() return true end})
+            local n = 0
+            local opts = model.options
+            model.options = function(...) n = n + 1; return opts(...) end
+            local pm = PageModel.new({model = model, options = options, words = function() return T.en end,
+                shape = {rows = function() return {} end, get = function() return 0 end},
+                dress = {choices = function() return {{fit = 'bare', slots = {'BaseBody'}}} end,
+                    plan = function() return {body = {fit = 'bare'}} end},
+                studio = {show = function() return true end}, presets = {list = function() return {} end}})
+            pm.grid()
+            n = 0
+            for _ = 1, 100 do pm.grid() end
+            eq(n, 0, 'no options read while nothing changed')
+            bare.Controls = {ScalarControls = {{DisplayName = 'Oil', ParamName = 'Oil', MaterialIndex = 0, Value = 0}}}
+            Fits.REV = Fits.REV + 1
+            eq(pm.can_shape(), true, 'read again once the catalogue changed')
+        end)
+        Fits.BY_ID, Fits.PACKS, Fits.REV = by_id, packs, rev
         ok(good, why)
     end,
     -- Hair parts: the Parts section reads 'Parts' (closet.options.parts), its rows toggle each part.

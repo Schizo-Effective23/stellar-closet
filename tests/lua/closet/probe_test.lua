@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/probe_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/probe_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -42,6 +42,7 @@ local function fake_kit()
     function k.holding() return k.held ~= nil end
     function k.refocus() k.refocused = k.refocused + 1 end
     function k.paused() return k.paused_now end
+    function k.menu_held() return k.held_now == true end -- A game menu held while the world runs (no_pause).
     function k.screen() return {w = 3840, h = 2160, s = 1.5} end
     return k
 end
@@ -427,6 +428,16 @@ local tests = {
         r.p.run('5')
         r.ticks(30)
         r.kit.paused_now = true
+        r.ticks(2)
+        ok(has(r, 'probe: FAIL 5 game_ignores_keys')) ok(released(r))
+    end,
+    test5_game_menu_held_took_the_key = function()
+        local r = rig()
+        game(r)
+        r.tv.SetKeyboardFocus = function() end
+        r.p.run('5')
+        r.ticks(30)
+        r.kit.held_now = true
         r.ticks(2)
         ok(has(r, 'probe: FAIL 5 game_ignores_keys')) ok(released(r))
     end,

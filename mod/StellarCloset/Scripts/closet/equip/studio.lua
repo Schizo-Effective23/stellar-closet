@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/studio.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's mod/StellarBladeOnline/Scripts/closet/equip/studio.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -930,10 +930,11 @@ function Studio.new(o)
         route_asked[p]=clock()
         return true
     end
-    function self.warm(fit)
+    -- record: what fit names when it is no fit of Fits (a Weapons row: {Mesh=}).
+    function self.warm(fit,record)
         if fit~=warm_fit then
             warm_fit,warm_paths,warm_i,async=fit,{},1,nil
-            local f=(o.fits or Fits).get(fit)
+            local f=record or (o.fits or Fits).get(fit)
             local added={}
             -- A path in Dress.GONE is never asked again. One in Dress.LATE is (a slow one, or one freed since)
             -- with no wait for it (Studio.late).

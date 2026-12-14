@@ -1,4 +1,4 @@
--- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/wiring_test.lua (MotherSphere, SBO License 1.0 or later), synced from 51995e9f by tools/sync_from_sbo.py. Change it in SBO.
+-- Stellar Closet's copy of Stellar Blade Online's tests/lua/closet/wiring_test.lua (MotherSphere, SBO License 1.0 or later), synced from 30428fd4 by tools/sync_from_sbo.py. Change it in SBO.
 -- Copyright (C) 2026 MotherSphere and the Stellar Blade Online contributors
 -- SPDX-License-Identifier: LicenseRef-SBO-1.0-or-later
 -- SBO License 1.0 or later (LICENSE, github.com/StellarBladeOnline/stellar-blade-online); NOTICE adds a permission.
@@ -180,7 +180,7 @@ local function wire(raising, real, fields)
     end
     local wiring = require('closet.wiring')
     wiring.new(M)
-    M.link, M.kit = {store = function() end}, {}
+    M.link, M.kit = {store = function() end}, {menu_held = function() return false end}
     wiring.build.equip(M, {})
     -- Every part runs at each tick of the page (tests/lua/closet/equip/page_test.lua checks the first show's spread).
     package.loaded['closet.equip.page'].WARM = 0
@@ -528,6 +528,44 @@ local tests = {
         package.loaded['closet.head.stock'] = was
         ok(good, why)
     end,
+    -- Review of PR 65: the SetSkeletalMesh post-hook had no test. It asks the dress about EVE's body only, with the set
+    -- mesh's path, then puts the look back through ExecuteInGameThread.
+    the_body_hook_asks_the_dress_for_her_body_only = function()
+        local U = require('core.unreal')
+        local controller, register, run_on = U.controller, RegisterHook, ExecuteInGameThread
+        local hooks, queued, asked, outs = {}, {}, {}, 0
+        RegisterHook = function(path, f) hooks[path] = f end
+        ExecuteInGameThread = function(f) queued[#queued + 1] = f end
+        local function uobj(address, name)
+            return {type = function() return 'UObject' end, IsValid = function() return true end,
+                GetAddress = function() return address end, GetFullName = function() return name end}
+        end
+        local body, other = uobj(1, 'SkeletalMeshComponent /Game/P.EVE:Mesh'), uobj(3, 'X /Game/P.EVE:Other')
+        local pawn = uobj(2, 'EVE /Game/P.EVE')
+        pawn.Mesh = body
+        U.controller = function() return {K2_GetPawn = function() return pawn end} end
+        local good, why = pcall(function()
+            local M = wire({})
+            M.off_modules, M.hud_shown = {}, true
+            M.closet.wanted = function(path) asked[#asked + 1] = path; return true end
+            M.closet.outside = function() outs = outs + 1 end
+            local hook = hooks['/Script/Engine.SkinnedMeshComponent:SetSkeletalMesh']
+            ok(hook, 'registered')
+            local mesh = {get = function() return uobj(9, 'SkeletalMesh /Game/Mods/V1.v1') end}
+            hook({get = function() return body end}, mesh)
+            same(asked, {'/Game/Mods/V1.v1'}, 'her body: the set mesh\'s path asked')
+            eq(#queued, 1, 'put back on the game thread') eq(outs, 0, 'not in the hook')
+            queued[1]()
+            eq(outs, 1, 'outside() ran')
+            hook({get = function() return other end}, mesh)
+            eq(#asked, 1, 'another component: not asked')
+            M.off_modules.closet = true
+            hook({get = function() return body end}, mesh)
+            eq(#asked, 1, 'closet off: not asked') eq(#queued, 1)
+        end)
+        U.controller, RegisterHook, ExecuteInGameThread = controller, register, run_on
+        ok(good, why)
+    end,
     -- tests/lua/main/session_ui_test.lua (the boot read's 'no pack list' line in the first frame of a Lua load): the boot
     -- read is quiet. The first page or wear that needs the catalogue reads it again at once with one line; a wait never.
     the_boot_read_with_no_pack_list_reads_again_at_the_first_page = function()
@@ -715,7 +753,8 @@ local tests = {
     -- with a LoadAsset on a miss): the hints' key icons load in a world once the catalogue is in, asked async with EVE
     -- as world context, then held one a pass, each found through object_at's soft path (the Image class too). Nothing
     -- at the title or in a world without EVE. No StaticFindObject, no LoadAsset (about 55 ms in a
-    -- world is a frame over 16 ms in play).
+    -- world is a frame over 16 ms in play). Issue 161: then SB's key image table and the pad glyphs' PlayStation
+    -- textures it names, the same way.
     the_key_icons_load_async_in_a_world_and_are_held_through_the_soft_path = function()
         local U, Hints = require('core.unreal'), require('closet.equip.hints')
         package.loaded['closet.head.stock'] = nil
@@ -732,6 +771,12 @@ local tests = {
         local pc = {K2_GetPawn = function() return pawn end}
         local IMAGE = obj('Class /Script/UMG.Image')
         mem['/Script/UMG.Image'] = IMAGE
+        mem[Hints.INPUT] = obj('InputSettings', {ActionMappings = {
+            {ActionName = 'UI_FaceButton_Bottom', Key = {KeyName = 'Gamepad_FaceButton_Bottom'}},
+            {ActionName = 'UI_SpecialLeft', Key = {KeyName = 'Gamepad_Special_Left'}}}})
+        local DS = '/Game/Art/UI/Texture/Interaction/DualSense/KeyIcon_DualSense_'
+        local rows = {Default_PS5_Gamepad_FaceButton_Bottom = {AssetPath = "Texture2D'" .. DS .. "Bottom.Bottom'"},
+            Default_PS5_Gamepad_Special_Left = {AssetPath = "Texture2D'" .. DS .. "Left.Left'"}}
         U.controller = function() return pc end
         U.object_at = function(p, ctx) if ctx == pc then return mem[p], true end end -- The soft path, proven.
         StaticFindObject = function() walks = walks + 1 end
@@ -757,7 +802,8 @@ local tests = {
             load_async = function(p, a) -- Loaded at once, EVE the world context.
                 ok(a == pawn, 'EVE as world context')
                 asked[#asked + 1] = p
-                mem[p] = obj('Texture2D ' .. p)
+                mem[p] = obj('Texture2D ' .. p, p == Hints.KEY_IMAGES
+                    and {FindRow = function(_, k) return rows[k] end} or nil)
             end,
             new = function()
                 local function none() end
@@ -775,12 +821,13 @@ local tests = {
             for _ = 1, 5 do M.closet.tick() end
             eq(#calls, 0, 'no EVE: nothing') eq(#asked, 0, 'no EVE: no ask')
             pawn = obj('EVE')
-            for _ = 1, 30 do M.closet.tick() end
-            eq(#asked, #Hints.KEYS, 'each key icon asked async')
+            for _ = 1, 40 do M.closet.tick() end
+            eq(#asked, #Hints.KEYS + 3, 'each key icon asked async, then the table and its pad glyphs')
             eq(asked[1], Hints.key_path(Hints.KEYS[1]))
+            same({table.unpack(asked, #Hints.KEYS + 1)}, {Hints.KEY_IMAGES, DS .. 'Bottom.Bottom', DS .. 'Left.Left'})
             eq(#calls, #Hints.KEYS, 'then one held a pass')
             for _, f in ipairs(calls) do eq(type(f), 'function', 'found through the find given') end
-            eq(#built, #Hints.KEYS, 'each held') ok(built[1] == IMAGE, 'the Image class through the soft path')
+            eq(#built, #Hints.KEYS + 2, 'each held, the pad glyphs too') ok(built[1] == IMAGE, 'the Image class through the soft path')
             eq(walks, 0, 'no StaticFindObject') eq(loads, 0, 'no LoadAsset')
             local said = false
             for _, l in ipairs(given.printed or {}) do
@@ -811,6 +858,11 @@ local tests = {
         eq(given.thumbs.paused(), true)
         M.pause_page = nil
         eq(given.dress.paused(), true, 'no pause_page at all')
+        -- A game menu held while the world runs (no_pause: kit.menu_held) closes the gates as the pause does.
+        M.kit.paused = function() return false end
+        eq(given.dress.paused(), false, 'no pause, no menu')
+        M.kit.menu_held = function() return true end
+        eq(given.head.paused(), true, 'a menu held') eq(given.dress.paused(), true) eq(given.thumbs.paused(), true)
     end,
     -- Task 10: closet thumbs' run from Make preview pictures (menu=true) on the Equipment page is not refused for
     -- the pause (closet/thumbs.lua's 'screen' wait reads the wiring's paused); on another tab it is. The real
@@ -1564,6 +1616,72 @@ local tests = {
             same(logged, {}, 'no part raised')
         end)
         U.controller, U.object_at, package.loaded['closet.equip.page'] = saved[1], saved[2], saved[3]
+        ok(good, why)
+    end,
+    -- Issue 115 (a pass of 1179 ms at a world's start, the kept Red Queen's LoadAsset in it): the kept weapon's mesh
+    -- not in memory is asked async once, and worn once it is in. Dress.usable, which loads, is not called before, also
+    -- with the mesh not in 3 s on (the map's own loads come first at a world's start) or found but still loading.
+    the_kept_weapon_loads_async_before_it_is_worn = function()
+        local U = require('core.unreal')
+        package.loaded['closet.head.stock'] = nil
+        local Real = require('closet.head.stock')
+        local saved = {U.controller, U.object_at}
+        local stock, studio = package.loaded['closet.head.stock'], package.loaded['closet.equip.studio']
+        local function obj(t)
+            t.type, t.IsValid = function() return 'UObject' end, function() return true end
+            return t
+        end
+        local sets, asked, mem = {}, {}, {}
+        local sword = obj({SkeletalMesh = obj({path = require('closet.weapon').BLOOD_EDGE, Skeleton = obj({})})})
+        sword.SetSkeletalMesh = function(self, m) sets[#sets + 1] = m.path; self.SkeletalMesh = obj(m) end
+        mem['/Script/Engine.SkeletalMeshComponent'] = obj({})
+        local pawn = obj({K2_GetComponentsByClass = function() return {sword} end, GetAddress = function() return 1 end})
+        local pc = {K2_GetPawn = function() return pawn end}
+        U.controller = function() return pc end
+        U.object_at = function(p, ctx) if ctx == pc then return mem[p], true end end
+        package.loaded['closet.head.stock'] = {loc_key = function() end, env = function() return {} end,
+            steps = function() return function() return true, {} end, {steps = 1, units = 1, slowest = 0} end,
+            preload = Real.preload}
+        package.loaded['closet.equip.studio'] = {SLOW_WAIT = 5,
+            done_loading = function(x) return not x.loading end,
+            load_async = function(p) asked[#asked + 1] = p end,
+            late = function() return false end,
+            new = function()
+                local function none() end
+                return {tick = none, stop = none, show = function() return true end, forget = none, lily_worn = none,
+                    comrade_worn = function(k) return k .. '.fit' end}
+            end}
+        local clock, ahead = os.clock, 0
+        os.clock = function() return clock() + ahead end
+        local link = {store = function(name)
+            return {load = function() return name == 'sbo-closet-weapon.txt' and 'weapon X 1' or nil end,
+                save = function() end, clear = function() end}
+        end}
+        local good, why = pcall(function()
+            local M, _, logged, given = wire({}, {['closet.head.stock'] = true, ['closet.equip.studio'] = true},
+                {link = link})
+            given.catalogue = {X = {UniqueFitID = 'X', Slot = 'Weapon', DisplayName = 'Red Queen',
+                Variants = {{Mesh = '/Game/Q.Q'}}}}
+            given.step_done = true
+            M.closet.restore()
+            for _ = 1, 8 do M.closet.tick() end
+            same(asked, {'/Game/Q.Q'}, 'the mesh asked async, once')
+            eq(given.usable, nil, 'no load on the game thread') same(sets, {}, 'Blood Edge stays on')
+            ahead = 3
+            for _ = 1, 8 do M.closet.tick() end
+            eq(given.usable, nil, 'not in 3 s on: no load on the game thread') same(sets, {})
+            mem['/Game/Q.Q'] = obj({loading = true})
+            ahead = 6
+            for _ = 1, 8 do M.closet.tick() end
+            eq(given.usable, nil, 'found, still loading after its wait: no load on the game thread') same(sets, {})
+            mem['/Game/Q.Q'].loading = nil
+            for _ = 1, 2 do M.closet.tick() end
+            same(sets, {'/Game/Q.Q'}, 'worn once it is in')
+            same(logged, {}, 'no part raised')
+        end)
+        os.clock = clock
+        U.controller, U.object_at = table.unpack(saved)
+        package.loaded['closet.head.stock'], package.loaded['closet.equip.studio'] = stock, studio
         ok(good, why)
     end,
     -- A weapon tick that raises is logged under its own guard and the rest of the pass goes on.
