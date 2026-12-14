@@ -5,8 +5,9 @@
 ## Requirements
 
 - Stellar Blade on Steam, game build 26123051.
-- UE4SS, as packaged in "Stellar Blade UE4SS 1.3" (UE4SS v3.0.1 Beta, git `08a0733`). The first lines of
-  `UE4SS.log` show the version, for example `UE4SS - v3.0.1 Beta #0 - Git SHA #08a0733`.
+- UE4SS 4.0, as packaged for Stellar Blade Online ([Nexus mod 4200](https://www.nexusmods.com/stellarblade/mods/4200)).
+  The first lines of `UE4SS.log` show the version, for example `UE4SS - v4.0.0 - Git SHA #9a61a393`. Version 0.1.0 ran
+  on "Stellar Blade UE4SS 1.3" (v3.0.1 Beta). This version was not tested there.
 - Optional: ConsoleEnablerMod, which comes with that UE4SS package, for the `closet` console commands. It needs the
   line `ConsoleEnablerMod : 1` in `Mods/mods.txt`. Everything else works without it.
 - Optional: outfit packs in the CNS JSON format (`*.dekcns.json`) under `SB/Content/Paks/~mods/`.
@@ -84,8 +85,9 @@ Stellar Closet then does nothing else: no DLL, no key, no hook, no console comma
 Stellar Closet, turn SBO off: delete its `enabled.txt` (`Mods/StellarBladeOnline/enabled.txt`, or
 `Mods/StellarCoop/enabled.txt`). If `mods.txt` has a line for that folder, set it to 0 (`StellarBladeOnline : 0`).
 
-At its first start Stellar Closet copies the closet's saved files (`coop-closet*.txt`: the look, colours, shapes,
-options, presets, the studio and the comrades) from `Mods/StellarCoop/` into its own folder. It copies each file only
+At its first start Stellar Closet copies the closet's saved files (`sbo-closet*.txt`, `coop-closet*.txt` in an older
+SBO: the look, colours, shapes, options, presets, the weapon, the studio and the comrades) from SBO's folder into its
+own folder. It copies each file only
 when its own folder has none of that name. It then writes `closet-import.txt` with the names it copied. It never
 copies again. It only reads SBO's files.
 
@@ -112,11 +114,12 @@ packs again. See [cns-import.md](closet/cns-import.md).
 
 All in the mod's folder:
 
-- The kept look and settings: `coop-closet.txt` and the other `coop-closet*.txt` files. Back these up to keep your
-  looks and presets.
-- Caches the closet makes in game: `closet-index.txt` and `closet-thumbs/`.
-- The pack list: `coop-cns-packs.txt` and `coop-cns-pack-<n>.json`, written at each start.
-- `closet-native.log` (the DLL's log) and `closet-import.txt` (the one-time import).
+- The kept look and settings: `sbo-closet.txt` and the other `sbo-closet*.txt` files. Back these up to keep your
+  looks and presets. Version 0.1.0 named them `coop-closet*.txt`: they are copied to the new names once.
+- Caches the closet makes in game: `closet-index.txt`, `closet-stock.txt` and `closet-thumbs/`.
+- The pack list: `sbo-cns-packs.txt` and `sbo-cns-pack-<n>.json`, written at each start.
+- `closet-native.log` (the DLL's log), `closet-import.txt` (the one-time import) and
+  `closet-renamed.txt` (the one-time rename).
 
 It writes nothing else: no game save, no file in `~mods`, no change to `mods.txt`.
 
@@ -135,4 +138,4 @@ This version runs on game build 26123051 only. On another build, the parts that 
 ## Uninstall
 
 Close the game and delete the `Mods/StellarCloset/` folder. With Vortex, remove the mod in Vortex. Back up the
-`coop-closet*.txt` files first if you want to keep your looks.
+`sbo-closet*.txt` files first if you want to keep your looks.

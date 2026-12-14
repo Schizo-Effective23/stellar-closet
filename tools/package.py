@@ -31,8 +31,9 @@ ROOT_DOCS = {'README.txt': 'README.md', 'INSTALL.md': 'docs/INSTALL.md', 'LICENS
              'EXCLUDED-PARTIES.md': 'EXCLUDED-PARTIES.md', 'CHANGELOG.md': 'CHANGELOG.md'}
 SOURCE = ('native/', 'tools/build.bat')  # Go under source/ in the manual zip.
 # The player's own files and the caches the mod makes in game: never shipped, even when committed by mistake.
-USER = re.compile(r'(^|/)(closet-thumbs/|closet-index\.txt$|closet-import\.txt$|stamp\.txt$|coop-closet[^/]*\.txt$|'
-                  r'coop-cns-pack[^/]*$|[^/]*\.log$)')
+USER = re.compile(r'(^|/)(closet-thumbs/|closet-index\.txt$|closet-import\.txt$|closet-renamed\.txt$|'
+                  r'closet-stock\.txt$|stamp\.txt$|(coop|sbo)-closet[^/]*\.txt$|'
+                  r'(coop|sbo)-cns-pack[^/]*$|[^/]*\.log$)')
 
 
 def git(*args):

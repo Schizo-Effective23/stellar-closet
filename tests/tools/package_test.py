@@ -16,7 +16,8 @@ DLL = b'MZ fake StellarCloset.dll'
 # Files the mod and the player make in the mod folder: never in a zip.
 USER = ['coop-closet.txt', 'coop-closet-lily-colour.txt', 'closet-index.txt', 'closet-import.txt', 'stamp.txt',
         'closet-native.log', 'coop-cns-packs.txt', 'coop-cns-pack-0.json', 'closet-thumbs/fit/a.png',
-        'Scripts/closet-thumbs/fit/b.png']
+        'Scripts/closet-thumbs/fit/b.png', 'sbo-closet.txt', 'sbo-closet-weapon.txt', 'sbo-cns-packs.txt',
+        'sbo-cns-pack-0.json', 'closet-renamed.txt', 'closet-stock.txt']
 
 
 def git(cwd, *args):

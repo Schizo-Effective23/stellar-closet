@@ -1,22 +1,44 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-13)
 
-The closet synced again from Stellar Blade Online commit abca1975 (branch `equipment-closet`).
+The closet synced from Stellar Blade Online commit 30428fd4 (branch `test-all`).
 
-- Make preview and Save preset show the touchpad glyph, also over SB's dot on a DualSense.
-- Presets page: frames her whole body when it opens and after SB refills the list, holds its top view after SB moves
-  the camera and lets go when SB's tile takes the focus, and opens with no synchronous mesh load.
-- Custom list: R3, G and a click on SB's Favorite hint mark a favourite.
-- The Hair Salon's hint bar hides under the Colour & options page.
-- Safer files: a colour file that did not read is never overwritten, a preset change whose file is not written is
-  refused, SB's own items are saved without values they never showed, and a pack that did not open is never kept.
-- A pack fit is worn only on its own character. Index lines with a call, a comment or another string kind are refused.
-- The input holds chain after another mod's hook. The pause menu answers opened only for a waiting Equipment request.
-- Faster first opens, Hair Salon and PlayStation glyph look-ups.
-- The pad passes on LB + D-pad Left (Stellar Blade Online's chat); Stellar Closet ignores it.
-- Stands down for Stellar Blade Online's renamed folder too (`Mods/StellarBladeOnline/`, mods.txt line
-  `StellarBladeOnline`). Before, both closets ran at once beside an SBO from after its rename.
+**Mix and Match is a beta preview. It does not work properly yet.** Expect clipping, missing pieces and pieces that
+sit wrong. The menu marks it "Mix and Match (Beta)".
+
+New:
+
+- Weapons tile: lists the installed CNS-format weapon packs and Blood Edge. The weapon under the cursor turns in front
+  of EVE. Display only: the equipped sword and its stats stay the game's.
+- Head tile: face, eyes, piercings and accessories on any body.
+- Presets, Head, Weapons and Mix and Match (Beta) tiles on the Equipment page in place of the six region icons.
+- Search box for the Custom sort of the Nano Suit list: `/` (Shift+7 on some keyboard layouts).
+- The Nano Suit list opens on the worn pack outfit.
+- Custom sort: R3, G and a click on the game's Favorite hint mark a favourite.
+- Mix and Match (Beta): pick a base body, then a region, then single pieces that fit that body. 31 compatibility files
+  for known packs ship with the mod.
+
+Fixed:
+
+- Both closets ran at once beside a Stellar Blade Online from after its rename. Stellar Closet now also stands down for
+  `Mods/StellarBladeOnline/`.
+- Make preview and Save preset showed a white dot for their button. They show the touchpad glyph now.
+- The kept look comes back after a load and a save load, sooner than before. A look that crashed the game while it went
+  on is not worn again at the next start.
+- The studio EVE wears the same head, colours and light as EVE in the world.
+- The Presets page frames her whole body and opens with no long mesh load.
+- A stale player controller after a load from the title kept the closet off until the next load.
+- A colour file that did not read is never overwritten. A preset change whose file is not written is refused. A pack
+  that did not open keeps its pick.
+- Up to 4096 packs are read, not 256.
+- Long garbage collection passes are spread over seconds. First opens, the Hair Salon and long lists are faster.
+
+Changed:
+
+- Made for UE4SS 4.0, the version Stellar Blade Online uses (Nexus mod 4200). Not tested on UE4SS 1.3 (v3.0.1 Beta).
+- The saved files are named `sbo-closet*.txt`, as in Stellar Blade Online. At the first start the old `coop-closet*.txt`
+  files are copied to the new names once. The old files stay.
 
 ## 0.1.0 (2026-12-03)
 
