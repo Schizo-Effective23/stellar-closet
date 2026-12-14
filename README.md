@@ -19,7 +19,7 @@ it is listed as "Stellar Closet - Outfit Manager".
 - Everything works with a gamepad and with keyboard and mouse. The hints show PlayStation glyphs on every pad and the
   game's key icons on the keyboard.
 
-**Mix and Match is a beta preview and does not work properly yet.** It is there to show what is coming: pick a base
+**Mix and Match is a beta preview and does not work properly yet.** It opens from the Body tile. It is there to show what is coming: pick a base
 body, then single pieces of several outfits, and the body shape sliders. Expect clipping, missing pieces and pieces
 that sit wrong.
 
